@@ -204,8 +204,14 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
 .ring2 text{text-anchor:middle;dominant-baseline:central;font-family:var(--mono);fill:var(--ink)}
 .ring2 .rv{font-size:40px;font-weight:500;letter-spacing:-.05em}
 .ring2 .rl{font-size:9.5px;letter-spacing:.1em;fill:var(--ink-2)}
-.wk{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:22px;align-items:center}
-.wkst{display:grid;gap:16px}
+.wk{display:grid;gap:18px}
+.wk .ring2{width:min(100%,320px);margin:4px auto 0}
+.wk .lg{justify-content:center}
+.wkst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}
+.wkst .stat{text-align:center;padding:0 6px;border-left:1px solid var(--line)}
+.wkst .stat:first-child{border-left:0}
+.wkst .stat b{font-size:24px}
+.wkst .stat span{font-size:13px}
 .mhd,.mrow{display:grid;grid-template-columns:92px minmax(0,1fr) 34px;gap:14px;align-items:center;padding:10px 6px}
 .mhd{padding-block:0 8px;font-size:13px;color:var(--ink-2)}
 .mhd>span:last-child,.mrow .v{text-align:right}
@@ -625,7 +631,7 @@ ${a2hs()}<section class="stack">
 </section>
 <section class="stack">
 <div class="card"><div class="row-sb"><h2 class="h3">This week</h2><span class="sm">${streak()} week streak</span></div><div style="margin-top:16px">${strip}</div></div>
-<div class="card"><div class="wk">${pring(rg,`${rg.done} of ${rg.goal} working sets this week, ${pct}% of the week gone`)}<div class="wkst">${stat(wk.length,'Workouts')}${stat(fmtVol(wv),'Volume')}${stat(wt?fmtDur(wt):'0 min','Time lifting')}</div></div><div class="lg" style="margin-top:18px">${sw('linear-gradient(90deg,var(--lav),var(--rose),var(--coral))',`Working sets, of ${rg.usual?'your usual':'a starting'} ${rg.goal}`)}<span><i style="background:var(--ink);border-radius:50%"></i>Week gone, ${pct}%</span></div><p class="p info" style="margin-top:10px">${pace}</p></div>
+<div class="card"><div class="wk">${pring(rg,`${rg.done} of ${rg.goal} working sets this week, ${pct}% of the week gone`)}<div class="lg">${sw('linear-gradient(90deg,var(--lav),var(--rose),var(--coral))',`Working sets, of ${rg.usual?'your usual':'a starting'} ${rg.goal}`)}<span><i style="background:var(--ink);border-radius:50%"></i>Week gone, ${pct}%</span></div><div class="wkst">${stat(wk.length,'Workouts')}${stat(fmtVol(wv),'Volume')}${stat(wt?fmtDur(wt):'0 min','Time lifting')}</div></div><p class="p info" style="margin-top:18px">${pace}</p></div>
 </section>${foot()}`}
 
 function nextSet(a){for(let i=0;i<a.ex.length;i++){let n=0;for(const s of a.ex[i].sets){if(s.t!=='w')n++;if(!s.d)return{i,n:s.t==='w'?'warm-up':n}}}return null}

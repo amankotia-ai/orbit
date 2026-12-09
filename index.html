@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Orbit">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Orbit Workout Tracker</title>
 <meta name="claude:search" content="A calm workout tracker for logging sets live at the gym, with a glowing orb rest timer, last-session values and personal record detection. It reads training history back as a dot-cloud body map of muscle volume and recovery, strength charts, weekly volume and push-pull balance. Includes its own UI system page of colours, type, fused card stacks and components. Similar to Hevy or Strong, styled with soft gradients and white connected cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,13 +42,16 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--ground);color:var(--ink);font:400 16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-optical-sizing:auto;overflow-x:clip;-webkit-font-smoothing:antialiased}
-.ground{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(70% 50% at 100% 0%,var(--glow-a),transparent 70%),radial-gradient(60% 40% at 45% 0%,var(--glow-b),transparent 72%),radial-gradient(70% 55% at 0% 100%,var(--glow-c),transparent 70%),var(--ground)}
+.ground,.topfade{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(70% 50% at 100% 0%,var(--glow-a),transparent 70%),radial-gradient(60% 40% at 45% 0%,var(--glow-b),transparent 72%),radial-gradient(70% 55% at 0% 100%,var(--glow-c),transparent 70%),var(--ground)}
+/* installed app: the ground runs up behind the status bar; a copy of it, masked to that band, hides cards scrolling under the clock */
+.topfade{display:none}
+@media (display-mode:standalone){.topfade{display:block;z-index:18;-webkit-mask-image:linear-gradient(#000 calc(env(safe-area-inset-top) - 4px),transparent calc(env(safe-area-inset-top) + 16px));mask-image:linear-gradient(#000 calc(env(safe-area-inset-top) - 4px),transparent calc(env(safe-area-inset-top) + 16px))}}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 [hidden]{display:none!important}
-.col{max-width:460px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 128px max(14px,env(safe-area-inset-left))}
+.col{max-width:460px;margin:0 auto;padding:max(16px,calc(env(safe-area-inset-top) + 6px)) max(14px,env(safe-area-inset-right)) 128px max(14px,env(safe-area-inset-left))}
 .col.wide{max-width:1080px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 2px 20px}
 .logo{width:44px;height:44px;border-radius:12px;background:var(--btn);display:grid;place-items:center;flex:none}
@@ -258,8 +261,8 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
 .hx:first-child{border-top:0;padding-top:0}
 .hx b{display:block;font-weight:600}
 .hx .sm{display:block}
-.navfade{position:fixed;left:0;right:0;bottom:0;height:calc(122px + env(safe-area-inset-bottom));z-index:19;pointer-events:none;background:linear-gradient(to top,color-mix(in srgb,var(--ground) 88%,transparent) 28%,color-mix(in srgb,var(--ground) 0%,transparent));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(to top,#000 42%,transparent);mask-image:linear-gradient(to top,#000 42%,transparent)}
-.nav{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(432px,calc(100% - 28px));display:flex;align-items:center;gap:12px;z-index:20}
+.navfade{position:fixed;left:0;right:0;bottom:0;height:calc(108px + env(safe-area-inset-bottom));z-index:19;pointer-events:none;background:linear-gradient(to top,color-mix(in srgb,var(--ground) 88%,transparent) 28%,color-mix(in srgb,var(--ground) 0%,transparent));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(to top,#000 42%,transparent);mask-image:linear-gradient(to top,#000 42%,transparent)}
+.nav{position:fixed;left:50%;bottom:max(16px,calc(env(safe-area-inset-bottom) - 12px));transform:translateX(-50%);width:min(432px,calc(100% - 28px));display:flex;align-items:center;gap:12px;z-index:20}
 .dock{flex:1;display:flex;gap:2px;padding:5px;border-radius:var(--pill);background:color-mix(in srgb,var(--well) 84%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 85%,transparent),0 18px 36px -18px rgb(60 30 60 / .35)}
 .dock a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:56px;border-radius:var(--pill);color:var(--ink-2);text-decoration:none;font-size:12px;font-weight:500;letter-spacing:.01em;transition:color .2s,background-color .2s,box-shadow .2s}
 .dock a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -332,6 +335,7 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
 </head>
 <body>
 <div class="ground" aria-hidden="true"></div>
+<div class="topfade" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="sg"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><filter id="psh" x="-30%" y="-60%" width="160%" height="240%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#3c2a3c" flood-opacity=".13"/></filter></defs></svg>
 <main id="app" class="col"><p style="padding:40px 4px;color:#6a6871">Loading Orbit…</p></main>
 <div class="navfade" aria-hidden="true"></div>

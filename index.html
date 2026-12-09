@@ -41,6 +41,9 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--sh:none}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
+/* no visible scrollbars anywhere; touch, wheel and keys still scroll */
+html,body,*{scrollbar-width:none;-ms-overflow-style:none}
+::-webkit-scrollbar{display:none;width:0;height:0}
 body{background:var(--ground);color:var(--ink);font:400 16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-optical-sizing:auto;overflow-x:clip;-webkit-font-smoothing:antialiased}
 .ground,.topfade{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(70% 50% at 100% 0%,var(--glow-a),transparent 70%),radial-gradient(60% 40% at 45% 0%,var(--glow-b),transparent 72%),radial-gradient(70% 55% at 0% 100%,var(--glow-c),transparent 70%),var(--ground)}
 /* installed app: the ground runs up behind the status bar; a copy of it, masked to that band, hides cards scrolling under the clock */

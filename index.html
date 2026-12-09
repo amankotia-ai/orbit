@@ -277,27 +277,26 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
 .navfade{position:fixed;left:0;right:0;bottom:0;height:calc(96px + env(safe-area-inset-bottom));z-index:19;pointer-events:none;background:linear-gradient(to top,color-mix(in srgb,var(--ground) 88%,transparent) 28%,color-mix(in srgb,var(--ground) 0%,transparent));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(to top,#000 42%,transparent);mask-image:linear-gradient(to top,#000 42%,transparent)}
 .nav{position:fixed;left:50%;bottom:max(16px,calc(env(safe-area-inset-bottom) - 12px));transform:translateX(-50%);width:min(400px,calc(100% - 32px));display:flex;align-items:center;gap:12px;z-index:20;filter:drop-shadow(0 12px 18px rgb(25 12 30 / .24))}
 /* one dark body: the tab pill and the Train disc are fused by a pinched neck, each with a hairline drawn just inside its edge */
-.dock{position:relative;flex:1;display:flex;padding:5px;border-radius:var(--pill);background:var(--navbg)}
+.dock{--grow:2.2;position:relative;flex:1;display:flex;padding:5px;border-radius:var(--pill);background:var(--navbg)}
 .dock::after{content:'';position:absolute;inset:4px;border-radius:var(--pill);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .14);pointer-events:none}
-.dock a{position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;height:46px;border-radius:var(--pill);color:rgb(255 255 255 / .6);text-decoration:none;font-size:14px;font-weight:600;letter-spacing:-.005em;transition:flex-grow .18s cubic-bezier(.2,.9,.25,1),color .1s,background-color .1s}
+.dock a{position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;height:46px;border-radius:var(--pill);color:rgb(255 255 255 / .6);text-decoration:none;font-size:14px;font-weight:600;letter-spacing:-.005em;z-index:2;transition:flex-grow .3s cubic-bezier(.25,1,.35,1),color .14s}
 /* only the current place says its name; the others are icons */
-.dock a span{max-width:0;margin-left:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .18s cubic-bezier(.2,.9,.25,1),margin .18s cubic-bezier(.2,.9,.25,1),opacity .12s}
-.dock a[aria-current=page]{flex-grow:2.2}
+.dock a span{max-width:0;margin-left:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .3s cubic-bezier(.25,1,.35,1),margin .3s cubic-bezier(.25,1,.35,1),opacity .16s}
+.dock a[aria-current=page]{flex-grow:var(--grow)}
 .dock a[aria-current=page] span{max-width:90px;margin-left:7px;opacity:1}
-@media (max-width:360px){.dock a[aria-current=page]{flex-grow:2.7}}
+@media (max-width:360px){.dock{--grow:2.7}}
 .dock a+a::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:1px;background:rgb(255 255 255 / .14);transition:opacity .1s}
 .dock a[aria-current=page]::before,.dock a[aria-current=page]+a::before{opacity:0}
 .dock a svg{flex:none;width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .dock a svg .fl{fill:currentColor;stroke:none}
 .dock a:hover{color:#fff}
-.dock a[aria-current=page]{background:#fff;color:var(--navbg)}
+.dock a[aria-current=page]{color:var(--navbg);transition-delay:0s,.1s}
 .dock a[aria-current=page] svg{stroke-width:2}
 .fab{position:relative;flex:none;width:104px;height:56px;border-radius:var(--pill);display:flex;align-items:center;justify-content:center;gap:7px;color:#fff;text-decoration:none;font-size:15px;font-weight:600;letter-spacing:-.005em;background:var(--navbg)}
-.fab>.fst,.fab>span{position:relative;z-index:1}
+.fab>.fst,.fab>span{position:relative;z-index:2}
 .neck{position:absolute;left:-40px;top:0;width:68px;height:56px;z-index:-1;fill:var(--navbg);pointer-events:none}
-.fab::after{content:'';position:absolute;inset:6px;border-radius:var(--pill);background:#fff;opacity:0;transition:opacity .1s;pointer-events:none}
-.nav:not(.live) .fab[aria-current=page]{color:var(--navbg)}
-.nav:not(.live) .fab[aria-current=page]::after{opacity:1}
+.fab{transition:color .14s}
+.nav:not(.live) .fab[aria-current=page]{color:var(--navbg);transition-delay:.1s}
 .fab .fst{width:14px;height:14px;fill:currentColor;transition:width .3s,height .3s}
 .fab::before{content:'';position:absolute;inset:-22px;border-radius:var(--pill);z-index:-1;background:radial-gradient(closest-side,rgb(255 150 175 / .62),rgb(176 160 255 / .3) 60%,rgb(176 160 255 / 0));opacity:0;transition:opacity .4s;pointer-events:none}
 .fring{position:absolute;left:4px;top:4px;width:96px;height:48px;pointer-events:none;overflow:visible}
@@ -309,6 +308,15 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
 .nav.live .fab[aria-current=page]::before{opacity:0;animation:none}
 .nav.live .fst{width:11px;height:11px}
 .nav.live #fabt{font:500 14px/1 var(--mono);letter-spacing:-.03em}
+/* one white pill marks where you are; it stretches toward a tap (leading edge fast, trailing edge slow) and is clipped to the bar so it squeezes through the neck into Train */
+.navclip{position:absolute;inset:0;z-index:1;pointer-events:none}
+.ind{position:absolute;left:var(--l,5px);right:var(--r,0);top:var(--t,5px);bottom:var(--b,5px);border-radius:var(--pill);background:#fff;transition:left .34s cubic-bezier(.25,1,.35,1),right .34s cubic-bezier(.25,1,.35,1),top .3s cubic-bezier(.25,1,.35,1),bottom .3s cubic-bezier(.25,1,.35,1),opacity .16s}
+.ind.mr{transition-duration:.42s,.24s,.3s,.3s,.16s}
+.ind.ml{transition-duration:.24s,.42s,.3s,.3s,.16s}
+.ind.off{opacity:0}
+.ind.still{transition:none}
+.nav.static .navclip{display:none}
+.nav.static .dock a[aria-current=page]{background:#fff}
 .nav.static{position:relative;left:auto;bottom:auto;transform:none;margin:8px auto;width:min(400px,100%)}
 .sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:rgb(20 16 24 / .34)}
 .sheet .panel{width:min(100%,480px);max-height:88svh;overflow:auto;background:var(--card);border-radius:34px 34px 0 0;padding:10px 18px calc(24px + env(safe-area-inset-bottom));animation:up .28s cubic-bezier(.2,.8,.2,1)}
@@ -365,6 +373,7 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
 <main id="app" class="col"><p style="padding:40px 4px;color:#6a6871">Loading Orbit…</p></main>
 <div class="navfade" aria-hidden="true"></div>
 <nav class="nav" id="tabs" aria-label="Sections">
+<div class="navclip" id="navclip" aria-hidden="true"><i class="ind still off" id="ind"></i></div>
 <div class="dock">
 <a href="#today" data-v="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path class="fl" d="M12 7.6c.45 2.9 1.5 3.95 4.4 4.4-2.9.45-3.95 1.5-4.4 4.4-.45-2.9-1.5-3.95-4.4-4.4 2.9-.45 3.95-1.5 4.4-4.4z"/></svg><span>Today</span></a>
 <a href="#progress" data-v="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16"/><path d="M4.5 15.5l4.2-4.4 3.6 2.7 5.4-6.1"/><circle class="fl" cx="18.6" cy="7.2" r="1.7"/></svg><span>Progress</span></a>
@@ -824,13 +833,27 @@ function mount(root=document){
 function render(){HC=null;S.sample=!S.workouts.length;gro.disconnect();cro.disconnect();cho.disconnect();io.disconnect();
  const v=ui.view,app=$('#app');app.className='col'+(v==='system'?' wide':'');
  app.innerHTML=v==='workout'?vWorkout():v==='progress'?vProgress():v==='history'?vHistory():v==='system'?vSystem():vToday();
- $$('#tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ $$('#tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});moveInd();
  updFab();
  mount(app);const o=$('#orbmain');if(o)io.observe(o);else ui.orbVis=false;tick()}
 function route(){const h=location.hash.slice(1);ui.view=['today','workout','progress','history','system'].includes(h)?h:'today';ui.menu=null;render();window.scrollTo(0,0)}
 function updRestPill(){} /* the Train button carries the rest countdown now */
 const FC=242.08,setA=(el,k,v)=>{if(el.getAttribute(k)!==v)el.setAttribute(k,v)};
-function updFab(){const nv=$('#tabs'),f=$('#fab'),t=$('#fabt'),pg=$('#fabpg'),a=S.active,now=Date.now();if(!t)return;nv.classList.toggle('live',!!a);
+/* nav indicator: where the white pill should sit, worked out from the final layout so it lands while the tabs are still easing */
+let indX=null;
+const pillD=(x,w,h,r)=>`M${x+r} 0H${x+w-r}A${r} ${r} 0 0 1 ${x+w-r} ${h}H${x+r}A${r} ${r} 0 0 1 ${x+r} 0Z`;
+function clipNav(){const nv=$('#tabs'),dk=nv&&nv.querySelector('.dock'),f=$('#fab'),c=$('#navclip');if(!c||!dk)return;const h=nv.clientHeight,fx=f.offsetLeft,o=fx-40;
+ c.style.clipPath=`path('${pillD(0,dk.offsetWidth,h,h/2)}${pillD(fx,f.offsetWidth,h,h/2)}M${o+18} 6.55Q${o+34} 22.25 ${o+50} 6.55L${o+50} 49.45Q${o+34} 33.75 ${o+18} 49.45Z')`}
+function moveInd(still){const nv=$('#tabs'),ind=$('#ind');if(!ind)return;const dk=nv.querySelector('.dock'),L=[...dk.querySelectorAll('a')],f=$('#fab'),i=L.findIndex(a=>a.hasAttribute('aria-current')),W=nv.clientWidth;let x,w,t;
+ if(i>=0){const g=parseFloat(getComputedStyle(dk).getPropertyValue('--grow'))||2.2,u=(dk.clientWidth-10)/(g+L.length-1);x=5+u*i;w=u*g;t=5}
+ else if(f.hasAttribute('aria-current')&&!nv.classList.contains('live')){x=f.offsetLeft+6;w=f.offsetWidth-12;t=6}
+ if(x===undefined){ind.classList.add('off');return}
+ const first=indX===null||ind.classList.contains('off')&&still!==false;
+ ind.classList.toggle('still',!!(still||first));if(!still&&!first&&Math.abs(x-indX)>1){ind.classList.toggle('mr',x>indX);ind.classList.toggle('ml',x<indX)}
+ ind.style.setProperty('--l',x.toFixed(1)+'px');ind.style.setProperty('--r',(W-x-w).toFixed(1)+'px');ind.style.setProperty('--t',t+'px');ind.style.setProperty('--b',t+'px');
+ ind.classList.remove('off');indX=x;if(still||first)requestAnimationFrame(()=>requestAnimationFrame(()=>ind.classList.remove('still')))}
+if(window.ResizeObserver)new ResizeObserver(()=>{clipNav();moveInd(true)}).observe(document.getElementById('tabs'));
+function updFab(){const nv=$('#tabs'),f=$('#fab'),t=$('#fabt'),pg=$('#fabpg'),a=S.active,now=Date.now();if(!t)return;const wasLive=nv.classList.contains('live');nv.classList.toggle('live',!!a);if(wasLive!==!!a)moveInd();
  if(!a){if(t.textContent!=='Train')t.textContent='Train';setA(f,'aria-label','Train');pg.style.strokeDashoffset=String(FC);return}
  setA(f,'aria-label',a.rest?'Resting. Back to your workout':'Back to your workout');
  if(a.rest){const left=Math.max(0,a.rest.end-now);t.textContent=mmss(left);pg.style.strokeDashoffset=String(FC*(1-left/(a.rest.total*1000)))}

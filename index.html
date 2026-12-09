@@ -274,37 +274,37 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
 .hx:first-child{border-top:0;padding-top:0}
 .hx b{display:block;font-weight:600}
 .hx .sm{display:block}
-.navfade{position:fixed;left:0;right:0;bottom:0;height:calc(108px + env(safe-area-inset-bottom));z-index:19;pointer-events:none;background:linear-gradient(to top,color-mix(in srgb,var(--ground) 88%,transparent) 28%,color-mix(in srgb,var(--ground) 0%,transparent));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(to top,#000 42%,transparent);mask-image:linear-gradient(to top,#000 42%,transparent)}
-.nav{position:fixed;left:50%;bottom:max(16px,calc(env(safe-area-inset-bottom) - 12px));transform:translateX(-50%);width:min(432px,calc(100% - 28px));display:flex;align-items:center;gap:14px;z-index:20;filter:drop-shadow(0 12px 18px rgb(25 12 30 / .24))}
+.navfade{position:fixed;left:0;right:0;bottom:0;height:calc(96px + env(safe-area-inset-bottom));z-index:19;pointer-events:none;background:linear-gradient(to top,color-mix(in srgb,var(--ground) 88%,transparent) 28%,color-mix(in srgb,var(--ground) 0%,transparent));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(to top,#000 42%,transparent);mask-image:linear-gradient(to top,#000 42%,transparent)}
+.nav{position:fixed;left:50%;bottom:max(16px,calc(env(safe-area-inset-bottom) - 12px));transform:translateX(-50%);width:min(400px,calc(100% - 32px));display:flex;align-items:center;gap:12px;z-index:20;filter:drop-shadow(0 12px 18px rgb(25 12 30 / .24))}
 /* one dark body: the tab pill and the Train disc are fused by a pinched neck, each with a hairline drawn just inside its edge */
-.dock{position:relative;flex:1;display:flex;padding:6px;border-radius:var(--pill);background:var(--navbg)}
-.dock::after{content:'';position:absolute;inset:5px;border-radius:var(--pill);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .14);pointer-events:none}
-.dock a{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:54px;border-radius:var(--pill);color:rgb(255 255 255 / .6);text-decoration:none;font-size:12px;font-weight:500;letter-spacing:.01em;transition:color .2s,background-color .2s}
-.dock a+a::before{content:'';position:absolute;left:0;top:17px;bottom:17px;width:1px;background:rgb(255 255 255 / .14);transition:opacity .2s}
+.dock{position:relative;flex:1;display:flex;padding:5px;border-radius:var(--pill);background:var(--navbg)}
+.dock::after{content:'';position:absolute;inset:4px;border-radius:var(--pill);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .14);pointer-events:none}
+.dock a{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:46px;border-radius:var(--pill);color:rgb(255 255 255 / .6);text-decoration:none;font-size:11px;font-weight:500;letter-spacing:.01em;transition:color .2s,background-color .2s}
+.dock a+a::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:1px;background:rgb(255 255 255 / .14);transition:opacity .2s}
 .dock a[aria-current=page]::before,.dock a[aria-current=page]+a::before{opacity:0}
-.dock a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dock a svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .dock a svg .fl{fill:currentColor;stroke:none}
 .dock a:hover{color:#fff}
 .dock a[aria-current=page]{background:#fff;color:var(--navbg);font-weight:600}
 .dock a[aria-current=page] svg{stroke-width:2}
-.fab{position:relative;flex:none;width:66px;height:66px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;text-decoration:none;font-size:12px;font-weight:600;background:var(--navbg)}
+.fab{position:relative;flex:none;width:56px;height:56px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#fff;text-decoration:none;font-size:11px;font-weight:600;background:var(--navbg)}
 .fab>.fst,.fab>span{position:relative;z-index:1}
-.neck{position:absolute;left:-47px;top:0;width:80px;height:66px;z-index:-1;fill:var(--navbg);pointer-events:none}
-.fab::after{content:'';position:absolute;inset:7px;border-radius:50%;background:#fff;opacity:0;transition:opacity .2s;pointer-events:none}
+.neck{position:absolute;left:-40px;top:0;width:68px;height:56px;z-index:-1;fill:var(--navbg);pointer-events:none}
+.fab::after{content:'';position:absolute;inset:6px;border-radius:50%;background:#fff;opacity:0;transition:opacity .2s;pointer-events:none}
 .nav:not(.live) .fab[aria-current=page]{color:var(--navbg)}
 .nav:not(.live) .fab[aria-current=page]::after{opacity:1}
-.fab .fst{width:19px;height:19px;fill:currentColor;transition:width .3s,height .3s}
+.fab .fst{width:16px;height:16px;fill:currentColor;transition:width .3s,height .3s}
 .fab::before{content:'';position:absolute;inset:-22px;border-radius:50%;z-index:-1;background:radial-gradient(closest-side,rgb(255 150 175 / .62),rgb(176 160 255 / .3) 60%,rgb(176 160 255 / 0));opacity:0;transition:opacity .4s;pointer-events:none}
-.fring{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);transform:rotate(-90deg);pointer-events:none}
+.fring{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);transform:rotate(-90deg);pointer-events:none}
 .fring circle{fill:none}
 .fring .tr{stroke:rgb(255 255 255 / .14);stroke-width:1.5}
 .fring .pg{stroke:var(--coral);stroke-width:3.4;stroke-linecap:round;transition:stroke-dashoffset .25s linear}
 .nav:not(.live) .fring .pg{opacity:0}
 .nav.live .fab::before{opacity:1;animation:breathe 4.4s ease-in-out infinite}
 .nav.live .fab[aria-current=page]::before{opacity:0;animation:none}
-.nav.live .fst{width:12px;height:12px}
-.nav.live #fabt{font:500 13px/1 var(--mono);letter-spacing:-.03em}
-.nav.static{position:relative;left:auto;bottom:auto;transform:none;margin:8px auto;width:min(432px,100%)}
+.nav.live .fst{width:10px;height:10px}
+.nav.live #fabt{font:500 12px/1 var(--mono);letter-spacing:-.03em}
+.nav.static{position:relative;left:auto;bottom:auto;transform:none;margin:8px auto;width:min(400px,100%)}
 .sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:rgb(20 16 24 / .34)}
 .sheet .panel{width:min(100%,480px);max-height:88svh;overflow:auto;background:var(--card);border-radius:34px 34px 0 0;padding:10px 18px calc(24px + env(safe-area-inset-bottom));animation:up .28s cubic-bezier(.2,.8,.2,1)}
 @media(min-width:600px){.sheet{align-items:center}.sheet .panel{border-radius:34px;margin:16px}}
@@ -365,7 +365,7 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
 <a href="#progress" data-v="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16"/><path d="M4.5 15.5l4.2-4.4 3.6 2.7 5.4-6.1"/><circle class="fl" cx="18.6" cy="7.2" r="1.7"/></svg><span>Progress</span></a>
 <a href="#history" data-v="history"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3.5"/><path d="M8.5 3v4M15.5 3v4M4 10h16"/><circle class="fl" cx="12" cy="15" r="1.6"/></svg><span>History</span></a>
 </div>
-<a class="fab" id="fab" href="#workout" data-v="workout" aria-label="Train"><svg class="neck" viewBox="0 0 80 66" aria-hidden="true"><path d="M21.21 7.72Q40 26.28 58.79 7.72L58.79 58.28Q40 39.72 21.21 58.28Z"/></svg><svg class="fring" viewBox="0 0 80 80" aria-hidden="true"><circle class="tr" cx="40" cy="40" r="38"/><circle class="pg" id="fabpg" cx="40" cy="40" r="38" stroke-dasharray="238.76" stroke-dashoffset="238.76"/></svg><svg class="fst" viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0-46C4-10 10-4 46 0C10 4 4 10 0 46C-4 10-10 4-46 0C-10-4-4-10 0-46Z"/></svg><span id="fabt">Train</span></a>
+<a class="fab" id="fab" href="#workout" data-v="workout" aria-label="Train"><svg class="neck" viewBox="0 0 68 56" aria-hidden="true"><path d="M18 6.55Q34 22.25 50 6.55L50 49.45Q34 33.75 18 49.45Z"/></svg><svg class="fring" viewBox="0 0 80 80" aria-hidden="true"><circle class="tr" cx="40" cy="40" r="38"/><circle class="pg" id="fabpg" cx="40" cy="40" r="38" stroke-dasharray="238.76" stroke-dashoffset="238.76"/></svg><svg class="fst" viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0-46C4-10 10-4 46 0C10 4 4 10 0 46C-4 10-10 4-46 0C-10-4-4-10 0-46Z"/></svg><span id="fabt">Train</span></a>
 </nav>
 <div id="sheet"></div>
 <input type="file" id="restin" accept="application/json,.json" hidden>

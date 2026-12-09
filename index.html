@@ -45,6 +45,9 @@ body{background:var(--ground);color:var(--ink);font:400 16px/1.5 Inter,system-ui
 .ground,.topfade{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(70% 50% at 100% 0%,var(--glow-a),transparent 70%),radial-gradient(60% 40% at 45% 0%,var(--glow-b),transparent 72%),radial-gradient(70% 55% at 0% 100%,var(--glow-c),transparent 70%),var(--ground)}
 /* installed app: the ground runs up behind the status bar; a copy of it, masked to that band, hides cards scrolling under the clock */
 .topfade{display:none}
+@media (display-mode:browser) and (pointer:coarse){.ground{background:linear-gradient(var(--ground),color-mix(in srgb,var(--ground) 0%,transparent) 84px),radial-gradient(70% 50% at 100% 0%,var(--glow-a),transparent 70%),radial-gradient(60% 40% at 45% 0%,var(--glow-b),transparent 72%),radial-gradient(70% 55% at 0% 100%,var(--glow-c),transparent 70%),var(--ground)}}
+.a2hs .p{margin:12px 0 16px}
+.shr{width:17px;height:17px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (display-mode:standalone){.topfade{display:block;z-index:18;-webkit-mask-image:linear-gradient(#000 calc(env(safe-area-inset-top) - 4px),transparent calc(env(safe-area-inset-top) + 16px));mask-image:linear-gradient(#000 calc(env(safe-area-inset-top) - 4px),transparent calc(env(safe-area-inset-top) + 16px))}}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -608,7 +611,7 @@ function vToday(){const a=S.active,ins=insight(),go=ins.go,now=Date.now(),m7=mus
  const rg=wkRing(),left=Math.max(0,Math.ceil(7-rg.el*7)),pct=Math.round(rg.el*100),pace=rg.done>=rg.goal?`<b>Your usual week is done</b>: ${rg.done} working sets against ${rg.goal}. Anything more is extra.`:rg.done/rg.goal>=rg.el?`<b>Ahead of pace.</b> ${rg.done} of ${rg.goal} sets with ${pct}% of the week gone.`:`<b>${rg.goal-rg.done} more sets</b> would match your ${rg.usual?'usual':'starting'} week, with ${left} day${left===1?'':'s'} left.`;
  const sub=`<span style="white-space:nowrap">${gs.slice(0,3).map((g,i)=>i?lc(MUS[g]):MUS[g]).join(', ')}</span> · <span style="white-space:nowrap">${go.ex.length} exercises · about ${est} min</span>`;
  return `${top(`<span class="num">${esc(fmtDate(now))}</span><button class="chip" data-act="units" aria-label="Units: ${S.prefs.units}. Switch">${S.prefs.units}</button>`)}
-<section class="stack">
+${a2hs()}<section class="stack">
 <div class="card"><div class="kick">${ICON.ins}<span>Your daily insight</span></div><p class="p" style="margin:14px 0 12px">${esc(ins.text)}</p><div class="row-sb">${a?`<a class="link" href="#workout">Back to your workout</a>`:`<button class="link" data-act="start" data-r="${go.id}">Start ${esc(lc(go.title))}</button>`}<a class="link mute" href="#progress">See progress</a></div></div>
 <div class="card center"><p class="p">${a?'Workout in progress':'Today’s session'}</p><div style="margin:30px 0 26px">${orb(196,'breathe')}</div><div class="h2">${esc(a?a.name:go.title)}</div><p class="p num"${a?' data-tick="elapsed"':''}>${a?'&nbsp;':sub}</p>
 <div class="btns" style="margin-top:26px">${a?`<button class="btn" data-act="discard">Discard</button><a class="btn pri" href="#workout">Resume</a>`:`<a class="btn" href="#workout">Other routine</a><button class="btn pri" data-act="start" data-r="${go.id}">Start ${esc(go.short)}</button>`}</div></div>
@@ -848,6 +851,7 @@ document.addEventListener('click',e=>{
  case'bg':if(e.target===el)closeSheet();return;
  case'close':closeSheet();return;
  case'ok':{const f=ui.onOk;ui.onOk=null;closeSheet();if(f)f();return}
+ case'a2hs':try{localStorage.setItem('orbit-a2hs','1')}catch(e){}render();return;
  case'backup':backup();return;
  case'restore':$('#restin').value='';$('#restin').click();return;
  case'units':S.prefs.units=S.prefs.units==='kg'?'lb':'kg';S.prefs.upd=Date.now();saveLocal();put('prefs',S.prefs);render();return;
@@ -893,6 +897,11 @@ addEventListener('hashchange',route);
 const reTheme=()=>{PAL=null;render();if($('#sheet').firstChild)mount($('#sheet'))};
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',reTheme);
 new MutationObserver(reTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+/* ---------- install hint: on an iPhone in Safari, say how to get the full-screen app ---------- */
+function inSafariTab(){return navigator.standalone===false&&window.top===window&&!window.claude&&!matchMedia('(display-mode: standalone)').matches}
+function a2hs(){try{if(!inSafariTab()||localStorage.getItem('orbit-a2hs'))return''}catch(e){return''}
+ const share='<svg class="shr" viewBox="0 0 24 24" aria-label="Share"><path d="M12 3.5v11M8 7l4-3.5L16 7"/><path d="M8.5 10.5H7a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5a2 2 0 0 0-2-2h-1.5"/></svg>';
+ return `<section class="stack"><div class="card a2hs"><div class="kick">${ICON.ins}<span>You’re in Safari</span></div><p class="p">For the full-screen app, tap Share ${share}, then <b>Add to Home Screen</b>, and keep <b>Open as Web App</b> on. It opens without Safari’s bars and works with no signal.${S.workouts.length?' Workouts logged here stay in Safari, so tap <b>Back up</b> at the bottom of the page first, then restore them in the app.':''}</p><button class="btn sm" data-act="a2hs">Got it</button></div></section>`}
 /* ---------- backup: on a phone the workouts live only here, so they can leave as a file ---------- */
 async function backup(){const d=new Date(),p=n=>String(n).padStart(2,'0'),name=`orbit-backup-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`,
  blob=new Blob([JSON.stringify({app:'orbit',v:1,at:Date.now(),workouts:S.workouts,active:S.active,prefs:S.prefs})],{type:'application/json'});

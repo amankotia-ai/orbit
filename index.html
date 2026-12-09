@@ -315,6 +315,12 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
 .ind.ml{transition-duration:.24s,.42s,.3s,.3s,.16s}
 .ind.off{opacity:0}
 .ind.still{transition:none}
+/* press and drag across the bar, as in native tab bars: the pill lifts, follows the finger and opens what it is over on release */
+.nav{touch-action:none;-webkit-user-select:none;user-select:none}
+.nav a{-webkit-touch-callout:none;-webkit-user-drag:none}
+.nav.scrub .ind,.nav.scrub .ind.mr,.nav.scrub .ind.ml{transition-duration:.08s,.08s,.18s,.18s,.16s;transition-timing-function:linear,linear,ease,ease,ease}
+.nav.scrub .dock a[aria-current=page]:not(.hot),.nav.scrub:not(.live) .fab[aria-current=page]:not(.hot){color:rgb(255 255 255 / .6);transition-delay:0s}
+.nav.scrub .dock a.hot,.nav.scrub .fab.hot{color:var(--navbg);transition-delay:0s}
 .nav.static .navclip{display:none}
 .nav.static .dock a[aria-current=page]{background:#fff}
 .nav.static{position:relative;left:auto;bottom:auto;transform:none;margin:8px auto;width:min(400px,100%)}
@@ -797,7 +803,7 @@ ${comp('Fused dots','Consecutive days merge into one shape, so a streak reads at
 ${comp('Body cloud','A point-cloud figure. Each muscle’s dots heat and grow with sets; tap one to isolate it.',`${bodyMap('sysv',vv,ui.sel)}<div class="legend" style="margin-top:10px"><span>0 sets</span><i></i><span>20+ a week</span></div>`)}
 ${comp('Thumbnails','The same cloud at 34 px marks which muscles an exercise works, primary bright and secondary soft.',`<div class="row-sb" style="justify-content:flex-start;gap:18px">${['bench','pullup','squat','rdl','ohp','curl'].map(k=>{const x=exi(k);return mini(x.pri,x.sec)}).join('')}</div>`)}
 ${comp('Stats','Ink figure over a grey label, two columns on a phone.',`<div class="stats">${stat('4','Workouts')}${stat('18.2 t','Volume')}${stat('62','Working sets')}${stat('3h 50m','Time lifting')}</div>`)}
-${comp('Navigation','One dark body: the three places you look in a pill, fused by a pinched neck to the Train pill, each with a hairline just inside its edge. The current place turns white. While a workout runs Train shows the session clock and its hairline fills coral with sets done; while you rest it drains and the orb’s glow wakes behind it.',`<nav class="nav static" inert>${$('#tabs').innerHTML.replace(/ id="[^"]*"/g,'')}</nav><p class="sm" style="margin-top:14px;text-align:center">Live and resting states appear on the real bar during a workout.</p>`)}
+${comp('Navigation','One dark body: the three places you look in a pill, fused by a pinched neck to the Train pill, each with a hairline just inside its edge. One white pill marks the current place and flows to the next on a tap; press and drag across the bar and it follows your finger, opening whatever it is over when you let go. While a workout runs Train shows the session clock and its hairline fills coral with sets done; while you rest it drains and the orb’s glow wakes behind it.',`<nav class="nav static" inert>${$('#tabs').innerHTML.replace(/ id="[^"]*"/g,'')}</nav><p class="sm" style="margin-top:14px;text-align:center">Live and resting states appear on the real bar during a workout.</p>`)}
 </div>
 <h2 class="sh">Charts</h2>
 <div class="sgrid">
@@ -853,6 +859,20 @@ function moveInd(still){const nv=$('#tabs'),ind=$('#ind');if(!ind)return;const d
  ind.style.setProperty('--l',x.toFixed(1)+'px');ind.style.setProperty('--r',(W-x-w).toFixed(1)+'px');ind.style.setProperty('--t',t+'px');ind.style.setProperty('--b',t+'px');
  ind.classList.remove('off');indX=x;if(still||first)requestAnimationFrame(()=>requestAnimationFrame(()=>ind.classList.remove('still')))}
 if(window.ResizeObserver)new ResizeObserver(()=>{clipNav();moveInd(true)}).observe(document.getElementById('tabs'));
+(function(){const nv=document.getElementById('tabs');if(!nv)return;let st=null,suppress=0;
+ const targets=()=>[...nv.querySelectorAll('.dock a'),document.getElementById('fab')];
+ const hit=x=>{let best=null,bd=1e9;for(const el of targets()){const r=el.getBoundingClientRect(),d=x<r.left?r.left-x:x>r.right?x-r.right:0;if(d<bd){bd=d;best=el}}return best};
+ function follow(){const ind=document.getElementById('ind'),nr=nv.getBoundingClientRect(),el=hit(st.x),r=el.getBoundingClientRect(),w=el.id==='fab'?r.width-12:r.width,W=nr.width,l=Math.max(5,Math.min(W-5-w,st.x-nr.left-w/2));
+  ind.classList.remove('off','still');ind.style.setProperty('--l',l.toFixed(1)+'px');ind.style.setProperty('--r',(W-l-w).toFixed(1)+'px');ind.style.setProperty('--t','3px');ind.style.setProperty('--b','3px');indX=l;
+  for(const t of targets())t.classList.toggle('hot',t===el);st.el=el}
+ function begin(){st.on=true;nv.classList.add('scrub');try{nv.setPointerCapture(st.id)}catch(e){}follow()}
+ nv.addEventListener('pointerdown',e=>{if(e.button>0||!e.isPrimary)return;st={id:e.pointerId,x:e.clientX,x0:e.clientX,on:false,el:null};st.tm=setTimeout(()=>{if(st&&!st.on)begin()},200)});
+ nv.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;st.x=e.clientX;if(!st.on&&Math.abs(st.x-st.x0)>8){clearTimeout(st.tm);begin()}else if(st.on)follow()});
+ const end=(e,cancel)=>{if(!st||e.pointerId!==st.id)return;clearTimeout(st.tm);const on=st.on,el=st.el;st=null;if(!on)return;suppress=Date.now();nv.classList.remove('scrub');for(const t of targets())t.classList.remove('hot');
+  const h=el&&el.getAttribute('href');if(!cancel&&h&&location.hash!==h)location.hash=h;else moveInd()};
+ nv.addEventListener('pointerup',e=>end(e,false));nv.addEventListener('pointercancel',e=>end(e,true));
+ nv.addEventListener('click',e=>{if(Date.now()-suppress<450){e.preventDefault();e.stopPropagation()}},true);
+ nv.addEventListener('contextmenu',e=>e.preventDefault());nv.addEventListener('dragstart',e=>e.preventDefault())})();
 function updFab(){const nv=$('#tabs'),f=$('#fab'),t=$('#fabt'),pg=$('#fabpg'),a=S.active,now=Date.now();if(!t)return;const wasLive=nv.classList.contains('live');nv.classList.toggle('live',!!a);if(wasLive!==!!a)moveInd();
  if(!a){if(t.textContent!=='Train')t.textContent='Train';setA(f,'aria-label','Train');pg.style.strokeDashoffset=String(FC);return}
  setA(f,'aria-label',a.rest?'Resting. Back to your workout':'Back to your workout');

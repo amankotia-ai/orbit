@@ -157,6 +157,28 @@ button:disabled{opacity:.4;cursor:default}
 .bm canvas.turn{cursor:grabbing}
 .bm canvas:not(.on){opacity:0}
 .bm canvas.on{transition:opacity var(--t-light)}
+/* the body tour: the canvas runs to the card's edges and fades out top and bottom; the caption sits low on the left, the steps under it */
+.bm.tour{max-width:none;position:relative;margin-top:6px}
+.bm.tour canvas{aspect-ratio:10/11;border-radius:0;-webkit-mask-image:linear-gradient(transparent,#000 7%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 7%,#000 86%,transparent)}
+.bm.tour::after{content:'';position:absolute;left:0;right:0;bottom:0;height:46%;background:radial-gradient(90% 100% at 0% 100%,var(--card) 34%,color-mix(in srgb,var(--card) 0%,transparent) 78%);pointer-events:none}
+.tcap{position:absolute;z-index:1;left:22px;right:22px;bottom:2px;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity var(--t-fade),transform var(--t-fade)}
+.tcap.on{opacity:1;transform:none;transition:opacity var(--t-light),transform var(--t-light) var(--ease-rise)}
+.tcap .fig-n{margin-top:10px;font-size:34px}
+.tcap .fig-n small{font:500 15px/1 Inter,system-ui,-apple-system,sans-serif;letter-spacing:0;color:var(--ink-2);margin-left:6px}
+.tcap .sm{margin-top:7px}
+/* the intro's index: the muscles the camera is about to visit, most sets first */
+.tidx{list-style:none;margin:18px 0 0;padding:14px 0 0;border-top:1px solid var(--line);display:grid;gap:8px;max-width:156px}
+.tidx li{display:grid;grid-template-columns:7px minmax(0,1fr) auto;gap:9px;align-items:center;font-size:14px;line-height:1.2;color:var(--ink-2)}
+.tidx i{width:7px;height:7px;border-radius:50%}
+.tidx b{font:500 13px/1 var(--mono);color:var(--ink)}
+.tcap.on .tidx li{animation:tin var(--t-light) var(--ease-rise) both;animation-delay:calc(140ms + var(--d) * 55ms)}
+@keyframes tin{from{opacity:0;transform:translateY(5px)}}
+.tseg{display:flex;gap:5px;margin:14px 0 12px}
+.tseg button{flex:1;min-width:0;height:24px;padding:0;border:0;background:none;cursor:pointer;display:grid;align-items:center;-webkit-tap-highlight-color:transparent}
+.tseg i{display:block;height:3px;border-radius:2px;background:var(--well);overflow:hidden}
+.tseg i::after{content:'';display:block;height:100%;background:var(--ink);transform:scaleX(var(--p,0));transform-origin:left}
+.bm.tour+.legend{margin-top:16px}
+@media(max-width:480px){.tcap{left:18px;right:18px}}
 .legend{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;color:var(--ink-2)}
 .legend i{width:110px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--dot),var(--lav) 12%,var(--rose) 55%,var(--coral))}
 .info{font-size:16px}
@@ -799,18 +821,18 @@ function body3(){if(B3)return B3;let sd=9;const rnd=()=>(sd=sd*16807%2147483647)
 function body3Ready(){if(B3)return Promise.resolve(B3);if(B3P)return B3P;return B3P=new Promise(res=>{let fin=false,w=null,to=0;const done=d=>{if(fin)return;fin=true;clearTimeout(to);if(w)w.terminate();if(d)B3={data:d,n:d.length/9};else body3();res(B3);for(const cv of BMS)cv._dirty=true;bKick()},local=()=>setTimeout(()=>done(null),0);
  try{w=new Worker(URL.createObjectURL(new Blob([`const GI=${JSON.stringify(GI)},BM=${JSON.stringify(BM)};let B3=null;${body3};const b=body3();postMessage(b.data,[b.data.buffer])`],{type:"text/javascript"})));w.onmessage=e=>done(e.data);w.onerror=e=>{e.preventDefault();local()};to=setTimeout(local,4000)}catch(err){local()}})}
 /* colour, alpha, growth and glow for each muscle: the flat cloud's rules, as uniforms. 0 is bare body, 14 the stray dots around it */
-function bodyCols(vals,sel){const P=pal(),C=new Float32Array(60),G=new Float32Array(30);let halo=false;
+function bodyCols(vals,sel,fo,fk){const P=pal(),C=new Float32Array(60),G=new Float32Array(30);let halo=false;
  const put=(i,c,a,gr,ha)=>{C[i*4]=c[0]/255;C[i*4+1]=c[1]/255;C[i*4+2]=c[2]/255;C[i*4+3]=a;G[i*2]=gr;G[i*2+1]=ha;if(ha)halo=true};const dk=(P.dot[0]+P.dot[1]+P.dot[2])/765<.5;put(0,P.dot,dk?.85:.8,1,0);put(14,P.dot,dk?.45:.4,.8,0);
- GI.forEach((g,i)=>{const t=Math.min(1,vals[g]||0),off=!!sel&&g!==sel;if(t>0)put(i+1,heat(t),(.75+.25*t)*(off?.25:1),1+.25*t,t>=.3&&!off?.05*t:0);else put(i+1,sel===g?P.ink:P.dot,sel===g?.6:.9,1,0)});return{C,G,halo,ghost:dk?.22:.2,dk:dk?1:0}}
-const BVS=`attribute vec3 aP;attribute vec3 aN;attribute vec3 aM;uniform vec4 uA;uniform vec4 uV;uniform vec2 uS;uniform vec4 uC[15];uniform vec2 uG[15];uniform float uMode;varying vec4 vC;varying float vS;
-void main(){vec3 p=aP-vec3(100.,228.,0.);float x=p.x*uA.x+p.z*uA.y,z=p.z*uA.x-p.x*uA.y,y=p.y*uA.z+z*uA.w,z2=z*uA.z-p.y*uA.w,k=1100./(1100.-z2);
+ GI.forEach((g,i)=>{const t=Math.min(1,vals[g]||0),off=!!sel&&g!==sel,q=fo&&g!==fo?.72*fk:0,on=fo&&g===fo?fk:0,mx=(a,b)=>a.map((v,j)=>v+(b[j]-v)*q);if(t>0)put(i+1,mx(heat(t),P.dot),((.75+.25*t)*(1-q)+.9*q)*(off?.25:1),(1+.25*t*(1-q))*(1+.1*on),t>=.3&&!off?.05*t*(1-q):0);else put(i+1,sel===g?P.ink:P.dot,sel===g?.6:.9,1,0)});return{C,G,halo,ghost:dk?.22:.2,dk:dk?1:0}}
+const BVS=`attribute vec3 aP;attribute vec3 aN;attribute vec3 aM;uniform vec4 uA;uniform vec4 uV;uniform vec2 uS;uniform vec3 uO;uniform vec3 uF;uniform vec4 uC[15];uniform vec2 uG[15];uniform float uMode;varying vec4 vC;varying float vS;
+void main(){vec3 p=aP-uO;float x=p.x*uA.x+p.z*uA.y,z=p.z*uA.x-p.x*uA.y,y=p.y*uA.z+z*uA.w,z2=z*uA.z-p.y*uA.w,k=uF.z/(uF.z-z2);
 float nx=aN.x*uA.x+aN.z*uA.y,n0=aN.z*uA.x-aN.x*uA.y,ny=aN.y*uA.z+n0*uA.w,nz=n0*uA.z-aN.y*uA.w,lt=max(dot(vec3(nx,ny,nz),vec3(-.45,-.6,.66)),0.);
 int g=int(aM.x+.5);float wt=aM.z;vec4 c=mix(uC[0],uC[g],wt);vec2 gg=mix(uG[0],uG[g],wt);float sz=0.,e=0.;
 if(uMode<.5){if(g<14)sz=mix(3.,6.4,smoothstep(.05,.6,nz));e=7.;}
 else if(uMode<1.5){if(gg.y>0.&&aM.y<=.5&&g<14&&wt>.6)sz=8.;c=vec4(uC[g].rgb,gg.y);}
 else if(uMode<2.5){float l=smoothstep(0.,.9,lt),sh=mix(1.-l,l,uV.z);sz=uV.w*(.75+.5*aM.y)*gg.x*(1.3+.5*sh);c.rgb=min(c.rgb*mix(mix(mix(1.04,.6,sh),mix(.66,1.15,sh),uV.z),1.,wt),1.);c.a*=mix(.7,1.,smoothstep(0.,.5,nz));}
 else{if(g<14)sz=uV.w*(.7+.6*aM.y)*1.4;c=vec4(uC[0].rgb,uC[0].a*uV.y);}
-vec2 s=vec2(x,y)*k*uV.x+uS*.5;gl_PointSize=sz*k*uV.x;vS=gl_PointSize;vC=c;gl_Position=sz>0.?vec4(s.x/uS.x*2.-1.,1.-s.y/uS.y*2.,-(z2-e)/160.,1.):vec4(2.,2.,2.,1.);}`;
+vec2 s=vec2(x,y)*k*uV.x+uF.xy;gl_PointSize=sz*k*uV.x;vS=gl_PointSize;vC=c;gl_Position=sz>0.&&z2<uF.z*.8?vec4(s.x/uS.x*2.-1.,1.-s.y/uS.y*2.,-(z2-e)/400.,1.):vec4(2.,2.,2.,1.);}`;
 const BFS=`precision mediump float;varying vec4 vC;varying float vS;uniform float uK;void main(){vec2 q=gl_PointCoord*2.-1.;float d=dot(q,q);if(d>1.)discard;
 float a=uK>0.?vC.a*exp(-d*uK):vC.a*(1.-smoothstep(1.-min(1.,2.4/vS),1.,sqrt(d)));gl_FragColor=vec4(vC.rgb*a,a);}`;
 /* one hidden WebGL canvas draws every body, then each body's own canvas copies it: no context per card, nothing lost on re-render.
@@ -821,29 +843,32 @@ function glBody(){if(GLB!==undefined)return GLB;GLB=null;try{const c=document.cr
  g.attachShader(p,sh(g.VERTEX_SHADER,BVS));g.attachShader(p,sh(g.FRAGMENT_SHADER,BFS));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw new Error(g.getProgramInfoLog(p));
  const B=B3;g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,B.data,g.STATIC_DRAW);g.useProgram(p);
  [['aP',3,0],['aN',3,12],['aM',3,24]].forEach(([n,z,o])=>{const l=g.getAttribLocation(p,n);g.enableVertexAttribArray(l);g.vertexAttribPointer(l,z,g.FLOAT,false,36,o)});
- const U={};['uA','uV','uS','uC','uG','uMode','uK'].forEach(n=>U[n]=g.getUniformLocation(p,n));g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);
+ const U={};['uA','uV','uS','uO','uF','uC','uG','uMode','uK'].forEach(n=>U[n]=g.getUniformLocation(p,n));g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);
  c.addEventListener('webglcontextlost',e=>{e.preventDefault();GLB=undefined;for(const cv of BMS)cv._dirty=true;bKick()});
- GLB={c,draw(w,h,s,a,vals,sel){if(c.width<w)c.width=w;if(c.height<h)c.height=h;const Q=bodyCols(vals,sel),pass=(m,k)=>{g.uniform1f(U.uMode,m);g.uniform1f(U.uK,k);g.drawArrays(g.POINTS,0,B.n)};
+ GLB={c,draw(w,h,cm,vals,sel,fo,fk){if(c.width<w)c.width=w;if(c.height<h)c.height=h;const Q=bodyCols(vals,sel,fo,fk),pass=(m,k)=>{g.uniform1f(U.uMode,m);g.uniform1f(U.uK,k);g.drawArrays(g.POINTS,0,B.n)};
   g.viewport(0,0,w,h);g.depthMask(true);g.colorMask(true,true,true,true);g.clearColor(0,0,0,0);g.clearDepth(1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
-  g.uniform4f(U.uA,Math.cos(a),Math.sin(a),PC,PS);g.uniform4f(U.uV,s,Q.ghost,Q.dk,1.05);g.uniform2f(U.uS,w,h);g.uniform4fv(U.uC,Q.C);g.uniform2fv(U.uG,Q.G);
+  g.uniform4f(U.uA,Math.cos(cm.a),Math.sin(cm.a),Math.cos(cm.p),Math.sin(cm.p));g.uniform4f(U.uV,cm.s,Q.ghost,Q.dk,1.05*cm.ps);g.uniform2f(U.uS,w,h);g.uniform3f(U.uO,cm.o[0],cm.o[1],cm.o[2]);g.uniform3f(U.uF,cm.fx,cm.fy,cm.D);g.uniform4fv(U.uC,Q.C);g.uniform2fv(U.uG,Q.G);
   g.enable(g.BLEND);g.depthMask(false);g.disable(g.DEPTH_TEST);pass(3,0);g.enable(g.DEPTH_TEST);g.depthMask(true);
   g.colorMask(false,false,false,false);g.disable(g.BLEND);pass(0,0);g.colorMask(true,true,true,true);g.depthMask(false);g.enable(g.BLEND);if(Q.halo)pass(1,3);pass(2,0);g.depthMask(true)}}}
  catch(err){console.warn('Genome body renderer unavailable',err);GLB=null}return GLB}
 /* without WebGL: the same dots, front-facing only, drawn flat */
-function flatBody(c,w,h,s,a,vals,sel){const B=B3,D=B.data,Q=bodyCols(vals,sel),C=Q.C,ca=Math.cos(a),sa=Math.sin(a);
- for(let i=0;i<B.n;i++){const o=i*9,x0=D[o]-100,y0=D[o+1]-228,z0=D[o+2],x=x0*ca+z0*sa,z=z0*ca-x0*sa,z2=z*PC-y0*PS,nx=D[o+3]*ca+D[o+5]*sa,n0=D[o+5]*ca-D[o+3]*sa,ny=D[o+4]*PC+n0*PS,nz=n0*PC-D[o+4]*PS;if(nz<0)continue;
-  const g=D[o+6],wt=D[o+8],k=1100/(1100-z2),sh=.72+.4*Math.max(0,-.45*nx-.6*ny+.66*nz),m=j=>C[j]+(C[g*4+j%4]-C[j])*wt;
-  c.fillStyle=`rgba(${Math.min(255,m(0)*255*sh)|0},${Math.min(255,m(1)*255*sh)|0},${Math.min(255,m(2)*255*sh)|0},${(m(3)*(.5+.5*Math.min(1,nz/.55))).toFixed(3)})`;c.beginPath();c.arc(w/2+x*k*s,h/2+(y0*PC+z*PS)*k*s,.9*(.7+.6*D[o+7])*(1+(Q.G[g*2]-1)*wt)*k*s,0,6.2832);c.fill()}}
+function flatBody(c,w,h,cm,vals,sel,fo,fk){const B=B3,D=B.data,Q=bodyCols(vals,sel,fo,fk),C=Q.C,ca=Math.cos(cm.a),sa=Math.sin(cm.a),pc=Math.cos(cm.p),ps=Math.sin(cm.p),s=cm.s;
+ for(let i=0;i<B.n;i++){const o=i*9,x0=D[o]-cm.o[0],y0=D[o+1]-cm.o[1],z0=D[o+2]-cm.o[2],x=x0*ca+z0*sa,z=z0*ca-x0*sa,z2=z*pc-y0*ps,nx=D[o+3]*ca+D[o+5]*sa,n0=D[o+5]*ca-D[o+3]*sa,ny=D[o+4]*pc+n0*ps,nz=n0*pc-D[o+4]*ps;if(nz<0||z2>cm.D*.8)continue;
+  const g=D[o+6],wt=D[o+8],k=cm.D/(cm.D-z2),sh=.72+.4*Math.max(0,-.45*nx-.6*ny+.66*nz),m=j=>C[j]+(C[g*4+j%4]-C[j])*wt;
+  c.fillStyle=`rgba(${Math.min(255,m(0)*255*sh)|0},${Math.min(255,m(1)*255*sh)|0},${Math.min(255,m(2)*255*sh)|0},${(m(3)*(.5+.5*Math.min(1,nz/.55))).toFixed(3)})`;c.beginPath();c.arc(cm.fx+x*k*s,cm.fy+(y0*pc+z*ps)*k*s,.9*(.7+.6*D[o+7])*(1+(Q.G[g*2]-1)*wt)*k*s*cm.ps,0,6.2832);c.fill()}}
 const bscale=(W,H)=>Math.min(H*.94/440,W*.94/236);
-function paintBody(cv){const m=MAPS[cv.dataset.map],W=cv.clientWidth,H=cv.clientHeight;if(!m||!W||!H)return;if(!B3){body3Ready();return}const st=bst(cv.dataset.map),dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(W*dpr),h=Math.round(H*dpr),s=bscale(W,H)*dpr;
- if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}cv._a=st.a;cv._dirty=false;const c=cv.getContext('2d'),G=glBody();c.clearRect(0,0,w,h);
- if(G){G.draw(w,h,s,st.a,m.vals,m.sel);c.drawImage(G.c,0,G.c.height-h,w,h,0,0,w,h)}else flatBody(c,w,h,s,st.a,m.vals,m.sel);cv.classList.add('on')}
-function hitBody(cv,e){const st=bst(cv.dataset.map),r=cv.getBoundingClientRect(),s=bscale(r.width,r.height),tx=(e.clientX-r.left-r.width/2)/s,ty=(e.clientY-r.top-r.height/2)/s,B=B3,ca=Math.cos(st.a),sa=Math.sin(st.a),near=[];let zf=-1e9,zn=-1e9;if(!B)return null;const D=B.data;
- for(let i=0;i<B.n;i++){const o=i*9,g=D[o+8]>.3?D[o+6]:0;if(D[o+6]===14)continue;const x0=D[o]-100,y0=D[o+1]-228,z0=D[o+2],x=x0*ca+z0*sa,z=z0*ca-x0*sa,z2=z*PC-y0*PS,k=1100/(1100-z2),dx=x*k-tx,dy=(y0*PC+z*PS)*k-ty,d=dx*dx+dy*dy;
+/* the camera: yaw a and pitch p, s pixels a unit, the body point o it looks at and where o lands on screen (fx, fy), its distance D, and ps for how much the particles grow as it closes in */
+const camOf=(W,H,a)=>({a,p:.12,s:bscale(W,H),o:[100,228,0],fx:W/2,fy:H/2,D:1100,ps:1});
+function paintBody(cv){const m=MAPS[cv.dataset.map],W=cv.clientWidth,H=cv.clientHeight;if(!m||!W||!H)return;if(!B3){body3Ready();return}const st=bst(cv.dataset.map),dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(W*dpr),h=Math.round(H*dpr),
+ cam=m.tour?tCam(st,W,H):camOf(W,H,st.a),dc={...cam,s:cam.s*dpr,fx:cam.fx*dpr,fy:cam.fy*dpr},F=m.tour?st.T.f:null,fo=F&&F.g,fk=F?F.k:0;
+ if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}cv._a=st.a;cv._v=st.ver;cv._cam=cam;cv._dirty=false;const c=cv.getContext('2d'),G=glBody();c.clearRect(0,0,w,h);
+ if(G){G.draw(w,h,dc,m.vals,m.sel,fo,fk);c.drawImage(G.c,0,G.c.height-h,w,h,0,0,w,h)}else flatBody(c,w,h,dc,m.vals,m.sel,fo,fk);cv.classList.add('on');if(m.tour)tCap(cv,m,st)}
+function hitBody(cv,e){const cm=cv._cam,r=cv.getBoundingClientRect(),B=B3,near=[];let zf=-1e9,zn=-1e9;if(!B||!cm)return null;const D=B.data,s=cm.s,tx=(e.clientX-r.left-cm.fx)/s,ty=(e.clientY-r.top-cm.fy)/s,ca=Math.cos(cm.a),sa=Math.sin(cm.a),pc=Math.cos(cm.p),ps=Math.sin(cm.p);
+ for(let i=0;i<B.n;i++){const o=i*9,g=D[o+8]>.3?D[o+6]:0;if(D[o+6]===14)continue;const x0=D[o]-cm.o[0],y0=D[o+1]-cm.o[1],z0=D[o+2]-cm.o[2],x=x0*ca+z0*sa,z=z0*ca-x0*sa,z2=z*pc-y0*ps;if(z2>cm.D*.8)continue;const k=cm.D/(cm.D-z2),dx=x*k-tx,dy=(y0*pc+z*ps)*k-ty,d=dx*dx+dy*dy;
   if(d<70){if(d<20&&z2>zf)zf=z2;if(z2>zn)zn=z2;if(g)near.push(d,z2,g)}}
  const zt=(zf>-1e9?zf:zn)-9;let best=null,bd=70;for(let i=0;i<near.length;i+=3)if(near[i+1]>zt&&near[i]<bd){bd=near[i];best=GI[near[i+2]-1]}return best}
 /* turning: a drag sets the angle, a flick coasts, and after a few quiet seconds on screen it eases into a slow spin. State lives per map, so a re-render keeps the angle */
-const BST={},BMS=new Set(),bst=k=>BST[k]||(BST[k]={a:0,v:0,spd:0,tgt:null,drag:null,last:performance.now()});
+const BST={},BMS=new Set(),bst=k=>BST[k]||(BST[k]={a:0,v:0,spd:0,tgt:null,drag:null,last:performance.now(),ver:0,hit:0});
 const bio=new IntersectionObserver(es=>{for(const e of es){e.target._vis=e.isIntersecting;if(e.isIntersecting)e.target._dirty=true}bKick()}),bro=new ResizeObserver(es=>{for(const e of es)e.target._dirty=true;bKick()});
 function bStep(st,dt,now){if(st.drag)return;if(st.tgt!==null){const d=st.tgt-st.a;st.a+=d*(1-Math.exp(-dt/110));if(Math.abs(d)<.002){st.a=st.tgt;st.tgt=null}return}
  if(st.v){st.a+=st.v*dt;st.v*=Math.exp(-dt/350);if(Math.abs(st.v)<2e-5)st.v=0}
@@ -851,16 +876,63 @@ function bStep(st,dt,now){if(st.drag)return;if(st.tgt!==null){const d=st.tgt-st.
 function bKick(){if(!bRaf)bRaf=requestAnimationFrame(bLoop)}
 function bLoop(now){bRaf=0;const dt=Math.min(50,bT?now-bT:16),seen=new Set();bT=now;let live=false;
  for(const cv of BMS){if(!cv.isConnected){BMS.delete(cv);bio.unobserve(cv);bro.unobserve(cv);continue}if(!cv._vis)continue;const k=cv.dataset.map,st=bst(k);
-  if(!seen.has(k)){seen.add(k);bStep(st,dt,now)}if(cv._dirty||cv._a!==st.a)paintBody(cv);if(!RM.matches||st.drag||st.tgt!==null)live=true}
+  const tr=MAPS[k]&&MAPS[k].tour;if(!seen.has(k)){seen.add(k);if(tr)tStep(st,dt,now,MAPS[k]);else bStep(st,dt,now)}if(cv._dirty||cv._a!==st.a||cv._v!==st.ver)paintBody(cv);if(tr?!RM.matches||st.drag||st.v||st.T&&st.T.ph==='move':!RM.matches||st.drag||st.tgt!==null)live=true}
  if(live)bRaf=requestAnimationFrame(bLoop);else bT=0}
 function bindBody(cv){const st=bst(cv.dataset.map),now=()=>performance.now();BMS.add(cv);cv._vis=false;cv._dirty=true;bio.observe(cv);bro.observe(cv);paintBody(cv);
  cv.addEventListener('pointerdown',e=>{if(e.button>0)return;st.drag={id:e.pointerId,x:e.clientX,a:st.a,lx:e.clientX,lt:e.timeStamp,v:0,m:false};st.v=st.spd=0;st.tgt=null;st.last=now();try{cv.setPointerCapture(e.pointerId)}catch(err){}bKick()});
- cv.addEventListener('pointermove',e=>{const d=st.drag;if(!d||d.id!==e.pointerId)return;const dx=e.clientX-d.x;if(!d.m&&Math.abs(dx)>4){d.m=true;cv.classList.add('turn')}if(!d.m)return;
+ cv.addEventListener('pointermove',e=>{const d=st.drag;if(!d||d.id!==e.pointerId)return;const dx=e.clientX-d.x;if(!d.m&&Math.abs(dx)>4){d.m=true;st.hit=1;cv.classList.add('turn')}if(!d.m)return;
   const dt=e.timeStamp-d.lt;if(dt>0)d.v=d.v*.6+(e.clientX-d.lx)*TURN/dt*.4;d.lx=e.clientX;d.lt=e.timeStamp;st.a=d.a+dx*TURN;st.last=now();bKick()});
  const up=e=>{const d=st.drag;if(!d||d.id!==e.pointerId)return;st.drag=null;cv.classList.remove('turn');if(d.m){BMD=now();if(!RM.matches&&e.timeStamp-d.lt<80)st.v=Math.max(-.004,Math.min(.004,d.v))}st.last=now();bKick()};
  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('mousedown',e=>e.preventDefault());
- cv.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();st.tgt=(st.tgt??st.a)+(e.key==='ArrowRight'?1:-1)*Math.PI/6;st.v=st.spd=0;st.last=now();bKick()})}
+ cv.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();if(MAPS[cv.dataset.map]&&MAPS[cv.dataset.map].tour){const T=tInit(st);tGo(st,T.i+(e.key==='ArrowRight'?1:-1));bKick();return}st.tgt=(st.tgt??st.a)+(e.key==='ArrowRight'?1:-1)*Math.PI/6;st.v=st.spd=0;st.last=now();bKick()})}
 (window.requestIdleCallback||setTimeout)(()=>body3Ready());
+/* ---------- the body tour: a camera on an arm visits this week's muscles ----------
+   Each muscle gets a shot worked out from its own particles: the camera faces the region's mean normal, a little off axis for depth,
+   and closes in until the region fills about half the frame. Moves follow a minimum-jerk curve, so they start and land without a jolt;
+   long moves lift back mid-way like an arm swinging through, and rotation trails position a touch. On a muscle the camera keeps creeping,
+   as a motion-control rig does. Drag to take it over; a few seconds after you let go it carries on. Tap a muscle and it holds there */
+const LIMB=new Set(['shoulders','biceps','triceps','forearms']),THOLD=3600,TWIDE=4400,TW={p:.08,z:.95,o:[100,230,0],fx:.74,fy:.53};let TSH=null;
+const mj=t=>t*t*t*(10+t*(6*t-15)),cl01=t=>t<0?0:t>1?1:t,wrapA=a=>a-Math.PI*2*Math.round(a/(Math.PI*2)),nearA=(a,to)=>to+wrapA(a-to);
+/* one shot per muscle from the finished figure: arms and shoulders are framed on the body's left, everything else across both sides */
+function tShots(){if(TSH)return TSH;if(!B3)return null;const D=B3.data,A={};
+ for(let i=0;i<B3.n;i++){const o=i*9,g=D[o+6];if(g<1||g>13||D[o+8]<.6)continue;const k=GI[g-1];if(LIMB.has(k)&&D[o]<100)continue;const q=A[k]||(A[k]=new Float64Array(10));q[0]++;for(let j=0;j<6;j++)q[1+j]+=D[o+j];for(let j=0;j<3;j++)q[7+j]+=D[o+j]*D[o+j]}
+ TSH={};for(const k in A){const q=A[k],n=q[0],c=[q[1]/n,q[2]/n,q[3]/n],v=j=>Math.max(0,q[7+j]/n-c[j]*c[j]),l=Math.hypot(q[4],q[5],q[6])||1,N=[q[4]/l,q[5]/l,q[6]/l],r=1.8*Math.max(Math.sqrt(v(1)),Math.sqrt(v(0)+v(2)));
+  TSH[k]={c,a:Math.atan2(-N[0],N[2]),p:Math.max(-.1,Math.min(.5,.1-N[1]*.55)),z:Math.max(1.6,Math.min(2.6,104/r)),side:LIMB.has(k)}}return TSH}
+function tInit(st){return st.T||(st.T={i:-1,k:-1,kf:-1,ph:'hold',t:0,u:1,p:{...TW,o:TW.o.slice(),a:-.56},b:{...TW,o:TW.o.slice(),a:-.56},f:{g:null,k:0},sel:null,stops:[],n:0,flip:1,user:0})}
+function tPose(T,key,cur){if(key===-1)return{...TW,o:TW.o.slice(),a:nearA(-.56,cur.a)};const S=tShots()[key];T.flip=-T.flip;
+ return{a:nearA(S.a+(S.side?.22:.4)*T.flip,cur.a),p:S.p,z:S.z,o:S.c.slice(),fx:.6,fy:.42}}
+/* go to stop i (the whole body is -1), or to a muscle by name; the path runs from wherever the camera is now */
+function tGo(st,i,key){const T=tInit(st),n=T.n;if(!tShots())return;if(key===undefined){i=((i+1)%(n+1)+(n+1))%(n+1)-1;key=i<0?-1:T.stops[i].g}if(key!==-1&&!TSH[key])return;
+ const fr={...T.p,o:T.p.o.slice()},to=tPose(T,key,fr),dist=Math.hypot(to.o[0]-fr.o[0],to.o[1]-fr.o[1],to.o[2]-fr.o[2]),q=Math.min(1,(dist/220+Math.abs(to.a-fr.a)/Math.PI)/1.6);
+ Object.assign(T,{fr,to,kf:T.k,k:key,i,ph:'move',t:0,u:0,dur:RM.matches?0:1300+1000*q,hop:Math.min(fr.z,to.z)>1.3?.12+.4*q:.1*q});st.ver++}
+function tLerp(A,B,u,hop){const e=mj(u),ea=mj(cl01((u-.06)/.94)),L=(x,y,k)=>x+(y-x)*k,zl=Math.exp(L(Math.log(A.z),Math.log(B.z),e)),h=hop*Math.sin(Math.PI*u)**2;
+ return{a:L(A.a,B.a,ea),p:L(A.p,B.p,e),z:Math.max(.85,zl-(zl-.85)*h),o:[0,1,2].map(j=>L(A.o[j],B.o[j],e)),fx:L(A.fx,B.fx,e),fy:L(A.fy,B.fy,e)}}
+function tStep(st,dt,now,m){const T=tInit(st);if(!tShots())return;const R=m.tour;T.stops=R.stops;T.n=R.stops.length;if(T.i>=T.n&&!T.sel)T.i=-1;
+ const sel=m.sel||null;if(sel!==T.sel){T.sel=sel;st.hit=0;T.user=0;T.p.a+=wrapA(st.a);st.a=st.v=0;if(sel)tGo(st,T.i,sel);else tGo(st,T.i+1)}
+ if(st.drag||st.hit&&now-st.last<3000){T.user=1;if(!st.drag&&st.v){st.a+=st.v*dt;st.v*=Math.exp(-dt/350);if(Math.abs(st.v)<2e-5)st.v=0}return}
+ if(T.user){T.user=0;st.hit=0;T.p.a+=wrapA(st.a);st.a=st.v=0;if(T.sel)tGo(st,T.i,T.sel);else tGo(st,T.i+1)}
+ T.t+=dt;const fg=k=>k===-1?null:k;
+ if(T.ph==='move'){const u=T.dur?cl01(T.t/T.dur):1;T.u=u;T.p=tLerp(T.fr,T.to,u,T.hop);
+  T.f=u<.5?{g:fg(T.kf),k:T.kf===-1?0:1-mj(cl01(u/.42))}:{g:fg(T.k),k:T.k===-1?0:mj(cl01((u-.58)/.42))};
+  if(u>=1){T.ph='hold';T.t=0;T.b={...T.to,o:T.to.o.slice()};T.p={...T.b,o:T.b.o}}st.ver++;return}
+ T.f={g:fg(T.k),k:T.k===-1?0:1};if(RM.matches)return;
+ const x=T.t-500*(1-Math.exp(-T.t/500)),w=T.k===-1;T.p={...T.b,a:T.b.a+(w?-9e-5:2.4e-5*T.flip)*x,z:T.b.z*(1+(w?0:1.2e-5*x))};st.ver++;
+ if(!T.sel&&T.t>(w?TWIDE:THOLD))tGo(st,T.i+1)}
+function tCam(st,W,H){const P=tInit(st).p,z=P.z;return{a:P.a+st.a,p:P.p,s:bscale(W,H)*z,o:P.o,fx:P.fx*W,fy:P.fy*H,D:1100/Math.pow(z,.6),ps:Math.pow(z,-.4)}}
+/* this week against the week before; the tour stops at the six muscles that took the most sets, at least one */
+function tourData(){const now=Date.now(),wk=since(7),a=muscleSets(wk),b=muscleSets(hist().filter(w=>w.end<now-7*DAY&&w.end>=now-14*DAY)),ks=Object.keys(MUS).filter(g=>a[g]>0);
+ const ns=ws=>ws.reduce((x,w)=>x+w.ex.reduce((y,e)=>y+e.sets.filter(work).length,0),0);
+ return{a,b,m:ks.length,sets:ns(wk),pb:ns(hist().filter(w=>w.end<now-7*DAY&&w.end>=now-14*DAY)),stops:ks.filter(g=>a[g]>=1).sort((x,y)=>a[y]-a[x]).slice(0,6).map(g=>({g}))}}
+const tDelta=(n,b)=>!b?(n?'None the week before':'None the week before either'):n>b?`Up ${fmtN(n-b)} on the week before`:n<b?`Down ${fmtN(b-n)} on the week before`:'Level with the week before';
+function tCapHTML(R,key){const pl=(n,w)=>`${fmtN(n)}<small>${w}${n===1?'':'s'}</small>`;
+ if(key===-1)return `<div class="mic"><i></i>This week</div><div class="fig-n">${pl(R.sets,'set')}</div><p class="sm">${R.sets?tDelta(R.sets,R.pb):'Nothing logged in 7 days'}</p>${R.stops.length?`<ol class="tidx">${R.stops.map((x,j)=>`<li style="--d:${j}"><i style="background:${rgba(heat(Math.min(1,R.a[x.g]/20)),1)}"></i><span>${MUS[x.g]}</span><b>${fmtN(R.a[x.g])}</b></li>`).join('')}</ol>`:''}`;
+ const n=R.a[key]||0;return `<div class="mic"><i style="background:${n?rgba(heat(Math.min(1,n/20)),1):'var(--dot)'}"></i>${MUS[key]} · this week</div><div class="fig-n">${pl(n,'set')}</div><p class="sm">${tDelta(n,R.b[key]||0)}</p>`}
+/* the caption changes while it is out of sight, mid-move, and comes back as the camera lands; the steps fill while it holds */
+function tCap(cv,m,st){const T=st.T,box=cv.parentElement,cap=box&&box.querySelector('.tcap');if(!cap)return;const mv=T.ph==='move',key=!mv||T.u>=.5?T.k:T.kf;
+ if(cap._k!==key){cap._k=key;cap.innerHTML=tCapHTML(m.tour,key)}cap.classList.toggle('on',!mv||T.u>.8||!!T.user);
+ const sg=box.parentElement.querySelectorAll('.tseg i'),pr=mv?0:RM.matches?1:Math.min(1,T.t/(T.k===-1?TWIDE:THOLD));
+ sg.forEach((el,j)=>{const v=T.sel?(T.stops[j]&&T.stops[j].g===T.sel?1:0):T.i<0?0:j<T.i?1:j===T.i?pr:0;if(el._p!==v){el._p=v;el.style.setProperty('--p',v.toFixed(3))}})}
+function tourMap(key,vals,sel,R){MAPS[key]={vals,sel,tour:R};return `<div class="bm tour bleed"><canvas data-map="${key}"${B3?' class="on"':''} tabindex="0" role="img" aria-label="Body, muscles lit by sets a week. A camera visits the muscles you trained this week. Drag to turn it, use the arrow keys to step through them, tap a muscle to hold on it."></canvas><div class="tcap" aria-hidden="true"></div></div>${R.stops.length?`<div class="tseg">${R.stops.map((x,j)=>`<button data-act="tour" data-i="${j}" aria-label="${MUS[x.g]}: ${fmtN(R.a[x.g])} sets this week, ${lc(tDelta(R.a[x.g],R.b[x.g]))}"><i></i></button>`).join('')}</div>`:''}`}
 function bodyMap(key,vals,sel){MAPS[key]={vals,sel};return `<div class="bm"><canvas data-map="${key}"${B3?' class="on"':''} tabindex="0" role="img" aria-label="Body, muscles lit by training. Drag or use the arrow keys to turn it."></canvas></div>`}
 function mini(pri,sec=[],both=false){const d=`data-mini="${pri.join(',')}|${sec.join(',')}"`;if(both)return `<span class="minis"><canvas class="mini" ${d} data-view="front" aria-hidden="true"></canvas><canvas class="mini" ${d} data-view="back" aria-hidden="true"></canvas></span>`;const b=pri.filter(g=>BACKV.has(g)).length,f=pri.filter(g=>FRONTV.has(g)).length;return `<canvas class="mini" ${d} data-view="${b>f?'back':'front'}" aria-hidden="true"></canvas>`}
 
@@ -1191,7 +1263,7 @@ function vProgress(){const R=ui.range,ws=since(R),now=Date.now(),ms=muscleSets(w
  return `${top(`<div class="seg" role="group" aria-label="Range">${[7,30,90].map(r=>`<button data-act="range" data-r="${r}" aria-pressed="${R===r}">${r} days</button>`).join('')}</div>`)}
 <h1 class="h1 vh">Progress</h1><p class="p lede">${esc(head)}</p>
 <section class="stack">
-<div class="card"><h2 class="h3">Sets per week by muscle</h2><div style="margin:18px 0 12px">${bodyMap('prog',vals,sel)}</div><div class="legend"><span>0</span><i></i><span>20+ sets a week</span></div></div>
+<div class="card"><h2 class="h3">Sets per week by muscle</h2>${tourMap('prog',vals,sel,tourData())}<div class="legend"><span>0</span><i></i><span>20+ sets a week</span></div></div>
 <div class="card">${meterHead()}${rows}</div>
 </section>
 <section class="stack">
@@ -1342,6 +1414,7 @@ ${comp('Empty states','Genome never opens blank. Until your first workout it sho
 ${comp('Rest ends','When a rest runs out the phone buzzes twice and two soft tones play, the second a fourth above the first. The Train pill goes back to the session clock. No banner, no pop-up.',`<dl class="anat"><div><dt>Buzz<small>Where the phone allows it.</small></dt><dd class="m">90 · 60 · 90 ms</dd></div><div><dt>Tones<small>G, then the C above it.</small></dt><dd class="m">784 · 1046 Hz</dd></div><div><dt>Gap<small>Between the two tones.</small></dt><dd class="m">180 ms</dd></div><div><dt>Fade<small>Each tone dies away over</small></dt><dd class="m">350 ms</dd></div></dl><button class="btn sm" data-act="demoping" style="margin-top:16px">Play it</button>`)}
 ${comp('Fused dots','Consecutive days merge into one shape, so a streak reads at a glance.',`${fdots('MTWTFSS'.split('').map((l,i)=>({l,on:[0,1,3,4,5].includes(i),ring:i===6})))}<div style="margin-top:14px">${fdots([{l:'2',on:true},{l:'5',on:true},{l:'',on:false}],{r:20,gap:8})}</div>`)}
 ${comp('Body cloud','One anatomical figure in the round, built from particles. Drag to turn it; left alone on screen, it turns slowly by itself. Each muscle’s particles heat and grow with sets; tap one to isolate it.',`${bodyMap('sysv',vv,ui.sel)}<div class="legend" style="margin-top:10px"><span>0 sets</span><i></i><span>20+ a week</span></div>`)}
+${comp('Body tour','On Progress the cloud is a camera on an arm. It opens on the whole body, then visits the muscles you trained this week, most sets first, up to six: each shot faces the muscle a little off axis and closes in until it fills about half the frame, while the other muscles settle toward bare body. Moves start and land without a jolt, lift back on long sweeps, and creep while they hold. The caption gives two facts, sets this week and the change on the week before. Drag to take the camera; tap a muscle or a step to hold on it.',`${tourMap('systour',vv,ui.sel,tourData())}<div class="legend"><span>0 sets</span><i></i><span>20+ a week</span></div>`)}
 ${comp('Thumbnails','The same cloud at 34 px marks which muscles an exercise works, primary bright and secondary soft.',`<div class="row-sb" style="justify-content:flex-start;gap:18px">${['bench','pullup','squat','rdl','ohp','curl'].map(k=>{const x=exi(k);return mini(x.pri,x.sec)}).join('')}</div>`)}
 ${comp('Stats','Ink figure over a grey label, two columns on a phone.',`<div class="stats">${stat('4','Workouts')}${stat('18.2 t','Volume')}${stat('62','Working sets')}${stat('3h 50m','Time lifting')}</div>`)}
 ${comp('Navigation','One dark body: the three places you look in a pill, fused by a pinched neck to the Train pill, each with a hairline just inside its edge. Train sits in a dark glass ring. One white-hot light sways along its top and splits into a prism spectrum at both ends, with small glints elsewhere on the ring. It moves only as you scroll: the light slides along the top, swells into a long bright arc and fades, blooming softly past the edge, and rests when the page does. The star carries the same spectrum inside it: the arm facing the light is white-hot, the others split warm and cool, and the colours slide from arm to arm as the light moves. Its word is chrome. One white pill marks the current place and flows to the next on a tap; press and drag across the bar and it follows your finger, opening whatever it is over when you let go. While a workout runs Train shows the session clock and its hairline fills coral with sets done; while you rest it drains and the orb’s glow wakes behind it.',`<nav class="nav static" inert>${$('#tabs').innerHTML.replace(/ id="[^"]*"/g,'')}</nav><p class="sm" style="margin-top:14px;text-align:center">Live and resting states appear on the real bar during a workout.</p>`)}
@@ -1522,6 +1595,7 @@ document.addEventListener('click',e=>{
  const cv=e.target.closest('canvas[data-map]');if(cv){if(performance.now()-BMD<350)return;const g=hitBody(cv,e);ui.sel=g&&g!==ui.sel?g:null;const keep=window.scrollY;render();window.scrollTo(0,keep);return}
  const el=e.target.closest('[data-act]');if(!el||el.closest('[inert]'))return;const act=el.dataset.act,a=S.active,row=el.closest('.srow'),i=row?+row.dataset.i:+el.dataset.i,j=row?+row.dataset.j:0;
  switch(act){
+ case'tour':{const c=el.closest('.card'),cv=c&&c.querySelector('canvas[data-map]');if(!cv)return;const st=bst(cv.dataset.map),T=tInit(st);T.user=0;st.hit=0;T.p.a+=wrapA(st.a);st.a=st.v=0;if(ui.sel){ui.sel=null;T.sel=null;tGo(st,i);const keep=window.scrollY;render();window.scrollTo(0,keep)}else tGo(st,i);bKick();return}
  case'bg':if(e.target===el)closeSheet();return;
  case'close':closeSheet();return;
  case'ok':{const f=ui.onOk;ui.onOk=null;closeSheet();if(f)f();return}

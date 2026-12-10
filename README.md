@@ -1,4 +1,4 @@
-# Orbit
+# Genome
 
 A calm workout tracker for logging sets live at the gym. Rest on the orb, see last session's numbers as you lift, and read your training back as a body map, strength trends, session bars and month strips.
 

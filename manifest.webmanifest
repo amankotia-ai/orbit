@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Orbit Workout Tracker",
-  "short_name": "Orbit",
+  "name": "Genome Workout Tracker",
+  "short_name": "Genome",
   "description": "A calm workout tracker for logging sets live at the gym, with an orb rest timer, records, and a body map of what you trained.",
   "start_url": "./",
   "scope": "./",

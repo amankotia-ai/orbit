@@ -7,14 +7,14 @@
 <meta name="theme-color" content="#f3f2f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e0e12" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Orbit">
+<meta name="apple-mobile-web-app-title" content="Genome">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Orbit Workout Tracker</title>
+<title>Genome Workout Tracker</title>
 <meta name="claude:search" content="A calm workout tracker for logging sets live at the gym, with a glowing orb rest timer, last-session values and personal record detection. It reads training history back as a dot-cloud body map of muscle volume and recovery, strength charts, weekly volume and push-pull balance. Includes its own UI system page of colours, type, fused card stacks and components. Similar to Hevy or Strong, styled with soft gradients and white connected cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -61,8 +61,8 @@ button:disabled{opacity:.4;cursor:default}
 .col{max-width:460px;margin:0 auto;padding:max(16px,calc(env(safe-area-inset-top) + 6px)) max(14px,env(safe-area-inset-right)) 128px max(14px,env(safe-area-inset-left))}
 .col.wide{max-width:1080px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 2px 20px}
-.logo{width:44px;height:44px;border-radius:12px;background:var(--btn);display:grid;place-items:center;flex:none}
-.logo svg{width:22px;height:22px;fill:var(--btn-ink)}
+.logo{width:44px;height:44px;border-radius:12px;display:grid;place-items:center start;flex:none;color:var(--ink)}
+.logo svg{width:28px;height:28px;fill:currentColor}
 .top .meta{display:flex;align-items:center;gap:10px;color:var(--ink-2);font-size:15px}
 .stack{position:relative;display:flex;flex-direction:column;gap:var(--seam);margin-bottom:22px}
 .stack>svg.goo{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;filter:var(--sh);pointer-events:none;z-index:0}
@@ -80,9 +80,9 @@ button:disabled{opacity:.4;cursor:default}
 .vh{margin:6px 4px 8px}.lede{margin:0 4px 22px;max-width:62ch}
 .kick{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:500}
 .ii{width:18px;height:18px;fill:var(--ink);flex:none}
-.foot{font-size:13px;line-height:1.6;color:var(--ink-2);text-align:center;margin:30px 12px 0;text-wrap:balance}
-.foot a{color:var(--ink)}
-.foot .lk{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.foot{font-size:13px;line-height:1.6;color:var(--ink-3);text-align:center;margin:30px 12px 0;text-wrap:balance}
+.foot a{color:var(--ink-2)}
+.foot .lk{background:none;border:0;padding:0;font:inherit;color:var(--ink-2);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .btns.three{grid-template-columns:1fr 1fr 1.25fr}
 .btn{height:56px;border-radius:var(--pill);border:1px solid var(--line);background:var(--card);font-size:17px;font-weight:500;color:var(--ink-2);padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none;transition:transform .12s}
@@ -141,10 +141,11 @@ button:disabled{opacity:.4;cursor:default}
 .mini{width:34px;aspect-ratio:200/450;display:block}
 .minis{display:flex;gap:3px}
 .minis .mini{width:24px}
-.bm{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:330px;margin:0 auto}
-.bm figure{margin:0;text-align:center}
-.bm canvas{width:100%;aspect-ratio:200/450;display:block;cursor:pointer}
-.bm figcaption{font-size:13px;color:var(--ink-2);margin-top:2px}
+.bm{max-width:300px;margin:0 auto;-webkit-user-select:none;user-select:none}
+.bm canvas{width:100%;aspect-ratio:3/4;display:block;cursor:grab;touch-action:pan-y;-webkit-tap-highlight-color:transparent;border-radius:24px}
+.bm canvas.turn{cursor:grabbing}
+.bm canvas:not(.on){opacity:0}
+.bm canvas.on{transition:opacity .6s}
 .legend{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;color:var(--ink-2)}
 .legend i{width:110px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--dot),var(--lav) 12%,var(--rose) 55%,var(--coral))}
 .info{font-size:16px}
@@ -179,6 +180,9 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
 .ch .vl{stroke:var(--line);stroke-width:1}
 .ch .vw{stroke:var(--card);stroke-width:2}
 .ch .sep{fill:none;stroke:var(--card);stroke-width:1.5;opacity:.85}
+.bleed{margin-inline:-22px}
+.bleed>.ch{--ins:22px;border-radius:0;overflow-x:clip}
+.bleed>.ch:focus-visible{outline-offset:-2px}
 .pill rect{fill:var(--card);stroke:var(--edge);filter:url(#psh)}
 .pill text{font-size:12px;font-weight:500;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
 .pill.dk rect{fill:var(--ink);stroke:none;filter:none}
@@ -368,7 +372,7 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
 .scr b{display:block;font-size:17px;font-weight:600}
 .scr span.sm{display:block}
 .arrow{width:40px;height:40px;border-radius:50%;background:var(--well);display:grid;place-items:center;font-size:18px}
-@media(max-width:480px){.stats.four{grid-template-columns:repeat(2,minmax(0,1fr))}.ty{grid-template-columns:1fr;gap:4px}.stack>.card{padding:20px 18px}}
+@media(max-width:480px){.stats.four{grid-template-columns:repeat(2,minmax(0,1fr))}.ty{grid-template-columns:1fr;gap:4px}.stack>.card{padding:20px 18px}.bleed{margin-inline:-18px}.bleed>.ch{--ins:18px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -376,7 +380,7 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
 <div class="ground" aria-hidden="true"></div>
 <div class="topfade" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="sg"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><filter id="psh" x="-30%" y="-60%" width="160%" height="240%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#3c2a3c" flood-opacity=".13"/></filter></defs></svg>
-<main id="app" class="col"><p style="padding:40px 4px;color:#6a6871">Loading Orbit…</p></main>
+<main id="app" class="col"><p style="padding:40px 4px;color:#6a6871">Loading Genome…</p></main>
 <div class="navfade" aria-hidden="true"></div>
 <nav class="nav" id="tabs" aria-label="Sections">
 <div class="navclip" id="navclip" aria-hidden="true"><i class="ind still off" id="ind"></i></div>
@@ -403,7 +407,7 @@ const BACKV=new Set(['traps','back','lowerback','triceps','glutes','hamstrings',
 const EX={bench:['Bench press',['chest'],['triceps','shoulders'],150],incline:['Incline dumbbell press',['chest','shoulders'],['triceps'],120],fly:['Cable fly',['chest'],[],75],dip:['Dip',['chest','triceps'],['shoulders'],120,1],pushup:['Push-up',['chest'],['triceps','shoulders','core'],75,1],ohp:['Overhead press',['shoulders'],['triceps','core'],150],lateral:['Lateral raise',['shoulders'],[],60],pushdown:['Triceps pushdown',['triceps'],[],75],skull:['Skull crusher',['triceps'],[],90],pullup:['Pull-up',['back'],['biceps','forearms'],150,1],row:['Barbell row',['back'],['biceps','traps','lowerback'],150],latpd:['Lat pulldown',['back'],['biceps'],120],cablerow:['Seated cable row',['back'],['biceps','traps'],120],facepull:['Face pull',['shoulders','traps'],['back'],75],shrug:['Shrug',['traps'],['forearms'],90],curl:['Barbell curl',['biceps'],['forearms'],90],hammer:['Hammer curl',['biceps','forearms'],[],75],squat:['Back squat',['quads','glutes'],['core','lowerback'],180],deadlift:['Deadlift',['lowerback','glutes','hamstrings'],['back','traps','forearms','quads'],180],rdl:['Romanian deadlift',['hamstrings','glutes'],['lowerback'],150],legpress:['Leg press',['quads'],['glutes'],150],lunge:['Walking lunge',['quads','glutes'],['hamstrings'],120],legcurl:['Leg curl',['hamstrings'],[],90],legext:['Leg extension',['quads'],[],90],hipthrust:['Hip thrust',['glutes'],['hamstrings'],120],calf:['Standing calf raise',['calves'],[],75],hlr:['Hanging leg raise',['core'],['forearms'],90,1],crunch:['Cable crunch',['core'],[],75]};
 const exi=k=>{const e=EX[k]||[k,[],[],90];return{k,name:e[0],pri:e[1],sec:e[2],rest:e[3],bw:!!e[4]}};
 const ROUTINES=[{id:'push',title:'Push day',short:'push',ex:['bench','incline','ohp','lateral','pushdown']},{id:'pull',title:'Pull day',short:'pull',ex:['pullup','row','facepull','curl','hammer']},{id:'legs',title:'Leg day',short:'legs',ex:['squat','rdl','legpress','legcurl','calf']},{id:'full',title:'Full body',short:'full body',ex:['squat','bench','row','ohp','hlr']},{id:'upper',title:'Upper body',short:'upper',ex:['bench','pullup','ohp','cablerow','curl','pushdown']}];
-const ICON={logo:`<svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="${STAR}"/></svg>`,ins:`<svg class="ii" viewBox="-10 -10 20 20" aria-hidden="true"><circle cx="0" cy="-6.2" r="2.7"/><circle cx="6.2" cy="0" r="2.7"/><circle cx="0" cy="6.2" r="2.7"/><circle cx="-6.2" cy="0" r="2.7"/></svg>`,check:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,more:`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>`};
+const ICON={logo:`<svg viewBox="2 2 28 28" aria-hidden="true"><path d="M14 15L2 15A13 13 0 0 1 15 2L15 14A1 1 0 0 1 14 15ZM29 2L17 2A13 13 0 0 0 30 15L30 3A1 1 0 0 0 29 2ZM14 17L2 17A13 13 0 0 0 15 30L15 18A1 1 0 0 0 14 17ZM18 17L30 17A13 13 0 0 1 17 30L17 18A1 1 0 0 1 18 17Z"/></svg>`,ins:`<svg class="ii" viewBox="-10 -10 20 20" aria-hidden="true"><circle cx="0" cy="-6.2" r="2.7"/><circle cx="6.2" cy="0" r="2.7"/><circle cx="0" cy="6.2" r="2.7"/><circle cx="-6.2" cy="0" r="2.7"/></svg>`,check:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,more:`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>`};
 
 let S={workouts:[],active:null,prefs:{units:'kg',upd:0},sample:false};
 const ui={view:'today',mapMode:'vol',sel:null,range:30,exSel:null,open:{},menu:null,q:'',qf:null,orbVis:false,onOk:null};
@@ -484,7 +488,7 @@ async function connect(){try{if(!window.claude||!window.claude.use)return;const 
  S.workouts=merged;
  let act=S.active;if(ra&&(!act||(ra.upd||0)>(act.upd||0)))act=ra;if(act&&rw[act.id])act=null;if(act!==ra)put('active',act);S.active=act;
  if(rp&&(rp.upd||0)>(S.prefs.upd||0))S.prefs=rp;else if(S.prefs.upd)put('prefs',S.prefs);
- HC=null;saveLocal();render()}catch(err){console.warn('Orbit sync unavailable',err)}}
+ HC=null;saveLocal();render()}catch(err){console.warn('Genome sync unavailable',err)}}
 
 /* ---------- body point cloud ---------- */
 const BODY=(()=>{const M=x=>200-x,E=(cx,cy,rx,ry)=>({t:'e',cx,cy,rx,ry}),C=(x1,y1,x2,y2,r1,r2)=>({t:'c',x1,y1,x2,y2,r1,r2}),P=pts=>({t:'p',pts});
@@ -517,8 +521,128 @@ function drawBody(cv,view,vals,sel){const W=cv.clientWidth;if(!W)return;const dp
   if(t>0){col=heat(t);a=.55+.45*t;r*=1+.5*t;if(sel&&p.g!==sel)a*=.28}
   else{col=P.dot;a=p.f?.3:p.g?.9:.55;if(sel&&p.g===sel){col=P.ink;a=.6}}
   c.fillStyle=rgba(col,a);c.beginPath();c.arc(p.x,p.y,r,0,6.2832);c.fill()}}
-function hitBody(cv,e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*200,y=(e.clientY-r.top)/r.height*450;let best=null,bd=70;for(const p of BODY.dots[cv.dataset.view]){if(!p.g)continue;const d=(p.x-x)**2+(p.y-y)**2;if(d<bd){bd=d;best=p.g}}return best}
-function bodyMap(key,vals,sel){MAPS[key]={vals,sel};return `<div class="bm">${['front','back'].map(v=>`<figure><canvas data-map="${key}" data-view="${v}" role="img" aria-label="${v==='front'?'Front':'Back'} of body, muscles lit by training"></canvas><figcaption>${v==='front'?'Front':'Back'}</figcaption></figure>`).join('')}</div>`}
+/* one body in the round: a smooth anatomical figure (bones as round cones, muscles as ellipsoids, blended with a soft union),
+   its skin covered evenly in crisp particles. Drag to turn it; left alone while it is on screen, it turns by itself. The thumbnails keep the flat cloud above. */
+const GI=Object.keys(MUS),PC=Math.cos(.12),PS=Math.sin(.12),AUTO=Math.PI*2/18000,IDLE=2500,TURN=.012,RM=matchMedia('(prefers-reduced-motion: reduce)');
+let B3=null,B3P=null,GLB,BMD=0,bRaf=0,bT=0;
+function body3(){if(B3)return B3;let sd=9;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,T2=Math.PI*2,R=1.8,P=[];
+ const nrm=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]},dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],gi=k=>k?GI.indexOf(k)+1:0;
+ const sph=()=>{let X,Y,Z,l;do{X=rnd()*2-1;Y=rnd()*2-1;Z=rnd()*2-1;l=X*X+Y*Y+Z*Z}while(l>1||l<1e-4);l=Math.sqrt(l);return[X/l,Y/l,Z/l]};
+ /* ellipsoid from a to b; rs across the side, rf front to back */
+ const EL=(a,b,rs,rf,lab,k=5)=>{const c=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],t0=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],ra=Math.hypot(...t0)/2,t=nrm(t0),up=Math.abs(t[2])>.9?[0,-1,0]:[0,0,1],ud=dot(up,t),u=nrm([up[0]-t[0]*ud,up[1]-t[1]*ud,up[2]-t[2]*ud]),w=crs(t,u);
+  P.push({g:gi(lab),k,c,r:Math.max(ra,rs,rf),area:4*Math.PI*Math.pow((Math.pow(rs*ra,1.6)+Math.pow(rs*rf,1.6)+Math.pow(ra*rf,1.6))/3,1/1.6),
+   f:(x,y,z)=>{const dx=x-c[0],dy=y-c[1],dz=z-c[2],X=(dx*w[0]+dy*w[1]+dz*w[2])/rs,Y=(dx*t[0]+dy*t[1]+dz*t[2])/ra,Z=(dx*u[0]+dy*u[1]+dz*u[2])/rf,k0=Math.sqrt(X*X+Y*Y+Z*Z),k1=Math.sqrt(X*X/(rs*rs)+Y*Y/(ra*ra)+Z*Z/(rf*rf))||1e-9;return k0*(k0-1)/k1},
+   s:o=>{const[X,Y,Z]=sph(),x=X*rs,y=Y*ra,z=Z*rf;o.push(c[0]+w[0]*x+t[0]*y+u[0]*z,c[1]+w[1]*x+t[1]*y+u[1]*z,c[2]+w[2]*x+t[2]*y+u[2]*z)}})};
+ /* round cone from a (radius r1) to b (r2) */
+ const RC=(a,b,r1,r2,lab,k=8)=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],L2=dot(d,d),len=Math.sqrt(L2),t=nrm(d),u0=Math.abs(t[0])<.9?[1,0,0]:[0,0,1],ud=dot(u0,t),u=nrm([u0[0]-t[0]*ud,u0[1]-t[1]*ud,u0[2]-t[2]*ud]),v=crs(t,u),lat=len*Math.PI*(r1+r2),c1=2*Math.PI*r1*r1;
+  P.push({g:gi(lab),k,c:[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],r:len/2+Math.max(r1,r2),area:lat+c1+2*Math.PI*r2*r2,
+   f:(x,y,z)=>{let s=((x-a[0])*d[0]+(y-a[1])*d[1]+(z-a[2])*d[2])/L2;s=s<0?0:s>1?1:s;const px=x-a[0]-d[0]*s,py=y-a[1]-d[1]*s,pz=z-a[2]-d[2]*s;return Math.sqrt(px*px+py*py+pz*pz)-(r1+(r2-r1)*s)},
+   s:o=>{const q=rnd()*(lat+c1+2*Math.PI*r2*r2);if(q<lat){const s=rnd(),r=r1+(r2-r1)*s,th=rnd()*T2,cc=Math.cos(th)*r,ss=Math.sin(th)*r;o.push(a[0]+d[0]*s+u[0]*cc+v[0]*ss,a[1]+d[1]*s+u[1]*cc+v[1]*ss,a[2]+d[2]*s+u[2]*cc+v[2]*ss)}else{const e=q<lat+c1?a:b,r=q<lat+c1?r1:r2,n=sph();o.push(e[0]+n[0]*r,e[1]+n[1]*r,e[2]+n[2]*r)}}})};
+ /* the figure: about 7.5 heads tall, crown at y 15, soles at 445, arms a little out from the sides. x<100 is the body's right */
+ EL([100,15,-4],[100,61,-4],18,22,0,6);EL([100,40,5],[100,70,6],14,15,0,8);EL([100,63,12],[100,72,12],6.5,5,0,6);EL([100,44,20],[100,57,22],3,4,0,4);
+ RC([100,52,-6],[100,92,-4],12,14,0,10);
+ EL([100,88,-1],[100,186,-1],36,26,0,14);RC([62,97,-4],[138,97,-4],13,13,0,12);EL([100,160,1],[100,224,1],29,22,0,14);EL([100,212,-3],[100,254,-3],31,24,0,14);
+ for(const m of [x=>x,x=>200-x]){const A=(x,y,z)=>[m(x),y,z];
+  EL(A(81.5,38,-4),A(81.5,54,-4),2.5,6,0,3);
+  RC(A(52,104,-3),A(39,174,-4),9.5,8,0,8);RC(A(39,174,-3),A(31,236,0),8,5,'forearms',7);EL(A(30,238,1),A(28,262,2),3.6,7.5,0,4);EL(A(28,256,2),A(27,283,3),3,6,0,3);RC(A(30,240,7),A(31,256,10),3,2.2,0,3);
+  RC(A(82,236,-1),A(85,318,1),18.5,11.5,0,8);EL(A(85,312,2),A(85,336,2),10.5,11,0,5);EL(A(85,314,11),A(85,330,11),5,3.5,0,3);RC(A(85,330,0),A(86,420,-2),10,5.2,0,6);
+  EL(A(85,416,-2),A(85,426,-2),6.5,6,0,4);EL(A(85.5,418,-1),A(86.5,435,20),8,6,0,6);RC(A(86,437,-9),A(87,439,28),7,6.5,0,6);EL(A(87,435,6),A(88,441,44),11,5.5,0,5)}
+ for(const m of [x=>x,x=>200-x]){const A=(x,y,z)=>[m(x),y,z];
+  RC(A(100,70,-9),A(62,94,-7),8,6,'traps',8);
+  EL(A(98,108,21),A(62,104,10),8.5,6.5,'chest',6);EL(A(97,131,21),A(62,112,11),11,7.5,'chest',6);
+  EL(A(56,92,-3),A(46,134,-1),12.5,15,'shoulders',6);
+  EL(A(49,124,3),A(41,166,2),7.5,7,'biceps',4);EL(A(52,110,-10),A(42,164,-10),8,7.5,'triceps',4);EL(A(39,178,0),A(34,214,0),8.5,8,'forearms',4);
+  EL(A(68,114,-14),A(85,180,-15),13,10,'back',6);EL(A(78,104,-20),A(80,126,-21),11,7,'back',5);
+  RC(A(91,168,-17),A(92,222,-18),6.5,7,'lowerback',5);
+  EL(A(74,170,7),A(75,220,6),7,14,'core',6);
+  EL(A(83,220,-14),A(83,262,-15),18,13,'glutes',6);
+  EL(A(68,248,2),A(77,314,3),8,13,'quads',4);EL(A(82,246,12),A(84,306,12),8.5,7,'quads',4);EL(A(90,288,6),A(90,318,8),7,8,'quads',4);
+  EL(A(82,250,-12),A(84,312,-9),11,8,'hamstrings',4);
+  EL(A(89,334,-7),A(88,382,-7),8.5,9,'calves',4);EL(A(80,334,-6),A(81,374,-6),8,8,'calves',4);EL(A(85,360,-5),A(86,405,-4),9.5,6.5,'calves',4);EL(A(82,336,6),A(84,390,5),4.5,5,0,3)}
+ EL([100,90,-23],[100,140,-23],24,7,'traps',5);EL([100,148,20],[100,224,20],13,6,'core',5);
+ /* a coarse grid of which shapes can touch each cell keeps the field cheap to sample */
+ const CS=10,X0=-24,Y0=-8,Z0=-80,NX=26,NY=48,NZ=17,cells=[],labs=[];
+ for(let i=0;i<NX;i++)for(let j=0;j<NY;j++)for(let k=0;k<NZ;k++){const bx=X0+i*CS,by=Y0+j*CS,bz=Z0+k*CS,L=[],M=[];for(const p of P){const c=p.c,ex=Math.max(bx-c[0],0,c[0]-bx-CS),ey=Math.max(by-c[1],0,c[1]-by-CS),ez=Math.max(bz-c[2],0,c[2]-bz-CS),m=p.r+7+p.k;if(ex*ex+ey*ey+ez*ez<m*m){L.push(p);if(p.g)M.push(p)}}cells.push(L);labs.push(M)}
+ const cell=(x,y,z)=>{const i=Math.floor((x-X0)/CS),j=Math.floor((y-Y0)/CS),k=Math.floor((z-Z0)/CS);return i<0||j<0||k<0||i>=NX||j>=NY||k>=NZ?-1:(i*NY+j)*NZ+k};
+ const F=(x,y,z)=>{const ci=cell(x,y,z);if(ci<0)return 99;let d=99;for(const p of cells[ci]){const q=p.f(x,y,z),h=Math.max(p.k-Math.abs(d-q),0)/p.k;d=Math.min(d,q)-h*h*p.k*.25}return d};
+ const G=(x,y,z)=>{const h=.4,a=F(x+h,y-h,z-h),b=F(x-h,y-h,z+h),c=F(x-h,y+h,z-h),e=F(x+h,y+h,z+h);return[a-b-c+e,-a-b+c+e,-a+b-c+e,(a+b+c+e)/4]};
+/* scatter on every shape, skip anything already covered, pull the rest onto the blended skin, keep an even spread */
+ const cand=[];for(const p of P){const n=Math.ceil(p.area/(R*R)*2.2);for(let i=0;i<n;i++)p.s(cand)}const nc=cand.length/3,ord=new Uint32Array(nc);for(let i=0;i<nc;i++)ord[i]=i;for(let i=nc-1;i>0;i--){const j=Math.floor(rnd()*(i+1)),t=ord[i];ord[i]=ord[j];ord[j]=t}
+ const GX=-30,GY=-4,GZ=-72,gx=Math.ceil(260/R),gy=Math.ceil(464/R),gz=Math.ceil(160/R),head=new Int32Array(gx*gy*gz).fill(-1),nxt=[],acc=[],out=[];
+ const near=(x,y,z,r)=>{const i=Math.floor((x-GX)/R),j=Math.floor((y-GY)/R),k=Math.floor((z-GZ)/R),r2=r*r;for(let a=Math.max(0,i-1);a<=Math.min(gx-1,i+1);a++)for(let b=Math.max(0,j-1);b<=Math.min(gy-1,j+1);b++)for(let c=Math.max(0,k-1);c<=Math.min(gz-1,k+1);c++){let h=head[(a*gy+b)*gz+c];while(h>=0){const dx=acc[h*3]-x,dy=acc[h*3+1]-y,dz=acc[h*3+2]-z;if(dx*dx+dy*dy+dz*dz<r2)return true;h=nxt[h]}}return false};
+ for(const o of ord){let x=cand[o*3],y=cand[o*3+1],z=cand[o*3+2];if(near(x,y,z,R*.92))continue;const f0=F(x,y,z);if(f0<-4||f0>6)continue;let ok=false;
+  for(let it=0;it<4;it++){const g=G(x,y,z),l=Math.hypot(g[0],g[1],g[2])||1,f=g[3];x-=g[0]/l*f;y-=g[1]/l*f;z-=g[2]/l*f;if(Math.abs(f)<.1){ok=true;break}}
+  if(!ok||near(x,y,z,R))continue;const id=acc.length/3,ci=(Math.floor((x-GX)/R)*gy+Math.floor((y-GY)/R))*gz+Math.floor((z-GZ)/R);acc.push(x,y,z);nxt.push(head[ci]);head[ci]=id;
+  const g=G(x,y,z),l=Math.hypot(g[0],g[1],g[2])||1,nx=g[0]/l,ny=g[1]/l,nz=g[2]/l;let lab=0,bd=1.6;for(const p of labs[cell(x,y,z)]||[]){const v=p.f(x,y,z);if(v<bd){bd=v;lab=p.g}}const e=Math.min(1,Math.max(0,(1.6-bd)/2)),wt=e*e*(3-2*e);if(wt<.05)lab=0;
+  const jt=(rnd()-.5)*1.2;out.push(x+nx*jt,y+ny*jt,z+nz*jt,nx,ny,nz,lab,rnd(),lab?wt:0);if(rnd()<.04){const s2=1.5+rnd()*3;out.push(x+nx*s2,y+ny*s2,z+nz*s2,nx,ny,nz,14,rnd(),1)}}
+ return B3={data:new Float32Array(out),n:out.length/9}}
+/* the figure takes a moment to build, so a worker builds it off the main thread; where workers are not allowed it is built here */
+function body3Ready(){if(B3)return Promise.resolve(B3);if(B3P)return B3P;return B3P=new Promise(res=>{let fin=false,w=null,to=0;const done=d=>{if(fin)return;fin=true;clearTimeout(to);if(w)w.terminate();if(d)B3={data:d,n:d.length/9};else body3();res(B3);for(const cv of BMS)cv._dirty=true;bKick()},local=()=>setTimeout(()=>done(null),0);
+ try{w=new Worker(URL.createObjectURL(new Blob([`const GI=${JSON.stringify(GI)};let B3=null;${body3};const b=body3();postMessage(b.data,[b.data.buffer])`],{type:"text/javascript"})));w.onmessage=e=>done(e.data);w.onerror=e=>{e.preventDefault();local()};to=setTimeout(local,4000)}catch(err){local()}})}
+/* colour, alpha, growth and glow for each muscle: the flat cloud's rules, as uniforms. 0 is bare body, 14 the stray dots around it */
+function bodyCols(vals,sel){const P=pal(),C=new Float32Array(60),G=new Float32Array(30);let halo=false;
+ const put=(i,c,a,gr,ha)=>{C[i*4]=c[0]/255;C[i*4+1]=c[1]/255;C[i*4+2]=c[2]/255;C[i*4+3]=a;G[i*2]=gr;G[i*2+1]=ha;if(ha)halo=true};const dk=(P.dot[0]+P.dot[1]+P.dot[2])/765<.5;put(0,P.dot,dk?.85:.8,1,0);put(14,P.dot,dk?.45:.4,.8,0);
+ GI.forEach((g,i)=>{const t=Math.min(1,vals[g]||0),off=!!sel&&g!==sel;if(t>0)put(i+1,heat(t),(.75+.25*t)*(off?.25:1),1+.8*t,t>=.3&&!off?.05*t:0);else put(i+1,sel===g?P.ink:P.dot,sel===g?.6:.9,1,0)});return{C,G,halo,ghost:dk?.22:.2,dk:dk?1:0}}
+const BVS=`attribute vec3 aP;attribute vec3 aN;attribute vec3 aM;uniform vec4 uA;uniform vec4 uV;uniform vec2 uS;uniform vec4 uC[15];uniform vec2 uG[15];uniform float uMode;varying vec4 vC;varying float vS;
+void main(){vec3 p=aP-vec3(100.,228.,0.);float x=p.x*uA.x+p.z*uA.y,z=p.z*uA.x-p.x*uA.y,y=p.y*uA.z+z*uA.w,z2=z*uA.z-p.y*uA.w,k=1100./(1100.-z2);
+float nx=aN.x*uA.x+aN.z*uA.y,n0=aN.z*uA.x-aN.x*uA.y,ny=aN.y*uA.z+n0*uA.w,nz=n0*uA.z-aN.y*uA.w,lt=max(dot(vec3(nx,ny,nz),vec3(-.45,-.6,.66)),0.);
+int g=int(aM.x+.5);float wt=aM.z;vec4 c=mix(uC[0],uC[g],wt);vec2 gg=mix(uG[0],uG[g],wt);float sz=0.,e=0.;
+if(uMode<.5){if(g<14)sz=mix(3.,6.4,smoothstep(.05,.6,nz));e=7.;}
+else if(uMode<1.5){if(gg.y>0.&&aM.y<=.5&&g<14&&wt>.6)sz=13.;c=vec4(uC[g].rgb,gg.y);}
+else if(uMode<2.5){float l=smoothstep(0.,.9,lt),sh=mix(1.-l,l,uV.z);sz=uV.w*(.75+.5*aM.y)*gg.x*(1.3+.5*sh);c.rgb=min(c.rgb*mix(mix(mix(1.04,.6,sh),mix(.66,1.15,sh),uV.z),1.,wt),1.);c.a*=mix(.7,1.,smoothstep(0.,.5,nz));}
+else{if(g<14)sz=uV.w*(.7+.6*aM.y)*1.4;c=vec4(uC[0].rgb,uC[0].a*uV.y);}
+vec2 s=vec2(x,y)*k*uV.x+uS*.5;gl_PointSize=sz*k*uV.x;vS=gl_PointSize;vC=c;gl_Position=sz>0.?vec4(s.x/uS.x*2.-1.,1.-s.y/uS.y*2.,-(z2-e)/160.,1.):vec4(2.,2.,2.,1.);}`;
+const BFS=`precision mediump float;varying vec4 vC;varying float vS;uniform float uK;void main(){vec2 q=gl_PointCoord*2.-1.;float d=dot(q,q);if(d>1.)discard;
+float a=uK>0.?vC.a*exp(-d*uK):vC.a*(1.-smoothstep(1.-min(1.,2.4/vS),1.,sqrt(d)));gl_FragColor=vec4(vC.rgb*a,a);}`;
+/* one hidden WebGL canvas draws every body, then each body's own canvas copies it: no context per card, nothing lost on re-render.
+   First a faint ghost of every particle, so the far side shows through as volume. Then depth only, a little behind each particle and smaller
+   toward the outline, so the glow and the particles after it draw just the side that faces you */
+function glBody(){if(GLB!==undefined)return GLB;GLB=null;try{const c=document.createElement('canvas'),g=c.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:true,stencil:false});if(!g)return null;
+ const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(o));return o},p=g.createProgram();
+ g.attachShader(p,sh(g.VERTEX_SHADER,BVS));g.attachShader(p,sh(g.FRAGMENT_SHADER,BFS));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw new Error(g.getProgramInfoLog(p));
+ const B=B3;g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,B.data,g.STATIC_DRAW);g.useProgram(p);
+ [['aP',3,0],['aN',3,12],['aM',3,24]].forEach(([n,z,o])=>{const l=g.getAttribLocation(p,n);g.enableVertexAttribArray(l);g.vertexAttribPointer(l,z,g.FLOAT,false,36,o)});
+ const U={};['uA','uV','uS','uC','uG','uMode','uK'].forEach(n=>U[n]=g.getUniformLocation(p,n));g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);
+ c.addEventListener('webglcontextlost',e=>{e.preventDefault();GLB=undefined;for(const cv of BMS)cv._dirty=true;bKick()});
+ GLB={c,draw(w,h,s,a,vals,sel){if(c.width<w)c.width=w;if(c.height<h)c.height=h;const Q=bodyCols(vals,sel),pass=(m,k)=>{g.uniform1f(U.uMode,m);g.uniform1f(U.uK,k);g.drawArrays(g.POINTS,0,B.n)};
+  g.viewport(0,0,w,h);g.depthMask(true);g.colorMask(true,true,true,true);g.clearColor(0,0,0,0);g.clearDepth(1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
+  g.uniform4f(U.uA,Math.cos(a),Math.sin(a),PC,PS);g.uniform4f(U.uV,s,Q.ghost,Q.dk,1.05);g.uniform2f(U.uS,w,h);g.uniform4fv(U.uC,Q.C);g.uniform2fv(U.uG,Q.G);
+  g.enable(g.BLEND);g.depthMask(false);g.disable(g.DEPTH_TEST);pass(3,0);g.enable(g.DEPTH_TEST);g.depthMask(true);
+  g.colorMask(false,false,false,false);g.disable(g.BLEND);pass(0,0);g.colorMask(true,true,true,true);g.depthMask(false);g.enable(g.BLEND);if(Q.halo)pass(1,3);pass(2,0);g.depthMask(true)}}}
+ catch(err){console.warn('Genome body renderer unavailable',err);GLB=null}return GLB}
+/* without WebGL: the same dots, front-facing only, drawn flat */
+function flatBody(c,w,h,s,a,vals,sel){const B=B3,D=B.data,Q=bodyCols(vals,sel),C=Q.C,ca=Math.cos(a),sa=Math.sin(a);
+ for(let i=0;i<B.n;i++){const o=i*9,x0=D[o]-100,y0=D[o+1]-228,z0=D[o+2],x=x0*ca+z0*sa,z=z0*ca-x0*sa,z2=z*PC-y0*PS,nx=D[o+3]*ca+D[o+5]*sa,n0=D[o+5]*ca-D[o+3]*sa,ny=D[o+4]*PC+n0*PS,nz=n0*PC-D[o+4]*PS;if(nz<0)continue;
+  const g=D[o+6],wt=D[o+8],k=1100/(1100-z2),sh=.72+.4*Math.max(0,-.45*nx-.6*ny+.66*nz),m=j=>C[j]+(C[g*4+j%4]-C[j])*wt;
+  c.fillStyle=`rgba(${Math.min(255,m(0)*255*sh)|0},${Math.min(255,m(1)*255*sh)|0},${Math.min(255,m(2)*255*sh)|0},${(m(3)*(.5+.5*Math.min(1,nz/.55))).toFixed(3)})`;c.beginPath();c.arc(w/2+x*k*s,h/2+(y0*PC+z*PS)*k*s,.9*(.7+.6*D[o+7])*(1+(Q.G[g*2]-1)*wt)*k*s,0,6.2832);c.fill()}}
+const bscale=(W,H)=>Math.min(H*.94/440,W*.94/170);
+function paintBody(cv){const m=MAPS[cv.dataset.map],W=cv.clientWidth,H=cv.clientHeight;if(!m||!W||!H)return;if(!B3){body3Ready();return}const st=bst(cv.dataset.map),dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(W*dpr),h=Math.round(H*dpr),s=bscale(W,H)*dpr;
+ if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}cv._a=st.a;cv._dirty=false;const c=cv.getContext('2d'),G=glBody();c.clearRect(0,0,w,h);
+ if(G){G.draw(w,h,s,st.a,m.vals,m.sel);c.drawImage(G.c,0,G.c.height-h,w,h,0,0,w,h)}else flatBody(c,w,h,s,st.a,m.vals,m.sel);cv.classList.add('on')}
+function hitBody(cv,e){const st=bst(cv.dataset.map),r=cv.getBoundingClientRect(),s=bscale(r.width,r.height),tx=(e.clientX-r.left-r.width/2)/s,ty=(e.clientY-r.top-r.height/2)/s,B=B3,ca=Math.cos(st.a),sa=Math.sin(st.a),near=[];let zf=-1e9,zn=-1e9;if(!B)return null;const D=B.data;
+ for(let i=0;i<B.n;i++){const o=i*9,g=D[o+8]>.3?D[o+6]:0;if(D[o+6]===14)continue;const x0=D[o]-100,y0=D[o+1]-228,z0=D[o+2],x=x0*ca+z0*sa,z=z0*ca-x0*sa,z2=z*PC-y0*PS,k=1100/(1100-z2),dx=x*k-tx,dy=(y0*PC+z*PS)*k-ty,d=dx*dx+dy*dy;
+  if(d<70){if(d<20&&z2>zf)zf=z2;if(z2>zn)zn=z2;if(g)near.push(d,z2,g)}}
+ const zt=(zf>-1e9?zf:zn)-9;let best=null,bd=70;for(let i=0;i<near.length;i+=3)if(near[i+1]>zt&&near[i]<bd){bd=near[i];best=GI[near[i+2]-1]}return best}
+/* turning: a drag sets the angle, a flick coasts, and after a few quiet seconds on screen it eases into a slow spin. State lives per map, so a re-render keeps the angle */
+const BST={},BMS=new Set(),bst=k=>BST[k]||(BST[k]={a:0,v:0,spd:0,tgt:null,drag:null,last:performance.now()});
+const bio=new IntersectionObserver(es=>{for(const e of es){e.target._vis=e.isIntersecting;if(e.isIntersecting)e.target._dirty=true}bKick()}),bro=new ResizeObserver(es=>{for(const e of es)e.target._dirty=true;bKick()});
+function bStep(st,dt,now){if(st.drag)return;if(st.tgt!==null){const d=st.tgt-st.a;st.a+=d*(1-Math.exp(-dt/110));if(Math.abs(d)<.002){st.a=st.tgt;st.tgt=null}return}
+ if(st.v){st.a+=st.v*dt;st.v*=Math.exp(-dt/350);if(Math.abs(st.v)<2e-5)st.v=0}
+ const want=!RM.matches&&now-st.last>IDLE?AUTO:0;st.spd+=(want-st.spd)*(1-Math.exp(-dt/900));if(!want&&Math.abs(st.spd)<1e-6)st.spd=0;st.a+=st.spd*dt}
+function bKick(){if(!bRaf)bRaf=requestAnimationFrame(bLoop)}
+function bLoop(now){bRaf=0;const dt=Math.min(50,bT?now-bT:16),seen=new Set();bT=now;let live=false;
+ for(const cv of BMS){if(!cv.isConnected){BMS.delete(cv);bio.unobserve(cv);bro.unobserve(cv);continue}if(!cv._vis)continue;const k=cv.dataset.map,st=bst(k);
+  if(!seen.has(k)){seen.add(k);bStep(st,dt,now)}if(cv._dirty||cv._a!==st.a)paintBody(cv);if(!RM.matches||st.drag||st.tgt!==null)live=true}
+ if(live)bRaf=requestAnimationFrame(bLoop);else bT=0}
+function bindBody(cv){const st=bst(cv.dataset.map),now=()=>performance.now();BMS.add(cv);cv._vis=false;cv._dirty=true;bio.observe(cv);bro.observe(cv);paintBody(cv);
+ cv.addEventListener('pointerdown',e=>{if(e.button>0)return;st.drag={id:e.pointerId,x:e.clientX,a:st.a,lx:e.clientX,lt:e.timeStamp,v:0,m:false};st.v=st.spd=0;st.tgt=null;st.last=now();try{cv.setPointerCapture(e.pointerId)}catch(err){}bKick()});
+ cv.addEventListener('pointermove',e=>{const d=st.drag;if(!d||d.id!==e.pointerId)return;const dx=e.clientX-d.x;if(!d.m&&Math.abs(dx)>4){d.m=true;cv.classList.add('turn')}if(!d.m)return;
+  const dt=e.timeStamp-d.lt;if(dt>0)d.v=d.v*.6+(e.clientX-d.lx)*TURN/dt*.4;d.lx=e.clientX;d.lt=e.timeStamp;st.a=d.a+dx*TURN;st.last=now();bKick()});
+ const up=e=>{const d=st.drag;if(!d||d.id!==e.pointerId)return;st.drag=null;cv.classList.remove('turn');if(d.m){BMD=now();if(!RM.matches&&e.timeStamp-d.lt<80)st.v=Math.max(-.004,Math.min(.004,d.v))}st.last=now();bKick()};
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('mousedown',e=>e.preventDefault());
+ cv.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();st.tgt=(st.tgt??st.a)+(e.key==='ArrowRight'?1:-1)*Math.PI/6;st.v=st.spd=0;st.last=now();bKick()})}
+(window.requestIdleCallback||setTimeout)(()=>body3Ready());
+function bodyMap(key,vals,sel){MAPS[key]={vals,sel};return `<div class="bm"><canvas data-map="${key}"${B3?' class="on"':''} tabindex="0" role="img" aria-label="Body, muscles lit by training. Drag or use the arrow keys to turn it."></canvas></div>`}
 function mini(pri,sec=[],both=false){const d=`data-mini="${pri.join(',')}|${sec.join(',')}"`;if(both)return `<span class="minis"><canvas class="mini" ${d} data-view="front" aria-hidden="true"></canvas><canvas class="mini" ${d} data-view="back" aria-hidden="true"></canvas></span>`;const b=pri.filter(g=>BACKV.has(g)).length,f=pri.filter(g=>FRONTV.has(g)).length;return `<canvas class="mini" ${d} data-view="${b>f?'back':'front'}" aria-hidden="true"></canvas>`}
 
 /* ---------- shapes ---------- */
@@ -542,12 +666,12 @@ function fdots(items,{r=17,gap=7}={}){const n=items.length,w=n*2*r+(n-1)*gap,cy=
  return `<svg class="fd" viewBox="0 0 ${w} ${h}" style="max-width:${w}px" aria-hidden="true"><g class="fill">${necks}${circ}</g>${txt}</svg>`}
 function orb(s,cls='',ring=null,id=''){return `<div class="orb ${cls}"${id?` id="${id}"`:''} style="--s:${s}px"><div class="halo"></div><div class="ball"></div><svg class="star" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="44" fill="url(#sg)"/><path d="${STAR}" fill="#fff"/></svg>${ring!==null?`<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="48"/><circle class="pg"${id?' id="ringpg"':''} cx="50" cy="50" r="48" stroke-dasharray="${RC.toFixed(2)}" stroke-dashoffset="${(RC*(1-ring)).toFixed(2)}"/></svg>`:''}</div>`}
 const stat=(v,l)=>`<div class="stat"><b class="num">${esc(v)}</b><span>${l}</span></div>`;
-const top=right=>`<header class="top"><a class="logo" href="#system" aria-label="Orbit UI system">${ICON.logo}</a><div class="meta">${right}</div></header>`;
-const foot=()=>`<p class="foot">Orbit is a quiet training log. Log sets as you lift, rest on the orb, and let your history become one clear picture of what to train next.</p><p class="foot">${S.sample?'Showing sample history until you finish your first workout. ':''}${sync==='cloud'?'Saved to your Claude account.':`Saved on this device. ${S.sample?'':'<button class="lk" data-act="backup">Back up</button> or '}<button class="lk" data-act="restore">${S.sample?'Restore a backup':'restore'}</button>.`} <a href="#system">See the UI system</a></p>`;
+const top=right=>`<header class="top"><a class="logo" href="#system" aria-label="Genome UI system">${ICON.logo}</a><div class="meta">${right}</div></header>`;
+const foot=()=>`<p class="foot">Genome is a quiet training log. Log sets as you lift, rest on the orb, and let your history become one clear picture of what to train next.</p><p class="foot">${S.sample?'Showing sample history until you finish your first workout. ':''}${sync==='cloud'?'Saved to your Claude account.':`Saved on this device. ${S.sample?'':'<button class="lk" data-act="backup">Back up</button> or '}<button class="lk" data-act="restore">${S.sample?'Restore a backup':'restore'}</button>.`} <a href="#system">See the UI system</a></p>`;
 /* ---------- charts: one instrument language. Mono labels, grey history, the orb's light on whatever is now ---------- */
 const CH={},f1=v=>Math.round(v*10)/10,tw=(s,fs)=>String(s).length*fs*.6,up=s=>String(s).toUpperCase(),DRAW={};
 function ch(id,kind,data,h,label){CH[id]={id,kind,data,hover:null};return `<div class="ch" data-ch="${id}" style="height:${h}px"${kind==='grid'?'':' tabindex="0"'} role="img" aria-label="${esc(label)}"></div>`}
-function drawCh(el){const c=CH[el.dataset.ch],W=el.clientWidth,H=el.clientHeight;if(!c||!W)return;el.innerHTML=DRAW[c.kind](W,H,c.data,c)}
+function drawCh(el){const c=CH[el.dataset.ch],W=el.clientWidth,H=el.clientHeight;if(!c||!W)return;c.ins=parseFloat(getComputedStyle(el).getPropertyValue('--ins'))||0;el.innerHTML=DRAW[c.kind](W,H,c.data,c)}
 function bindCh(el){const c=CH[el.dataset.ch];if(!c||c.kind==='grid')return;
  const set=v=>{if(c.hover===v)return;c.hover=v;drawCh(el)},at=e=>{const x=e.clientX-el.getBoundingClientRect().left;let b=null,bd=1e9;(c.xs||[]).forEach((v,i)=>{const d=Math.abs(v-x);if(d<bd){bd=d;b=i}});return b};
  el.addEventListener('pointermove',e=>set(at(e)));el.addEventListener('pointerdown',e=>set(at(e)));
@@ -560,7 +684,7 @@ function smooth(P){const n=P.length;if(!n)return'';let s=`M${f1(P[0][0])},${f1(P
  m[0]=d[0];m[n-1]=d[n-2];for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:(d[i-1]+d[i])/2;
  for(let i=0;i<n-1;i++){if(!d[i]){m[i]=m[i+1]=0;continue}const a=m[i]/d[i],b=m[i+1]/d[i],q=a*a+b*b;if(q>9){const t=3/Math.sqrt(q);m[i]=t*a*d[i];m[i+1]=t*b*d[i]}}
  for(let i=0;i<n-1;i++){const h=(P[i+1][0]-P[i][0])/3;s+=`C${f1(P[i][0]+h)},${f1(P[i][1]+m[i]*h)} ${f1(P[i+1][0]-h)},${f1(P[i+1][1]-m[i+1]*h)} ${f1(P[i+1][0])},${f1(P[i+1][1])}`}return s}
-function pill(x,y,t,W,cls=''){const c=cls==='chip',w=tw(t,c?11:12)+(c?14:20),h=c?20:24,x0=Math.max(1,Math.min(W-w-1,x-w/2));return `<g class="pill ${cls}"><rect x="${f1(x0)}" y="${f1(y-h/2)}" width="${f1(w)}" height="${h}" rx="${h/2}"/><text x="${f1(x0+w/2)}" y="${f1(y+.5)}">${esc(t)}</text></g>`}
+function pill(x,y,t,W,cls='',ins=0){const c=cls==='chip',w=tw(t,c?11:12)+(c?14:20),h=c?20:24,x0=Math.max(1+ins,Math.min(W-w-1-ins,x-w/2));return `<g class="pill ${cls}"><rect x="${f1(x0)}" y="${f1(y-h/2)}" width="${f1(w)}" height="${h}" rx="${h/2}"/><text x="${f1(x0+w/2)}" y="${f1(y+.5)}">${esc(t)}</text></g>`}
 function nice(lo,hi,n){const raw=(hi-lo)/n||1,p=10**Math.floor(Math.log10(raw)),e=raw/p,st=(e<1.5?1:e<3?2:e<7?5:10)*p,o=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)o.push(+v.toFixed(4));return o}
 /* sparse axis labels, newest first, never under the selection chip */
 function xlab(xs,L,si,W,y){const n=xs.length,step=Math.max(1,Math.ceil(n/Math.max(2,Math.floor(W/76)))),sw=si==null?0:tw(L[si],11)/2+7;let s='';
@@ -585,14 +709,14 @@ DRAW.dots=(W,H,d,c)=>{const C=d.cols,n=C.length,T=34,B=30,ph=H-T-B,slot=W/n,dd=M
  const L=C.map(x=>up(x.l));
  return `<svg viewBox="0 0 ${W} ${H}">${s}${pill(c.xs[si],Math.max(12,topY[si]-17),d.fmt(C[si].v),W,'dk')}${xlab(c.xs,L,si,W,H-6)}${pill(c.xs[si],H-11,L[si],W,'chip')}</svg>`};
 
-DRAW.stream=(W,H,d,c)=>{const K=d.weeks,n=K.length,id=c.id,PT=30,PB=58,mid=PT+(H-PT-PB)/2,hh=(H-PT-PB)/2-2,pad=Math.min(40,W/(2*n)+10),sum=a=>a.reduce((x,y)=>x+y,0);
+DRAW.stream=(W,H,d,c)=>{const K=d.weeks,n=K.length,id=c.id,PT=30,PB=58,mid=PT+(H-PT-PB)/2,hh=(H-PT-PB)/2-2,ins=c.ins||0,pad=ins+Math.min(40,(W-2*ins)/(2*n)+10),sum=a=>a.reduce((x,y)=>x+y,0);
  const mx=Math.max(1,...K.map(w=>Math.max(sum(w.a),sum(w.b)))),k=hh/mx,xs=K.map((_,i)=>pad+i*(W-2*pad)/Math.max(1,n-1));c.xs=xs;c.def=null;
  const edge=(key,dir,j)=>{const P=K.map((w,i)=>[xs[i],mid+dir*(1+sum(w[key].slice(0,j+1))*k)]);return [[0,P[0][1]],...P,[W,P[n-1][1]]]};
  let Ly='',G='';const sh=[88,56,30];
  for(const [key,dir,cv] of [['a',-1,'--c-push'],['b',1,'--c-pull']]){const y0=mid+dir;for(let j=2;j>=0;j--){const e=smooth(edge(key,dir,j)),area=`${e}L${W},${y0}L0,${y0}Z`;if(j===2)G+=`<path d="${area}" style="fill:var(${cv})"/>`;Ly+=`<path d="${area}" style="fill:color-mix(in srgb,var(${cv}) ${sh[j]}%,var(--card))"/>`;if(j<2)Ly+=`<path class="sep" d="${e}"/>`}}
  const sel=c.hover!=null?[c.hover]:[...new Set([0,Math.round((n-1)/2),n-1])],Lb=K.map(w=>up(w.l));let V='',P='';
- for(const i of sel){const x=xs[i],ta=sum(K[i].a),tb=sum(K[i].b);V+=`<line class="vl" x1="${f1(x)}" x2="${f1(x)}" y1="${PT/2}" y2="${H-PB+16}"/><line class="vw" x1="${f1(x)}" x2="${f1(x)}" y1="${f1(mid-1-ta*k)}" y2="${f1(mid+1+tb*k)}"/>`;P+=pill(x,PT/2,`${fmtN1(ta)} PUSH`,W)+pill(x,H-PB+16,`${fmtN1(tb)} PULL`,W)+pill(x,H-11,Lb[i],W,'chip')}
- let xl='';const step=Math.max(1,Math.ceil(n/Math.max(2,Math.floor(W/76))));for(let i=n-1;i>=0;i-=step){const w=tw(Lb[i],11)/2;if(sel.some(j=>Math.abs(xs[j]-xs[i])<tw(Lb[j],11)/2+w+16))continue;xl+=`<text class="ax" x="${f1(Math.max(w,Math.min(W-w,xs[i])))}" y="${H-6}" text-anchor="middle">${esc(Lb[i])}</text>`}
+ for(const i of sel){const x=xs[i],ta=sum(K[i].a),tb=sum(K[i].b);V+=`<line class="vl" x1="${f1(x)}" x2="${f1(x)}" y1="${PT/2}" y2="${H-PB+16}"/><line class="vw" x1="${f1(x)}" x2="${f1(x)}" y1="${f1(mid-1-ta*k)}" y2="${f1(mid+1+tb*k)}"/>`;P+=pill(x,PT/2,`${fmtN1(ta)} PUSH`,W,'',ins)+pill(x,H-PB+16,`${fmtN1(tb)} PULL`,W,'',ins)+pill(x,H-11,Lb[i],W,'chip',ins)}
+ let xl='';const step=Math.max(1,Math.ceil(n/Math.max(2,Math.floor(W/76))));for(let i=n-1;i>=0;i-=step){const w=tw(Lb[i],11)/2;if(sel.some(j=>Math.abs(xs[j]-xs[i])<tw(Lb[j],11)/2+w+16))continue;xl+=`<text class="ax" x="${f1(Math.max(w+ins,Math.min(W-w-ins,xs[i])))}" y="${H-6}" text-anchor="middle">${esc(Lb[i])}</text>`}
  return `<svg viewBox="0 0 ${W} ${H}"><defs><filter id="${id}b" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="14"/></filter></defs><g filter="url(#${id}b)" opacity=".34">${G}</g>${Ly}<line class="mid" x1="0" x2="${W}" y1="${mid}" y2="${mid}"/>${V}${xl}${P}</svg>`};
 
 DRAW.grid=(W,H,d,c)=>{const K=d.weeks,n=K.length,id=c.id,T=20,LW=18,p=Math.min((W-LW)/n,(H-T)/7),cs=p*.8,ox=Math.max(0,(W-LW-p*n)/2);c.xs=null;let s='',df='',ml='',pm=-1;
@@ -721,7 +845,7 @@ function vProgress(){const R=ui.range,ws=since(R),now=Date.now(),ms=muscleSets(w
 <div class="card"><div class="row-sb" style="align-items:flex-start"><div><div class="mic"><i></i>Volume · this week</div><div class="fig-n">${esc(fmtVol(vn))}</div></div>${V.avg?`<span class="tag${vn>=V.avg?' pr':''}">${Math.round(vn/V.avg*100)}% of average</span>`:''}</div><p class="sm" style="margin-top:10px">${esc(vsub)}</p><div style="margin-top:16px">${ch('vol','dots',V,214,aVol(V))}</div></div>
 </section>
 <section class="stack">
-<div class="card"><h2 class="h3">Push and pull</h2><p class="sm" style="margin-top:4px">Working sets each week for 8 weeks. Push grows up, pull grows down, so a lopsided week looks lopsided.</p><div style="margin-top:14px">${ch('flow','stream',ST,262,aFlow(ST))}</div>${flowKey()}</div>
+<div class="card"><h2 class="h3">Push and pull</h2><p class="sm" style="margin-top:4px">Working sets each week for 8 weeks. Push grows up, pull grows down, so a lopsided week looks lopsided.</p><div class="bleed" style="margin-top:14px">${ch('flow','stream',ST,262,aFlow(ST))}</div>${flowKey()}</div>
 <div class="card"><h2 class="h3">Where your sets went</h2><p class="sm" style="margin:4px 0 16px">Share of working sets, last ${R} days</p>${blocks(reg)}<p class="p" style="margin-top:16px;font-size:16px">${esc(read)}</p></div>
 </section>
 <section class="stack">
@@ -774,7 +898,7 @@ function vSystem(){const m7=muscleSets(since(7)),fa=fatigue(),vv={},rv={},SV=dVo
  const TY=[['Display','34 / 36 · 600 · −2%','h1','Leg day done'],['Title','22 / 26 · 600','h2','Pull day'],['Heading','18 / 24 · 600','h3','Barbell row'],['Body','17 / 25 · 400 · ink-2','p','Your back hasn’t been trained in 6 days.'],['Label','15 / 20 · 500','lbl','Start pull day'],['Caption','13 / 18 · 500 · ink-2','cap','0 sets · 20+ a week'],['Figure','Geist Mono 38 · 500 · −4.5%','fig-n','101.5 kg'],['Instrument','Geist Mono 11 · caps · +8%','mic','Volume · this week']];
  const demoRow=(n,prev,w,r,st)=>`<div class="srow${st==='done'?' done':''}"><button class="sno${n==='W'?' w':''}">${n}</button><button class="prev num">${prev}</button><input class="in" value="${st==='done'||st==='w'?w:''}" placeholder="${w}" aria-label="Weight"><input class="in" value="${st==='done'||st==='w'?r:''}" placeholder="${r}" aria-label="Reps"><button class="chk" aria-label="Log set">${ICON.check}</button></div>`;
  return `${top(`<a class="link" href="#today">Back to the app</a>`)}
-<div class="shead"><h1 class="h1">Orbit UI system</h1><p class="p" style="margin-top:12px;max-width:62ch">A calm ground, white cards that fuse like liquid where they share a task, and one glowing orb that carries the session. Everything else stays quiet so the numbers lead. Every piece on this page is the live code the app runs on.</p></div>
+<div class="shead"><h1 class="h1">Genome UI system</h1><p class="p" style="margin-top:12px;max-width:62ch">A calm ground, white cards that fuse like liquid where they share a task, and one glowing orb that carries the session. Everything else stays quiet so the numbers lead. Every piece on this page is the live code the app runs on.</p></div>
 <h2 class="sh">Principles</h2>
 <div class="sgrid"><section class="stack">
 <div class="card"><h3 class="h3">One glow per screen</h3><p class="p" style="margin-top:6px">The orb is the only saturated object. It means now: the live session, the rest timer, a finished workout. Body maps borrow its colours to mean effort.</p></div>
@@ -800,7 +924,7 @@ ${comp('Buttons','Primary is graphite with a lit rim. Secondary is a grey outlin
 ${comp('Set row','Last session waits as a placeholder; one tap on the check logs it and starts the rest orb.',`<div inert><div class="srow hd"><span>Set</span><span>Previous</span><span>kg</span><span>Reps</span><span></span></div>${demoRow('W','50 × 8','50','8','w')}${demoRow('1','80 × 8','82.5','8','done')}${demoRow('2','80 × 8','82.5','8','')}</div>`)}
 ${comp('Selection','Segmented for modes, chips for filters, tags for facts.',`<div inert><div class="seg"><button aria-pressed="true">Volume</button><button aria-pressed="false">Recovery</button></div><div class="chips" style="margin-top:14px"><button class="chip" aria-pressed="true">All</button><button class="chip">Chest</button><button class="chip">Back</button><button class="chip">Legs</button></div><div class="row-sb" style="margin-top:14px;justify-content:flex-start"><span class="tag pr">New record 85 × 6</span><span class="tag">Try 82.5 kg</span><span class="tag">Suggested</span></div></div>`)}
 ${comp('Fused dots','Consecutive days merge into one shape, so a streak reads at a glance.',`${fdots('MTWTFSS'.split('').map((l,i)=>({l,on:[0,1,3,4,5].includes(i),ring:i===6})))}<div style="margin-top:14px">${fdots([{l:'2',on:true},{l:'5',on:true},{l:'',on:false}],{r:20,gap:8})}</div>`)}
-${comp('Body cloud','A point-cloud figure. Each muscle’s dots heat and grow with sets; tap one to isolate it.',`${bodyMap('sysv',vv,ui.sel)}<div class="legend" style="margin-top:10px"><span>0 sets</span><i></i><span>20+ a week</span></div>`)}
+${comp('Body cloud','One anatomical figure in the round, built from particles. Drag to turn it; left alone on screen, it turns slowly by itself. Each muscle’s particles heat and grow with sets; tap one to isolate it.',`${bodyMap('sysv',vv,ui.sel)}<div class="legend" style="margin-top:10px"><span>0 sets</span><i></i><span>20+ a week</span></div>`)}
 ${comp('Thumbnails','The same cloud at 34 px marks which muscles an exercise works, primary bright and secondary soft.',`<div class="row-sb" style="justify-content:flex-start;gap:18px">${['bench','pullup','squat','rdl','ohp','curl'].map(k=>{const x=exi(k);return mini(x.pri,x.sec)}).join('')}</div>`)}
 ${comp('Stats','Ink figure over a grey label, two columns on a phone.',`<div class="stats">${stat('4','Workouts')}${stat('18.2 t','Volume')}${stat('62','Working sets')}${stat('3h 50m','Time lifting')}</div>`)}
 ${comp('Navigation','One dark body: the three places you look in a pill, fused by a pinched neck to the Train pill, each with a hairline just inside its edge. One white pill marks the current place and flows to the next on a tap; press and drag across the bar and it follows your finger, opening whatever it is over when you let go. While a workout runs Train shows the session clock and its hairline fills coral with sets done; while you rest it drains and the orb’s glow wakes behind it.',`<nav class="nav static" inert>${$('#tabs').innerHTML.replace(/ id="[^"]*"/g,'')}</nav><p class="sm" style="margin-top:14px;text-align:center">Live and resting states appear on the real bar during a workout.</p>`)}
@@ -809,7 +933,7 @@ ${comp('Navigation','One dark body: the three places you look in a pill, fused b
 <div class="sgrid">
 ${comp('Trend line','The orb’s gradient as a line with a soft glow under it. A black pill gives the reading and a chip gives its date. Drag across it or use the arrow keys.',`<div class="mic"><i></i>Best e1RM · Bench press</div><div style="margin-top:14px">${ch('sys-line','line',dE1('bench'),220,'Bench press estimated one-rep max per session')}</div>`)}
 ${comp('Dot columns','A dot per unit of volume. History is grey, this week is coral, and coral rings show what is left to match your average.',ch('sys-dots','dots',SV,200,aVol(SV)))}
-${comp('Flow','Push grows up and pull grows down, layered by muscle and darkest at the centre. White lines and pills read three weeks at once.',`${ch('sys-flow','stream',SS,250,aFlow(SS))}${flowKey()}`)}
+${comp('Flow','Push grows up and pull grows down, layered by muscle and darkest at the centre. White lines and pills read three weeks at once.',`<div class="bleed">${ch('sys-flow','stream',SS,250,aFlow(SS))}</div>${flowKey()}`)}
 ${comp('Pill ring','Capsules fill through the effort colours toward your usual week. The inner dots are the week passing, so pace reads at a glance.',`<div style="max-width:200px;margin:0 auto">${pring(wkRing(),'Working sets this week')}</div>`)}
 ${comp('Tick meter','One tick per weekly set on a 25 tick scale. The tinted run is the target, and filled ticks take the colour of the zone they reach.',`${meterHead()}${[['Chest',14],['Back',6.5],['Quads',22]].map(([n,v])=>`<div class="mrow" style="cursor:default"><span><b>${n}</b><small>${v<10?'Below target':v<=20?'On target':'Above target'}</small></span>${meter(v)}<span class="v">${v}</span></div>`).join('')}`)}
 ${comp('Training grid','Twelve weeks of days, each coloured by what it trained. Back-to-back days fuse the way the cards do.',`${ch('sys-grid','grid',SG,212,aGrid(SG))}${gridKey()}`)}
@@ -826,17 +950,16 @@ ${comp('Set bars','Every set of an exercise as a bar sized by weight times reps,
 
 /* ---------- render ---------- */
 const gro=new ResizeObserver(es=>{for(const e of es)drawGoo(e.target)});
-const cro=new ResizeObserver(es=>{for(const e of es){const cv=e.target,m=MAPS[cv.dataset.map];if(m)drawBody(cv,cv.dataset.view,m.vals,m.sel)}});
 const cho=new ResizeObserver(es=>{for(const e of es)drawCh(e.target)});
 const io=new IntersectionObserver(es=>{for(const e of es)ui.orbVis=e.isIntersecting;updRestPill()});
 const toHex=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 function mount(root=document){
  $$('.stack',root).forEach(st=>{drawGoo(st);gro.observe(st)});
- $$('canvas[data-map]',root).forEach(cv=>{const m=MAPS[cv.dataset.map];if(m){drawBody(cv,cv.dataset.view,m.vals,m.sel);cro.observe(cv)}});
+ $$('canvas[data-map]',root).forEach(cv=>{if(MAPS[cv.dataset.map])bindBody(cv)});
  $$('canvas[data-mini]',root).forEach(cv=>{const [p,s]=cv.dataset.mini.split('|'),vals={};(s?s.split(','):[]).forEach(g=>vals[g]=.38);(p?p.split(','):[]).forEach(g=>vals[g]=.92);drawBody(cv,cv.dataset.view,vals,null)});
  $$('[data-ch]',root).forEach(el=>{drawCh(el);cho.observe(el);bindCh(el)});
  const res=$$('[data-res]',root);if(res.length){const pr=document.createElement('i');pr.style.display='none';document.body.appendChild(pr);for(const el of res){pr.style.color=`var(--${el.dataset.res})`;el.textContent=toHex(parseC(getComputedStyle(pr).color))}pr.remove()}}
-function render(){HC=null;S.sample=!S.workouts.length;gro.disconnect();cro.disconnect();cho.disconnect();io.disconnect();
+function render(){HC=null;S.sample=!S.workouts.length;gro.disconnect();cho.disconnect();io.disconnect();
  const v=ui.view,app=$('#app');app.className='col'+(v==='system'?' wide':'');
  app.innerHTML=v==='workout'?vWorkout():v==='progress'?vProgress():v==='history'?vHistory():v==='system'?vSystem():vToday();
  $$('#tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});moveInd();
@@ -910,7 +1033,7 @@ function finish(){const a=S.active,done=a.ex.reduce((n,e)=>n+e.sets.filter(s=>s.
  S.workouts.push(w);S.active=null;HC=null;saveLocal();put('w'+w.id,w);put('active',null);
  if(location.hash!=='#today')history.replaceState(null,'','#today');ui.view='today';render();window.scrollTo(0,0);openSummary(w)}
 document.addEventListener('click',e=>{
- const cv=e.target.closest('canvas[data-map]');if(cv){const g=hitBody(cv,e);ui.sel=g&&g!==ui.sel?g:null;const keep=window.scrollY;render();window.scrollTo(0,keep);return}
+ const cv=e.target.closest('canvas[data-map]');if(cv){if(performance.now()-BMD<350)return;const g=hitBody(cv,e);ui.sel=g&&g!==ui.sel?g:null;const keep=window.scrollY;render();window.scrollTo(0,keep);return}
  const el=e.target.closest('[data-act]');if(!el||el.closest('[inert]'))return;const act=el.dataset.act,a=S.active,row=el.closest('.srow'),i=row?+row.dataset.i:+el.dataset.i,j=row?+row.dataset.j:0;
  switch(act){
  case'bg':if(e.target===el)closeSheet();return;
@@ -968,12 +1091,12 @@ function a2hs(){try{if(!inSafariTab()||localStorage.getItem('orbit-a2hs'))return
  const share='<svg class="shr" viewBox="0 0 24 24" aria-label="Share"><path d="M12 3.5v11M8 7l4-3.5L16 7"/><path d="M8.5 10.5H7a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5a2 2 0 0 0-2-2h-1.5"/></svg>';
  return `<section class="stack"><div class="card a2hs"><div class="kick">${ICON.ins}<span>You’re in Safari</span></div><p class="p">For the full-screen app, tap Share ${share}, then <b>Add to Home Screen</b>, and keep <b>Open as Web App</b> on. It opens without Safari’s bars and works with no signal.${S.workouts.length?' Workouts logged here stay in Safari, so tap <b>Back up</b> at the bottom of the page first, then restore them in the app.':''}</p><button class="btn sm" data-act="a2hs">Got it</button></div></section>`}
 /* ---------- backup: on a phone the workouts live only here, so they can leave as a file ---------- */
-async function backup(){const d=new Date(),p=n=>String(n).padStart(2,'0'),name=`orbit-backup-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`,
+async function backup(){const d=new Date(),p=n=>String(n).padStart(2,'0'),name=`genome-backup-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`,
  blob=new Blob([JSON.stringify({app:'orbit',v:1,at:Date.now(),workouts:S.workouts,active:S.active,prefs:S.prefs})],{type:'application/json'});
- try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Orbit backup'});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Genome backup'});return}}catch(e){if(e&&e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 document.addEventListener('change',async e=>{if(e.target.id!=='restin'||!e.target.files[0])return;let o=null;try{o=JSON.parse(await e.target.files[0].text())}catch(err){}
- if(!o||o.app!=='orbit'||!Array.isArray(o.workouts)){ask('That file is not an Orbit backup','Choose a file saved with Back up, named like orbit-backup-2026-12-10.json.','OK',null);return}
+ if(!o||o.app!=='orbit'||!Array.isArray(o.workouts)){ask('That file is not a Genome backup','Choose a file saved with Back up, named like genome-backup-2026-12-10.json.','OK',null);return}
  const n=o.workouts.length,cur=S.workouts.length;
  ask(`Restore ${n} workout${n===1?'':'s'}?`,cur?`This replaces the ${cur} workout${cur===1?'':'s'} saved on this device.`:`They will be saved on this device.`,'Restore',()=>{S.workouts=o.workouts;S.active=o.active||null;if(o.prefs)S.prefs=o.prefs;saveLocal();route()})});
 function start(data){try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);S.workouts=o.workouts||[];S.active=o.active||null;S.prefs=o.prefs||S.prefs}}catch(e){}

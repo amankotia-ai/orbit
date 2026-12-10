@@ -1,13 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<defs><clipPath id="t"><rect width="512" height="512" rx="114"/></clipPath>
-<radialGradient id="bg" cx="50%" cy="46%" r="72%"><stop offset="0" stop-color="#36343f"/><stop offset=".5" stop-color="#25242c"/><stop offset="1" stop-color="#4d4a5a"/></radialGradient>
-<radialGradient id="halo" cx="54%" cy="50%" r="50%"><stop offset="0" stop-color="#ff96be" stop-opacity=".42"/><stop offset=".62" stop-color="#b0a0ff" stop-opacity=".16"/><stop offset="1" stop-color="#b0a0ff" stop-opacity="0"/></radialGradient>
-<radialGradient id="ball" cx="46%" cy="52%" r="62%"><stop offset="0" stop-color="#fffaf3"/><stop offset=".1" stop-color="#ffd9bc"/><stop offset=".28" stop-color="#ffab93"/><stop offset=".52" stop-color="#ff98ab"/><stop offset=".74" stop-color="#ff9fc0"/><stop offset="1" stop-color="#ffc4dc"/></radialGradient>
-<radialGradient id="lav" cx="76%" cy="20%" r="52%"><stop offset="0" stop-color="#baaaff" stop-opacity=".95"/><stop offset="1" stop-color="#baaaff" stop-opacity="0"/></radialGradient>
-<radialGradient id="sg"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-<radialGradient id="fm"><stop offset=".9" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="m"><circle cx="256" cy="256" r="157.5" fill="url(#fm)"/></mask></defs><g clip-path="url(#t)">
-<rect width="512" height="512" fill="url(#bg)"/>
-<circle cx="262" cy="256" r="232" fill="url(#halo)"/>
-<g mask="url(#m)"><circle cx="256" cy="256" r="157.5" fill="url(#ball)"/><circle cx="256" cy="256" r="157.5" fill="url(#lav)"/></g>
-<g transform="translate(256 256) scale(1.55)"><circle r="44" fill="url(#sg)"/><path d="M0-46C4-10 10-4 46 0C10 4 4 10 0 46C-4 10-10 4-46 0C-10-4-4-10 0-46Z" fill="#fff"/></g>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="114" fill="#16151a"/><path fill="#ebe8e2" transform="translate(43 43) scale(8.875)" d="M20.5 22.5L6 22.5A16.5 16.5 0 0 1 22.5 6L22.5 20.5A2 2 0 0 1 20.5 22.5ZM40 6L25.5 6A16.5 16.5 0 0 0 42 22.5L42 8A2 2 0 0 0 40 6ZM20.5 25.5L6 25.5A16.5 16.5 0 0 0 22.5 42L22.5 27.5A2 2 0 0 0 20.5 25.5ZM27.5 25.5L42 25.5A16.5 16.5 0 0 1 25.5 42L25.5 27.5A2 2 0 0 1 27.5 25.5Z"/></svg>

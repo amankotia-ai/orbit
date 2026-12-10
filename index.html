@@ -161,7 +161,7 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
 .fd .off.fut{opacity:.45}
 .fd text{font:600 13px/1 Inter,system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;fill:var(--ink-2)}
 .fd text.on{fill:var(--card)}
-/* charts: Geist Mono is the instrument voice, grey is history, the orb's colours mark now */
+/* charts: Geist Mono is the instrument voice. The orb's soft light is the mark, hairlines and mono labels carry the precision, grey is history */
 .mic{display:flex;align-items:center;gap:8px;font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
 .mic i{width:7px;height:7px;border-radius:50%;background:var(--coral);flex:none}
 .fig-n{font:500 38px/1 var(--mono);letter-spacing:-.045em;margin-top:12px;white-space:nowrap}
@@ -171,11 +171,26 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
 .ch text{font-family:var(--mono)}
 .ax{font-size:11px;fill:var(--ink-3);letter-spacing:.06em}
 .gl{stroke:var(--line);stroke-width:1}
-.ch .ln{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-.ch .glow{fill:none;stroke-width:10;opacity:.5}
-.ch .cross{stroke:var(--ink);stroke-width:1.5}
+.ch{--h0:light-dark(#fdfcfb,#45444e);--h1:light-dark(#e5e4ec,#2d2c35);--h2:light-dark(#c9c6d4,#5d5b67)}
+.gl.dash{stroke-dasharray:2 4}
+.ch .stm{stroke-width:1.5;stroke-linecap:round;opacity:.55}
+.ch .stm.lit{stroke:var(--card);opacity:.6}
+.ch .mkr{stroke:var(--ink);stroke-width:1;stroke-dasharray:3 3}
 .ch .mk{fill:var(--card);stroke:var(--coral);stroke-width:2}
-.ch .mk.sel{fill:var(--ink);stroke:var(--card);stroke-width:2.5}
+.ch .sd{fill:var(--ink);stroke:var(--card);stroke-width:2.5}
+.rdg rect{fill:var(--well)}
+.rdg text{font-size:12px;font-weight:500;fill:var(--ink);dominant-baseline:central}
+.ch .avg{stroke:var(--ink-2);stroke-width:1;stroke-dasharray:2 4}
+.ch .avl{font-size:10.5px;fill:var(--ink-2);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.ch .vsl{fill:none;stroke:var(--coral);stroke-width:1.2;stroke-dasharray:3 3}
+.ch .zr{fill:var(--well)}
+.ch .lane{font-size:10.5px;letter-spacing:.08em;fill:var(--ink-2);dominant-baseline:central}
+.ch .sdot{fill:var(--ink)}
+.ch .rh{fill:var(--coral);opacity:.9}
+.ch .prd{fill:var(--coral)}
+.ch .trail{fill:var(--lav);stroke:var(--lav);stroke-width:18;stroke-linecap:round;stroke-linejoin:round;opacity:.5}
+.ch .trail path{fill:none}
+.ch .sring{fill:none;stroke:var(--ink);stroke-width:1.2}
 .ch .mid{stroke:var(--card);stroke-width:2}
 .ch .vl{stroke:var(--line);stroke-width:1}
 .ch .vw{stroke:var(--card);stroke-width:2}
@@ -189,15 +204,10 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
 .pill.dk text{fill:var(--card)}
 .pill.chip rect{fill:var(--well);stroke:none;filter:none}
 .pill.chip text{font-size:11px;letter-spacing:.06em}
-.dm{fill:var(--mute)}
-.dm.hi{fill:var(--coral)}
-.dm.sel{fill:var(--ink-2)}
-.dm.gh{fill:none;stroke:var(--coral);stroke-width:1.3}
-.dm.ze{opacity:.5}
-.gc{fill:var(--well)}
-.gc.push{fill:var(--c-push)}.gc.pull{fill:var(--c-pull)}.gc.legs{fill:var(--c-legs)}.gc.mix{fill:var(--c-mix)}
-.gc.fut{fill:none;stroke:var(--line);stroke-width:1}
-.gc.td{stroke:var(--ink);stroke-width:1.5}
+.ch .dglow{opacity:.42}
+.ch .dln{stroke-width:1.6;stroke-linecap:round}
+.ch .drs{stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:1.2;stroke-linecap:round}
+.ch .drs.fut{stroke:color-mix(in srgb,var(--ink) 11%,transparent)}
 .lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--ink-2)}
 .lg span{display:inline-flex;align-items:center;gap:6px}
 .lg i{width:10px;height:10px;border-radius:3px;flex:none}
@@ -232,14 +242,14 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
 .tk.ax{height:auto;font:500 10.5px/1 var(--mono);letter-spacing:.06em;color:var(--ink-3);text-transform:uppercase}
 .tk.ax b{font-weight:500;white-space:nowrap;grid-row:1}
 .tk.ax .tz{text-align:center;color:var(--ink-2)}
-.blk{display:flex;align-items:flex-end;gap:8px;height:176px}
-.blk>div{flex:1;border-radius:16px;display:flex;flex-direction:column;justify-content:flex-end;padding:12px 10px;min-height:62px}
-.blk b{font:500 21px/1 var(--mono);letter-spacing:-.04em}
-.blk span{font:500 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin-top:7px}
-.blk .push{background:color-mix(in srgb,var(--c-push) 22%,var(--card))}
-.blk .pull{background:color-mix(in srgb,var(--c-pull) 22%,var(--card))}
-.blk .legs{background:color-mix(in srgb,var(--c-legs) 22%,var(--card))}
-.blk .core{background:var(--well)}
+/* share blocks: each part lit from its centre like the orb; a dashed vessel shows the lagging side at even */
+.blk{display:flex;gap:8px;height:176px}
+.bc{flex:1;position:relative;display:flex;align-items:flex-end}
+.bc>div{position:relative;width:100%;border-radius:16px;display:flex;flex-direction:column;justify-content:flex-end;padding:12px 10px;min-height:62px;--g0:light-dark(color-mix(in srgb,var(--k) 5%,#fff),color-mix(in srgb,var(--k) 60%,var(--card)));--g1:light-dark(color-mix(in srgb,var(--k) 42%,#fff),color-mix(in srgb,var(--k) 15%,var(--card)));background:radial-gradient(78% 64% at 50% 40%,var(--g0),var(--g1))}
+.bc .vs{position:absolute;inset:auto 0 0;border:1.2px dashed var(--coral);border-radius:16px}
+.blk b{font:500 22px/1 var(--mono);letter-spacing:-.04em}
+.blk span{font:500 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 70%,transparent);margin-top:7px}
+.blk .push{--k:var(--c-push)}.blk .pull{--k:var(--c-pull)}.blk .legs{--k:var(--c-legs)}.blk .core{--k:var(--c-mix)}
 .bat{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:16px}
 .bat span{display:flex;gap:3px;height:24px}
 .bat i{width:7px;border-radius:3.5px;background:var(--mute)}
@@ -255,9 +265,6 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
 .md.push{fill:var(--c-push)}.md.pull{fill:var(--c-pull)}.md.legs{fill:var(--c-legs)}.md.mix{fill:var(--c-mix)}
 .md.fut{fill:none;stroke:color-mix(in srgb,var(--ink) 16%,transparent);stroke-width:1}
 .md.td{stroke:var(--ink);stroke-width:1.4}
-.gc.dim,.prm.dim{opacity:.35}
-.prm{fill:var(--ink)}
-.ch .lead{stroke:var(--ink);stroke-width:1}
 .htags{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .dl{font:500 12px/1.2 var(--mono);letter-spacing:-.02em;color:var(--ink-3);white-space:nowrap}
 .dl.up{color:var(--ink-2)}
@@ -670,9 +677,9 @@ const top=right=>`<header class="top"><a class="logo" href="#system" aria-label=
 const foot=()=>`<p class="foot">Genome is a quiet training log. Log sets as you lift, rest on the orb, and let your history become one clear picture of what to train next.</p><p class="foot">${S.sample?'Showing sample history until you finish your first workout. ':''}${sync==='cloud'?'Saved to your Claude account.':`Saved on this device. ${S.sample?'':'<button class="lk" data-act="backup">Back up</button> or '}<button class="lk" data-act="restore">${S.sample?'Restore a backup':'restore'}</button>.`} <a href="#system">See the UI system</a></p>`;
 /* ---------- charts: one instrument language. Mono labels, grey history, the orb's light on whatever is now ---------- */
 const CH={},f1=v=>Math.round(v*10)/10,tw=(s,fs)=>String(s).length*fs*.6,up=s=>String(s).toUpperCase(),DRAW={};
-function ch(id,kind,data,h,label){CH[id]={id,kind,data,hover:null};return `<div class="ch" data-ch="${id}" style="height:${h}px"${kind==='grid'?'':' tabindex="0"'} role="img" aria-label="${esc(label)}"></div>`}
+function ch(id,kind,data,h,label){CH[id]={id,kind,data,hover:null};return `<div class="ch" data-ch="${id}" style="height:${h}px" tabindex="0" role="img" aria-label="${esc(label)}"></div>`}
 function drawCh(el){const c=CH[el.dataset.ch],W=el.clientWidth,H=el.clientHeight;if(!c||!W)return;c.ins=parseFloat(getComputedStyle(el).getPropertyValue('--ins'))||0;el.innerHTML=DRAW[c.kind](W,H,c.data,c)}
-function bindCh(el){const c=CH[el.dataset.ch];if(!c||c.kind==='grid')return;
+function bindCh(el){const c=CH[el.dataset.ch];if(!c)return;
  const set=v=>{if(c.hover===v)return;c.hover=v;drawCh(el)},at=e=>{const x=e.clientX-el.getBoundingClientRect().left;let b=null,bd=1e9;(c.xs||[]).forEach((v,i)=>{const d=Math.abs(v-x);if(d<bd){bd=d;b=i}});return b};
  el.addEventListener('pointermove',e=>set(at(e)));el.addEventListener('pointerdown',e=>set(at(e)));
  el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')set(null)});el.addEventListener('blur',()=>set(null));
@@ -690,24 +697,37 @@ function nice(lo,hi,n){const raw=(hi-lo)/n||1,p=10**Math.floor(Math.log10(raw)),
 function xlab(xs,L,si,W,y){const n=xs.length,step=Math.max(1,Math.ceil(n/Math.max(2,Math.floor(W/76)))),sw=si==null?0:tw(L[si],11)/2+7;let s='';
  for(let i=n-1;i>=0;i-=step){const w=tw(L[i],11)/2;if(si!=null&&Math.abs(xs[i]-xs[si])<sw+w+10)continue;s+=`<text class="ax" x="${f1(Math.max(w,Math.min(W-w,xs[i])))}" y="${y}" text-anchor="middle">${esc(L[i])}</text>`}return s}
 
-DRAW.line=(W,H,d,c)=>{const P=d.pts,n=P.length,id=c.id;
- if(n<2){c.xs=[];return `<svg viewBox="0 0 ${W} ${H}"><line class="gl" x1="0" x2="${W}" y1="${H/2+14}" y2="${H/2+14}"/><text class="ax" x="${W/2}" y="${H/2}" text-anchor="middle">${esc(up(d.empty))}</text></svg>`}
- const T=50,B=36,base=H-B,x0=P[0].x,x1=P[n-1].x,ys=P.map(p=>p.y);let lo=Math.min(...ys),hi=Math.max(...ys);const sp=hi-lo||hi*.1||5;lo-=sp*.35;hi+=sp*.08;
- const X=t=>14+(t-x0)/(x1-x0||1)*(W-28),Y=v=>T+(1-(v-lo)/(hi-lo))*(base-T),pts=P.map(p=>[X(p.x),Y(p.y)]),line=smooth(pts),top=Math.min(...pts.map(p=>p[1]));
- c.xs=pts.map(p=>p[0]);c.def=n-1;const si=c.hover??n-1,[sx,sy]=pts[si],bi=ys.lastIndexOf(Math.max(...ys)),L=P.map(p=>up(d.xl(p.x)));
- let g='';for(const v of nice(lo,hi,3)){const y=Y(v);if(y<T-12||y>base-8)continue;g+=`<line class="gl" x1="0" x2="${W}" y1="${f1(y)}" y2="${f1(y)}"/><text class="ax" x="0" y="${f1(y-6)}">${+v.toFixed(1)}</text>`}
- return `<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="${id}h" gradientUnits="userSpaceOnUse" x1="0" x2="${W}" y1="0" y2="0"><stop offset="0" style="stop-color:var(--lav)"/><stop offset=".55" style="stop-color:var(--rose)"/><stop offset="1" style="stop-color:var(--coral)"/></linearGradient><linearGradient id="${id}v" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect x="0" y="${f1(top)}" width="${W}" height="${f1(Math.max(1,base-top))}" fill="url(#${id}v)"/></mask><filter id="${id}b" x="-10%" y="-80%" width="120%" height="260%"><feGaussianBlur stdDeviation="7"/></filter></defs>
-${g}<path d="${line}L${f1(pts[n-1][0])},${base}L${f1(pts[0][0])},${base}Z" fill="url(#${id}h)" mask="url(#${id}m)"/><path class="glow" d="${line}" stroke="url(#${id}h)" filter="url(#${id}b)"/><path class="ln" d="${line}" stroke="url(#${id}h)"/>
-<line class="cross" x1="${f1(sx)}" x2="${f1(sx)}" y1="${f1(sy)}" y2="${H-21}"/>${bi!==si?`<circle class="mk" cx="${f1(pts[bi][0])}" cy="${f1(pts[bi][1])}" r="4"/>`:''}<circle class="mk sel" cx="${f1(sx)}" cy="${f1(sy)}" r="5.5"/>
-${pill(sx,Math.max(13,sy-26),d.fmt(P[si].y),W,'dk')}${xlab(c.xs,L,si,W,H-6)}${pill(sx,H-11,L[si],W,'chip')}</svg>`};
+/* the reading: a grey pill with a coloured dot, on the chart's top row or just above its mark */
+function rdg(x,y,t,W,dot='var(--coral)',ins=0){const w=tw(t,12)+31,h=26,x0=Math.max(1+ins,Math.min(W-w-1-ins,x-w/2));return `<g class="rdg"><rect x="${f1(x0)}" y="${f1(y-h/2)}" width="${f1(w)}" height="${h}" rx="${h/2}"/><circle cx="${f1(x0+13)}" cy="${f1(y)}" r="3" style="fill:${dot}"/><text x="${f1(x0+21)}" y="${f1(y+.5)}">${esc(t)}</text></g>`}
+const blur=(id,s)=>`<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${s}"/></filter>`;
+/* the same soft light passed through fine noise, so it reads as grain rather than haze */
+const grain=(id,s)=>`<filter id="${id}" x="-20%" y="-30%" width="140%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${s}" result="b"/><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.7 0 0 0 -.3"/><feComposite in="b" operator="in"/></filter>`;
 
-DRAW.dots=(W,H,d,c)=>{const C=d.cols,n=C.length,T=34,B=30,ph=H-T-B,slot=W/n,dd=Math.max(4,Math.min(8,slot/5.2)),pit=dd*1.55,rows=Math.max(4,Math.floor((ph-dd)/pit)+1),now=C.findIndex(x=>x.now);
- const mx=Math.max(...C.map(x=>x.v),d.avg||0)||1,unit=mx/(rows*2);c.xs=C.map((_,i)=>slot*(i+.5));c.def=now<0?n-1:now;const si=c.hover??c.def,topY=[];let s='';
- C.forEach((col,i)=>{const cx=c.xs[i],k=col.v>0?Math.max(1,Math.round(col.v/unit)):0,ga=col.now&&d.avg?Math.round(d.avg/unit):0,m=Math.max(k,ga),cls=col.now?'hi':i===c.hover?'sel':'';
-  for(let j=0;j<Math.max(m,2);j++){const x=cx+(j%2?pit/2:-pit/2),y=H-B-dd/2-(j>>1)*pit,on=j<k,gh=!on&&j<m;s+=`<circle class="dm ${on?cls:gh?'gh':'ze'}" cx="${f1(x)}" cy="${f1(y)}" r="${f1(gh?dd/2-.65:dd/2)}"/>`}
-  topY[i]=H-B-dd-(Math.ceil(Math.max(m,1)/2)-1)*pit});
- const L=C.map(x=>up(x.l));
- return `<svg viewBox="0 0 ${W} ${H}">${s}${pill(c.xs[si],Math.max(12,topY[si]-17),d.fmt(C[si].v),W,'dk')}${xlab(c.xs,L,si,W,H-6)}${pill(c.xs[si],H-11,L[si],W,'chip')}</svg>`};
+/* lit stems: a hairline per session, and the orb's light fills everything up to the one you are reading */
+DRAW.line=(W,H,d,c)=>{const P=d.pts,n=P.length,id=c.id;
+ if(n<2){c.xs=[];return `<svg viewBox="0 0 ${W} ${H}"><line class="gl dash" x1="0" x2="${W}" y1="${H/2+14}" y2="${H/2+14}"/><text class="ax" x="${W/2}" y="${H/2}" text-anchor="middle">${esc(up(d.empty))}</text></svg>`}
+ const T=48,B=34,base=H-B,x0=P[0].x,x1=P[n-1].x,ys=P.map(p=>p.y);let lo=Math.min(...ys),hi=Math.max(...ys);const sp=hi-lo||hi*.1||5;lo-=sp*.45;hi+=sp*.04;
+ const X=t=>10+(t-x0)/(x1-x0||1)*(W-20),Y=v=>T+(1-(v-lo)/(hi-lo))*(base-T),pts=P.map(p=>[X(p.x),Y(p.y)]),line=smooth(pts),top=Math.min(...pts.map(p=>p[1]));
+ c.xs=pts.map(p=>p[0]);c.def=n-1;const si=c.hover??n-1,[sx,sy]=pts[si],bi=ys.lastIndexOf(Math.max(...ys)),L=P.map(p=>up(d.xl(p.x)));
+ let g='',st='';for(const v of nice(lo,hi,3)){const y=Y(v);if(y<T-4||y>base-12)continue;g+=`<line class="gl dash" x1="0" x2="${W}" y1="${f1(y)}" y2="${f1(y)}"/><text class="ax" x="0" y="${f1(y-6)}">${+v.toFixed(1)}</text>`}
+ pts.forEach(([x,y],i)=>{st+=`<line class="stm${i<=si?' lit':''}" x1="${f1(x)}" x2="${f1(x)}" y1="${base}" y2="${f1(y)}"${i<=si?'':` stroke="url(#${id}h)"`}/>`});
+ return `<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="${id}h" gradientUnits="userSpaceOnUse" x1="0" x2="${W}" y1="0" y2="0"><stop offset="0" style="stop-color:var(--lav)"/><stop offset=".55" style="stop-color:var(--rose)"/><stop offset="1" style="stop-color:var(--coral)"/></linearGradient><linearGradient id="${id}v" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${f1(top)}" y2="${base}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".3"/></linearGradient><mask id="${id}m" maskUnits="userSpaceOnUse" x="-20" y="0" width="${W+40}" height="${H}"><rect x="-20" y="0" width="${f1(sx+20)}" height="${H}" fill="url(#${id}v)"/></mask>${blur(id+'b',6)}</defs>
+${g}<g filter="url(#${id}b)"><path d="${line}L${f1(pts[n-1][0])},${base}L${f1(pts[0][0])},${base}Z" fill="url(#${id}h)" mask="url(#${id}m)"/></g>${st}
+<line class="mkr" x1="${f1(sx)}" x2="${f1(sx)}" y1="27" y2="${base+6}"/>${bi!==si?`<circle class="mk" cx="${f1(pts[bi][0])}" cy="${f1(pts[bi][1])}" r="3.5"/>`:''}<circle class="sd" cx="${f1(sx)}" cy="${f1(sy)}" r="5"/>
+${rdg(sx,13,d.fmt(P[si].y),W)}${xlab(c.xs,L,si,W,H-6)}${pill(sx,H-11,L[si],W,'chip')}</svg>`};
+
+/* glow columns: a soft column per week, grey for history and the orb's light for this week. The dashed vessel is your average */
+DRAW.cols=(W,H,d,c)=>{const C=d.cols,n=C.length,id=c.id,T=42,B=30,base=H-B,ph=base-T,slot=W/n,gap=Math.max(5,Math.min(10,slot*.18)),cw=slot-gap,rx=Math.min(cw*.3,12),now=C.findIndex(x=>x.now);
+ const mx=Math.max(...C.map(x=>x.v),d.avg||0)||1,ay=d.avg?base-d.avg/mx*ph:null;c.xs=C.map((_,i)=>slot*(i+.5));c.def=now<0?n-1:now;const si=c.hover??c.def,tops=[];let s='',halo='';
+ C.forEach((col,i)=>{const x=slot*i+gap/2,h=col.v>0?Math.max(rx*2,col.v/mx*ph):0,k=col.now?'n':i===si?'s':'h';
+  if(col.now&&ay!==null&&d.avg>col.v)s+=`<rect class="vsl" x="${f1(x+.6)}" y="${f1(ay)}" width="${f1(cw-1.2)}" height="${f1(base-ay-.6)}" rx="${f1(rx)}"/>`;
+  if(col.now&&h)halo=`<rect x="${f1(x-4)}" y="${f1(base-h-2)}" width="${f1(cw+8)}" height="${f1(h+6)}" rx="${f1(rx+4)}" fill="url(#${id}n)" filter="url(#${id}b)" opacity=".7"/>`;
+  s+=h?`<rect x="${f1(x)}" y="${f1(base-h)}" width="${f1(cw)}" height="${f1(h)}" rx="${f1(rx)}" fill="url(#${id}${k})"/>`:`<rect class="zr" x="${f1(x)}" y="${base-6}" width="${f1(cw)}" height="6" rx="3"/>`;
+  tops[i]=Math.min(base-(h||6),col.now&&ay!==null?ay:base)});
+ const L=C.map(x=>up(x.l)),rg=(k,st)=>`<radialGradient id="${id}${k}" cx=".5" cy=".46" r=".7">${st}</radialGradient>`,sc=(o,v)=>`<stop offset="${o}" style="stop-color:${v}"/>`;
+ return `<svg viewBox="0 0 ${W} ${H}"><defs>${rg('h',sc(0,'var(--h0)')+sc(1,'var(--h1)'))}${rg('s',sc(0,'var(--h0)')+sc(1,'var(--h2)'))}${rg('n',sc(0,'#fff8f0')+sc(.3,'var(--peach)')+sc(.72,'var(--rose)')+sc(1,'color-mix(in srgb,var(--lav) 60%,var(--rose))'))}${blur(id+'b',8)}</defs>
+${halo}${s}${ay!==null?`<line class="avg" x1="0" x2="${W}" y1="${f1(ay)}" y2="${f1(ay)}"/><text class="ax avl" x="0" y="${f1(ay-7)}">AVG ${esc(up(d.fmt(d.avg)))}</text>`:''}
+<line class="mkr" x1="${f1(c.xs[si])}" x2="${f1(c.xs[si])}" y1="27" y2="${f1(tops[si]-5)}"/>${rdg(c.xs[si],13,d.fmt(C[si].v),W)}${xlab(c.xs,L,si,W,H-6)}${pill(c.xs[si],H-11,L[si],W,'chip')}</svg>`};
 
 DRAW.stream=(W,H,d,c)=>{const K=d.weeks,n=K.length,id=c.id,PT=30,PB=58,mid=PT+(H-PT-PB)/2,hh=(H-PT-PB)/2-2,ins=c.ins||0,pad=ins+Math.min(40,(W-2*ins)/(2*n)+10),sum=a=>a.reduce((x,y)=>x+y,0);
  const mx=Math.max(1,...K.map(w=>Math.max(sum(w.a),sum(w.b)))),k=hh/mx,xs=K.map((_,i)=>pad+i*(W-2*pad)/Math.max(1,n-1));c.xs=xs;c.def=null;
@@ -719,15 +739,16 @@ DRAW.stream=(W,H,d,c)=>{const K=d.weeks,n=K.length,id=c.id,PT=30,PB=58,mid=PT+(H
  let xl='';const step=Math.max(1,Math.ceil(n/Math.max(2,Math.floor(W/76))));for(let i=n-1;i>=0;i-=step){const w=tw(Lb[i],11)/2;if(sel.some(j=>Math.abs(xs[j]-xs[i])<tw(Lb[j],11)/2+w+16))continue;xl+=`<text class="ax" x="${f1(Math.max(w+ins,Math.min(W-w-ins,xs[i])))}" y="${H-6}" text-anchor="middle">${esc(Lb[i])}</text>`}
  return `<svg viewBox="0 0 ${W} ${H}"><defs><filter id="${id}b" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="14"/></filter></defs><g filter="url(#${id}b)" opacity=".34">${G}</g>${Ly}<line class="mid" x1="0" x2="${W}" y1="${mid}" y2="${mid}"/>${V}${xl}${P}</svg>`};
 
-DRAW.grid=(W,H,d,c)=>{const K=d.weeks,n=K.length,id=c.id,T=20,LW=18,p=Math.min((W-LW)/n,(H-T)/7),cs=p*.8,ox=Math.max(0,(W-LW-p*n)/2);c.xs=null;let s='',df='',ml='',pm=-1;
- K.forEach((w,i)=>{const x=ox+i*p+(p-cs)/2,m=new Date(w.start).getMonth();if(m!==pm){ml+=i<n-1?`<text class="ax" x="${f1(x)}" y="11">${up(MON[m])}</text>`:`<text class="ax" x="${f1(x+cs)}" y="11" text-anchor="end">${up(MON[m])}</text>`;pm=m}
-  w.days.forEach((dy,r)=>{const y=T+r*p+(p-cs)/2,nx=w.days[r+1];
-   if(dy.c&&nx&&nx.c){const cx=x+cs/2,ya=y+cs*.72,yb=y+p+cs*.28,my=(ya+yb)/2,ew=cs*.44,q=cs*.4-ew,gid=`${id}n${i}_${r}`;
-    df+=`<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${f1(ya)}" y2="${f1(yb)}"><stop offset=".3" style="stop-color:var(--c-${dy.c})"/><stop offset=".7" style="stop-color:var(--c-${nx.c})"/></linearGradient>`;
-    s+=`<path d="M${f1(cx-ew)},${f1(ya)}Q${f1(cx-q)},${f1(my)} ${f1(cx-ew)},${f1(yb)}L${f1(cx+ew)},${f1(yb)}Q${f1(cx+q)},${f1(my)} ${f1(cx+ew)},${f1(ya)}Z" fill="url(#${gid})"/>`}
-   s+=`<rect class="gc${dy.c?' '+dy.c:''}${dy.fut?' fut':''}${dy.today?' td':''}" x="${f1(x)}" y="${f1(y)}" width="${f1(cs)}" height="${f1(cs)}" rx="${f1(cs*.3)}"><title>${esc(dy.t)}</title></rect>`})});
- const dl=['M','','W','','F','','S'].map((l,r)=>l?`<text class="ax" x="${W}" y="${f1(T+r*p+p/2)}" text-anchor="end" dominant-baseline="central">${l}</text>`:'').join('');
- return `<svg viewBox="0 0 ${W} ${H}"><defs>${df}</defs>${ml}${s}${dl}</svg>`};
+/* day lines: twelve weeks in one row, a hairline per day. Rest days stay short and grey; trained days stand taller with more sets, in the colour of what they trained, and back-to-back days share the orb's glow */
+DRAW.days=(W,H,d,c)=>{const D=d.weeks.flatMap(w=>w.days),N=D.length,id=c.id,T=40,B=30,base=H-B,pt=(W-8)/N,hx=base-T-8,mn=Math.max(1,...D.map(x=>x.n)),ti=Math.max(0,D.findIndex(x=>x.today)),li=D.map((x,i)=>x.c&&!x.fut?i:-1).filter(i=>i>=0).pop();
+ c.xs=D.map((_,i)=>4+pt*(i+.5));c.def=li??ti;const si=c.hover??c.def,dy=D[si],sx=c.xs[si],h=x=>x.c?hx*(.5+.5*x.n/mn):x.fut?4:9;let gl='',s='',ml='',pm=-1;
+ D.forEach((x,i)=>{const X=f1(c.xs[i]),y=f1(base-h(x));if(x.c){gl+=`<rect x="${f1(c.xs[i]-pt)}" y="${f1(base-h(x)*.85)}" width="${f1(pt*2)}" height="${f1(h(x)*.85)}"/>`;s+=`<line class="dln" x1="${X}" x2="${X}" y1="${base}" y2="${y}" style="stroke:var(--c-${x.c})"/>`}
+  else s+=`<line class="drs${x.fut?' fut':''}" x1="${X}" x2="${X}" y1="${base}" y2="${y}"/>`;
+  const m=new Date(x.at).getMonth();if(m!==pm){pm=m;const L=up(MON[m]),w=tw(L,11)/2,lx=Math.max(w,Math.min(W-w,c.xs[i]+w));if(Math.abs(lx-sx)>tw(up(fmtD(dy.at)),11)/2+w+14)ml+=`<text class="ax" x="${f1(lx)}" y="${H-6}" text-anchor="middle">${L}</text>`}});
+ const rd=dy.c?`${dy.nm.length>24?dy.nm.slice(0,23)+'…':dy.nm} · ${dy.n} set${dy.n===1?'':'s'}`:dy.fut?'Ahead':'Rest';
+ return `<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="${id}h" gradientUnits="userSpaceOnUse" x1="0" x2="${W}" y1="0" y2="0"><stop offset="0" style="stop-color:var(--lav)"/><stop offset=".55" style="stop-color:var(--rose)"/><stop offset="1" style="stop-color:var(--coral)"/></linearGradient>${grain(id+'b',f1(Math.max(2.5,pt*.9)))}</defs><g class="dglow" filter="url(#${id}b)" fill="url(#${id}h)">${gl}</g>${s}
+<line class="mkr" x1="${f1(sx)}" x2="${f1(sx)}" y1="27" y2="${f1(base-h(dy)-6)}"/><circle class="sd" cx="${f1(sx)}" cy="${f1(base-h(dy))}" r="3.5"/>
+${rdg(sx,13,rd,W,dy.c?`var(--c-${dy.c})`:'var(--ink-3)')}${ml}${pill(sx,H-11,up(fmtD(dy.at)),W,'chip')}</svg>`};
 
 /* static instruments: they need no measuring */
 function pring({done,goal,el},label){const N=40,M=32,k=Math.min(N,Math.round(done/goal*N));let s='',t='';
@@ -735,7 +756,8 @@ function pring({done,goal,el},label){const N=40,M=32,k=Math.min(N,Math.round(don
  const ke=Math.round(el*M);for(let i=0;i<M;i++){const a=(i/M-.25)*2*Math.PI;t+=`<circle cx="${f1(Math.cos(a)*55)}" cy="${f1(Math.sin(a)*55)}" r="2.3"${i<ke?' class="on"':''}/>`}
  return `<svg class="ring2" viewBox="-100 -100 200 200" role="img" aria-label="${esc(label)}"><g>${s}</g><g>${t}</g><text class="rv" y="-7">${done}</text><text class="rl" y="22">OF ${goal} SETS</text></svg>`}
 function meter(v){const k=Math.round(Math.min(v,25));let s='';for(let i=0;i<25;i++)s+=`<i class="${i<10?'lo':i<20?'tz':'hi'}${i<k?' on':''}"></i>`;return `<span class="tk" aria-hidden="true">${s}</span>`}
-function blocks(items){const mx=Math.max(...items.map(x=>x.v),1),tot=items.reduce((a,x)=>a+x.v,0)||1;return `<div class="blk">${items.map(x=>`<div class="${x.k}" style="height:${Math.max(36,x.v/mx*100).toFixed(1)}%" role="img" aria-label="${x.l}: ${Math.round(x.v/tot*100)}% of sets"><b>${Math.round(x.v/tot*100)}%</b><span>${x.l}</span></div>`).join('')}</div>`}
+function blocks(items,gap){const mx=Math.max(...items.map(x=>x.v),1),tot=items.reduce((a,x)=>a+x.v,0)||1,ht=x=>Math.max(36,x.v/mx*100),to=gap&&items.find(x=>x.k===gap.to);
+ return `<div class="blk">${items.map(x=>`<div class="bc">${to&&x.k===gap.k?`<i class="vs" style="height:${ht(to).toFixed(1)}%" aria-hidden="true"></i>`:''}<div class="${x.k}" style="height:${ht(x).toFixed(1)}%" role="img" aria-label="${x.l}: ${Math.round(x.v/tot*100)}% of sets"><b>${Math.round(x.v/tot*100)}%</b><span>${x.l}</span></div></div>`).join('')}</div>`}
 function battery(a,nx){return `<div class="bat" aria-hidden="true">${a.ex.map((e,i)=>{const f=e.sets.findIndex(s=>!s.d);return e.sets.length?`<span>${e.sets.map((s,j)=>`<i class="${s.d?'on':''}${s.t==='w'?' w':''}${nx&&nx.i===i&&j===f?' nx':''}"></i>`).join('')}</span>`:''}).join('')}</div>`}
 
 /* chart data, shared by the screens and the UI system page */
@@ -749,13 +771,14 @@ function dVol(){const W=weeksBack(8),v=W.map(s=>inRange(s,nextWk(s)).reduce((a,w
 function dStream(){const W=weeksBack(8);return{weeks:W.map((s,i)=>{const ms=muscleSets(inRange(s,nextWk(s)));return{l:i===7?'Now':fmtD(s),a:PUSH.map(g=>ms[g]),b:PULL.map(g=>ms[g])}})}}
 function dGrid(nw=12){const now=Date.now(),td=new Date();td.setHours(0,0,0,0);const T0=td.getTime(),out=[];let on=0,first=null;
  for(const s of weeksBack(nw)){const days=[];for(let r=0;r<7;r++){const t=shiftDays(s,r),ws=inRange(t,shiftDays(t,1)),c=ws.length?focus(ws):null;if(c){on++;if(first===null)first=t}
-  days.push({c,fut:t>now,today:t===T0,t:`${new Date(t).toLocaleDateString(undefined,{weekday:'short'})} ${fmtD(t)}: ${ws.length?ws.map(w=>w.name).join(' and ')+', '+ws.reduce((a,w)=>a+doneSets(w).length,0)+' sets':t>now?'ahead':'rest'}`})}out.push({start:s,days})}
+  days.push({c,at:t,n:ws.reduce((a,w)=>a+doneSets(w).length,0),nm:ws.map(w=>w.name).join(' + '),fut:t>now,today:t===T0,t:`${new Date(t).toLocaleDateString(undefined,{weekday:'short'})} ${fmtD(t)}: ${ws.length?ws.map(w=>w.name).join(' and ')+', '+ws.reduce((a,w)=>a+doneSets(w).length,0)+' sets':t>now?'ahead':'rest'}`})}out.push({start:s,days})}
  return{weeks:out,on,dpw:first===null?0:on/Math.max(1,(now-first)/(7*DAY))}}
 function wkRing(){const W=weeksBack(5),cnt=s=>inRange(s,nextWk(s)).reduce((a,w)=>a+doneSets(w).length,0),past=W.slice(0,4).map(cnt).filter(x=>x>0),avg=past.length?past.reduce((a,b)=>a+b,0)/past.length:0;
  return{done:cnt(W[4]),goal:avg?Math.max(10,Math.round(avg/5)*5):40,el:Math.min(1,(Date.now()-W[4])/(7*DAY)),usual:!!avg}}
 const sw=(c,l)=>`<span><i style="background:${c}"></i>${l}</span>`,cmix=(v,p)=>`color-mix(in srgb,var(${v}) ${p}%,var(--card))`;
 const flowKey=()=>`<div class="lg" style="margin-top:14px">${sw(cmix('--c-push',88),'Chest')}${sw(cmix('--c-push',56),'Shoulders')}${sw(cmix('--c-push',30),'Triceps')}${sw(cmix('--c-pull',88),'Back')}${sw(cmix('--c-pull',56),'Biceps')}${sw(cmix('--c-pull',30),'Traps')}</div>`;
-const gridKey=()=>`<div class="lg" style="margin-top:12px">${sw('var(--c-push)','Push')}${sw('var(--c-pull)','Pull')}${sw('var(--c-legs)','Legs')}${sw('var(--c-mix)','Mixed')}${sw('var(--well)','Rest')}</div>`;
+const sessKey=()=>`<div class="lg" style="margin-top:12px"><span><i style="width:6px;height:6px;border-radius:50%;background:var(--coral)"></i>Record</span><span><i style="width:18px;height:8px;border-radius:4px;background:var(--lav);opacity:.55;filter:blur(1.5px)"></i>Week you are reading</span><span><i style="width:auto;height:auto;display:flex;align-items:center;gap:3px"><b style="width:4px;height:4px;border-radius:50%;background:var(--ink)"></b><b style="width:9px;height:9px;border-radius:50%;background:var(--ink)"></b></i>Size is volume</span></div>`;
+const gridKey=()=>`<div class="lg" style="margin-top:12px">${[['push','Push'],['pull','Pull'],['legs','Legs'],['mix','Mixed']].map(([k,l])=>`<span><i style="width:2px;height:13px;border-radius:1px;background:var(--c-${k});box-shadow:0 0 6px 1px color-mix(in srgb,var(--c-${k}) 55%,transparent)"></i>${l}</span>`).join('')}<span><i style="width:2px;height:6px;border-radius:1px;align-self:flex-end;margin-bottom:3px;background:color-mix(in srgb,var(--ink) 22%,transparent)"></i>Rest</span></div>`;
 const meterHead=()=>`<div class="mhd"><span>Muscle</span><span class="tk ax" aria-hidden="true"><b style="grid-column:1">0</b><b style="grid-column:11">10</b><b class="tz" style="grid-column:11/21">Target</b><b style="grid-column:21">20</b></span><span>/ wk</span></div>`;
 const aVol=V=>`Weekly volume: ${V.cols.map(c=>`${c.l} ${fmtVol(c.v)}`).join(', ')}`,aFlow=S_=>`Push and pull working sets per week: ${S_.weeks.map(w=>`${w.l} push ${fmtN1(w.a.reduce((x,y)=>x+y,0))}, pull ${fmtN1(w.b.reduce((x,y)=>x+y,0))}`).join('; ')}`,aGrid=G=>`Training days over ${G.weeks.length} weeks: ${G.on} days, ${G.dpw.toFixed(1)} a week`;
 /* ---------- views ---------- */
@@ -826,10 +849,10 @@ function vProgress(){const R=ui.range,ws=since(R),now=Date.now(),ms=muscleSets(w
  const freq={};for(const w of hist())for(const e of w.ex)freq[e.k]=(freq[e.k]||0)+1;const ks=Object.keys(freq).sort((a,b)=>freq[b]-freq[a]||exi(a).bw-exi(b).bw);
  if(!ui.exSel||!freq[ui.exSel])ui.exSel=ks.find(k=>!exi(k).bw)||ks[0];
  const k=ui.exSel||'bench',x=exi(k),E=dE1(k),pts=E.pts,bestY=pts.length?Math.max(...pts.map(p=>p.y)):0,chg=pts.length>1?Math.round((pts[pts.length-1].y/pts[0].y-1)*100):0;
- const V=dVol(),vn=V.cols[7].v,vsub=V.avg?(vn>=V.avg?`Already past your ${V.n} week average of ${fmtVol(V.avg)}.`:`${fmtVol(V.avg-vn)} more matches your ${V.n} week average of ${fmtVol(V.avg)}. The coral rings mark the gap.`):'Your first weeks set the baseline.';
+ const V=dVol(),vn=V.cols[7].v,vsub=V.avg?(vn>=V.avg?`Already past your ${V.n} week average of ${fmtVol(V.avg)}.`:`${fmtVol(V.avg-vn)} more matches your ${V.n} week average of ${fmtVol(V.avg)}. The dashed outline is that average.`):'Your first weeks set the baseline.';
  const ST=dStream(),push=PUSH.reduce((a,g)=>a+ms[g],0),pull=PULL.reduce((a,g)=>a+ms[g],0),legs=LOWER.reduce((a,g)=>a+ms[g],0),core=ms.core+ms.lowerback,tot=push+pull+ms.forearms+legs+core;
  const reg=[{k:'push',l:'Push',v:push},{k:'pull',l:'Pull',v:pull+ms.forearms},{k:'legs',l:'Legs',v:legs},{k:'core',l:'Core',v:core}];
- const ratio=pull?push/pull:0,ls=tot?legs/tot:0;let read=ratio>1.25?`Push leads pull ${ratio.toFixed(1)} to 1. Most programs aim near 1 to 1, so add rows or pull-ups.`:ratio&&ratio<.8?`Pull leads push ${(1/ratio).toFixed(1)} to 1. There is room for more pressing.`:'Push and pull are close to even.';if(tot&&ls<.22)read+=` Legs took ${Math.round(ls*100)}% of your sets.`;
+ const ratio=pull?push/pull:0,ls=tot?legs/tot:0;let read=ratio>1.25?`Push leads pull ${ratio.toFixed(1)} to 1. Most programs aim near 1 to 1, so add rows or pull-ups. The dashed outline is pull at even.`:ratio&&ratio<.8?`Pull leads push ${(1/ratio).toFixed(1)} to 1. There is room for more pressing, and the dashed outline is push at even.`:'Push and pull are close to even.';if(tot&&ls<.22)read+=` Legs took ${Math.round(ls*100)}% of your sets.`;
  const GD=dGrid(12);
  return `${top(`<div class="seg" role="group" aria-label="Range">${[7,30,90].map(r=>`<button data-act="range" data-r="${r}" aria-pressed="${R===r}">${r} days</button>`).join('')}</div>`)}
 <h1 class="h1 vh">Progress</h1><p class="p lede">${esc(head)}</p>
@@ -838,31 +861,36 @@ function vProgress(){const R=ui.range,ws=since(R),now=Date.now(),ms=muscleSets(w
 <div class="card">${meterHead()}${rows}<p class="sm" style="margin:12px 6px 0">One tick per weekly set. The tinted run is the 10 to 20 set target, and filled ticks take the colour of the zone they reach.</p></div>
 </section>
 <section class="stack">
-<div class="card"><h2 class="h3">Strength</h2><p class="sm" style="margin:4px 0 14px">Best estimated one-rep max in each session. Drag across the line to read any session.</p><div class="chips">${ks.map(z=>`<button class="chip" data-act="exsel" data-k="${z}" aria-pressed="${z===k}">${esc(exi(z).name)}</button>`).join('')}</div></div>
+<div class="card"><h2 class="h3">Strength</h2><p class="sm" style="margin:4px 0 14px">Best estimated one-rep max, one line per session. Drag across to read any of them, and the light fills up to it.</p><div class="chips">${ks.map(z=>`<button class="chip" data-act="exsel" data-k="${z}" aria-pressed="${z===k}">${esc(exi(z).name)}</button>`).join('')}</div></div>
 <div class="card"><div class="row-sb" style="align-items:flex-start"><div><div class="mic"><i></i>${x.bw?'Best reps':'Best e1RM'} · ${esc(x.name)}</div><div class="fig-n">${pts.length?esc(E.fmt(bestY)):'–'}</div></div>${pts.length>1?`<span class="tag${chg>0?' pr':''}">${chg>0?'+':''}${chg}% since ${esc(fmtD(pts[0].x))}</span>`:''}</div><div style="margin-top:18px">${ch('e1','line',E,236,`${x.name}, ${x.bw?'best reps':'estimated one-rep max'} per session: ${pts.map(p=>fmtD(p.x)+' '+E.fmt(p.y)).join(', ')||'no sessions yet'}`)}</div></div>
 </section>
 <section class="stack">
-<div class="card"><div class="row-sb" style="align-items:flex-start"><div><div class="mic"><i></i>Volume · this week</div><div class="fig-n">${esc(fmtVol(vn))}</div></div>${V.avg?`<span class="tag${vn>=V.avg?' pr':''}">${Math.round(vn/V.avg*100)}% of average</span>`:''}</div><p class="sm" style="margin-top:10px">${esc(vsub)}</p><div style="margin-top:16px">${ch('vol','dots',V,214,aVol(V))}</div></div>
+<div class="card"><div class="row-sb" style="align-items:flex-start"><div><div class="mic"><i></i>Volume · this week</div><div class="fig-n">${esc(fmtVol(vn))}</div></div>${V.avg?`<span class="tag${vn>=V.avg?' pr':''}">${Math.round(vn/V.avg*100)}% of average</span>`:''}</div><p class="sm" style="margin-top:10px">${esc(vsub)}</p><div style="margin-top:16px">${ch('vol','cols',V,214,aVol(V))}</div></div>
 </section>
 <section class="stack">
 <div class="card"><h2 class="h3">Push and pull</h2><p class="sm" style="margin-top:4px">Working sets each week for 8 weeks. Push grows up, pull grows down, so a lopsided week looks lopsided.</p><div class="bleed" style="margin-top:14px">${ch('flow','stream',ST,262,aFlow(ST))}</div>${flowKey()}</div>
-<div class="card"><h2 class="h3">Where your sets went</h2><p class="sm" style="margin:4px 0 16px">Share of working sets, last ${R} days</p>${blocks(reg)}<p class="p" style="margin-top:16px;font-size:16px">${esc(read)}</p></div>
+<div class="card"><h2 class="h3">Where your sets went</h2><p class="sm" style="margin:4px 0 16px">Share of working sets, last ${R} days</p>${blocks(reg,ratio>1.25?{k:'pull',to:'push'}:ratio&&ratio<.8?{k:'push',to:'pull'}:null)}<p class="p" style="margin-top:16px;font-size:16px">${esc(read)}</p></div>
 </section>
 <section class="stack">
-<div class="card"><div class="row-sb"><h2 class="h3">Consistency</h2><span class="sm">${GD.dpw.toFixed(1)} days a week</span></div><p class="sm" style="margin-top:4px">Twelve weeks, each day coloured by what you trained.</p><div style="margin-top:16px">${ch('grid','grid',GD,212,aGrid(GD))}</div>${gridKey()}<p class="sm" style="margin-top:12px">Back-to-back days fuse, so a run of training reads as one shape.</p></div>
+<div class="card"><div class="row-sb"><h2 class="h3">Consistency</h2><span class="sm">${GD.dpw.toFixed(1)} days a week</span></div><p class="sm" style="margin-top:4px">Twelve weeks, one line per day. Days you trained stand tall in the colour of what you trained, taller with more sets. Drag across to read any day.</p><div style="margin-top:16px">${ch('grid','days',GD,196,aGrid(GD))}</div>${gridKey()}<p class="sm" style="margin-top:12px">Back-to-back days share one glow, so a run of training reads as one band of light.</p></div>
 </section>${foot()}`}
 
 /* history instruments */
 function dSess(nw=8){const W=weeksBack(nw),ps=prs(hist()).out,items=hist().filter(w=>w.start>=W[0]).map(w=>{let k=W.length-1;while(k>0&&w.start<W[k])k--;return{id:w.id,t:w.start,v:vol(w),c:focus([w]),name:w.name,pr:(ps[w.id]||[]).length,wk:k}});return{items,weeks:W}}
-DRAW.sess=(W,H,d,c)=>{const I=d.items,n=I.length,nw=d.weeks.length,T=42,B=30,ph=H-T-B,base=H-B;
- if(!n){c.xs=[];return `<svg viewBox="0 0 ${W} ${H}"><line class="gl" x1="0" x2="${W}" y1="${base}" y2="${base}"/><text class="ax" x="${W/2}" y="${H/2}" text-anchor="middle">NO SESSIONS IN 8 WEEKS</text></svg>`}
- const band=W/nw,mpw=Math.max(1,...d.weeks.map((_,k)=>I.filter(x=>x.wk===k).length)),bw=Math.max(3,Math.min(12,(band-12-(mpw-1)*3)/mpw)),mx=Math.max(...I.map(x=>x.v),1),R=[];c.xs=[];c.def=n-1;
- d.weeks.forEach((_,k)=>{const its=[];I.forEach((x,i)=>{if(x.wk===k)its.push(i)});let x0=band*k+(band-(its.length*bw+(its.length-1)*3))/2;for(const i of its){c.xs[i]=x0+bw/2;R[i]={x:x0,h:Math.max(bw,I[i].v/mx*ph)};x0+=bw+3}});
- const si=c.hover??c.def,hov=c.hover!=null;let s=`<line class="gl" x1="0" x2="${W}" y1="${base+.5}" y2="${base+.5}"/>`;
- I.forEach((x,i)=>{const r=R[i];s+=`<rect class="gc ${x.c}${hov&&i!==si?' dim':''}" x="${f1(r.x)}" y="${f1(base-r.h)}" width="${f1(bw)}" height="${f1(r.h)}" rx="${f1(Math.min(bw/2,5))}"/>`;if(x.pr)s+=`<circle class="prm${hov&&i!==si?' dim':''}" cx="${f1(c.xs[i])}" cy="${f1(base-r.h-6)}" r="2.4"/>`});
- const it=I[si],chip=up(fmtD(it.t)),cw=tw(chip,11)/2+7;let xl='';
- for(let k=nw-1;k>=0;k-=2){const L=up(fmtD(d.weeks[k])),w=tw(L,11)/2,x=Math.max(w,Math.min(W-w,band*(k+.5)));if(Math.abs(x-c.xs[si])<cw+w+10)continue;xl+=`<text class="ax" x="${f1(x)}" y="${H-6}" text-anchor="middle">${esc(L)}</text>`}
- return `<svg viewBox="0 0 ${W} ${H}">${s}<line class="lead" x1="${f1(c.xs[si])}" x2="${f1(c.xs[si])}" y1="24" y2="${f1(base-R[si].h-(it.pr?11:4))}"/>${pill(c.xs[si],13,`${it.name} · ${fmtVol(it.v)}`,W,'dk')}${xl}${pill(c.xs[si],H-11,chip,W,'chip')}</svg>`};
+/* session lanes: a row per kind of day and a dot per session, sized by its volume. The session you are reading glows coral and its week is traced in lavender light; a small coral dot marks a record */
+DRAW.sess=(W,H,d,c)=>{const I=d.items,n=I.length,id=c.id,T=40,B=30,base=H-B;
+ if(!n){c.xs=[];return `<svg viewBox="0 0 ${W} ${H}"><line class="gl dash" x1="0" x2="${W}" y1="${base}" y2="${base}"/><text class="ax" x="${W/2}" y="${H/2}" text-anchor="middle">NO SESSIONS IN 8 WEEKS</text></svg>`}
+ const LN=[['push','Push'],['pull','Pull'],['legs','Legs'],['mix','Mixed']].filter(([k])=>I.some(x=>x.c===k)),LW=Math.max(...LN.map(([,l])=>tw(up(l),10.5)))+22,t0=d.weeks[0],t1=Math.max(Date.now(),I[n-1].t+DAY/2);
+ const X=t=>LW+10+(t-t0)/(t1-t0||1)*(W-LW-20),gp=(base-T)/LN.length,LY={};LN.forEach(([k],j)=>LY[k]=T+gp*(j+.5));
+ const mx=Math.max(...I.map(x=>x.v),1),R=x=>2.6+6.2*Math.sqrt(x.v/mx);c.xs=I.map(x=>X(x.t));c.def=n-1;const si=c.hover??c.def,it=I[si],sx=c.xs[si],sy=LY[it.c],tp=I.filter(x=>x.wk===it.wk).map(x=>[X(x.t),LY[x.c]]);
+ let s='',dots='',rec='';
+ LN.forEach(([k,l])=>{const y=f1(LY[k]);s+=`<line class="gl" x1="${LW}" x2="${W}" y1="${y}" y2="${y}"/><circle cx="3.5" cy="${y}" r="3.5" style="fill:var(--c-${k})"/><text class="lane" x="13" y="${y}">${up(l)}</text>`});
+ I.forEach((x,i)=>{const cx=f1(c.xs[i]),cy=f1(LY[x.c]),r=R(x);if(x.pr)rec+=`<circle class="prd" cx="${cx}" cy="${f1(LY[x.c]-r-4.5)}" r="2"/>`;dots+=`<circle class="sdot" cx="${cx}" cy="${cy}" r="${f1(r)}"/>`});
+ const trail=tp.length>1?`<path d="M${tp.map(p=>f1(p[0])+','+f1(p[1])).join('L')}"/>`:`<circle cx="${f1(sx)}" cy="${f1(sy)}" r="11"/>`;
+ let xl='';const cw=tw(up(fmtD(it.t)),11)/2+7;for(let k=d.weeks.length-1;k>=0;k-=2){const Lb=up(fmtD(d.weeks[k])),w=tw(Lb,11)/2,x=Math.max(LW+w,Math.min(W-w,X(d.weeks[k])));if(Math.abs(x-sx)<cw+w+10)continue;xl+=`<text class="ax" x="${f1(x)}" y="${H-6}" text-anchor="middle">${esc(Lb)}</text>`}
+ return `<svg viewBox="0 0 ${W} ${H}"><defs>${blur(id+'b',5)}${blur(id+'r',4)}</defs>${s}<g class="trail" filter="url(#${id}b)">${trail}</g><circle class="rh" cx="${f1(sx)}" cy="${f1(sy)}" r="${f1(R(it)+7)}" filter="url(#${id}r)"/>${dots}${rec}
+<line class="mkr" x1="${f1(sx)}" x2="${f1(sx)}" y1="27" y2="${f1(sy-R(it)-(it.pr?9:6))}"/><circle class="sring" cx="${f1(sx)}" cy="${f1(sy)}" r="${f1(R(it)+3.5)}"/>
+${rdg(sx,13,`${it.name} · ${fmtVol(it.v)}`,W,`var(--c-${it.c})`)}${xl}${pill(sx,H-11,up(fmtD(it.t)),W,'chip')}</svg>`};
 function openHist(id){ui.open[id]=true;const go=(sm)=>{const el=document.getElementById('h'+id);if(el)el.scrollIntoView({behavior:sm?'smooth':'auto',block:'center'})};if(ui.view!=='history'){location.hash='#history';setTimeout(()=>go(false),150);return}render();go(true)}
 /* a month as one row of days: trained days take their colour and fuse with their neighbours */
 function mstrip(y,m){const n=new Date(y,m+1,0).getDate(),now=Date.now(),td=new Date();td.setHours(0,0,0,0);const r=4.6,p=11.2,W=r*2+(n-1)*p,cy=r+1,H=cy+r+15,D=[];let nk='',df='',dt='';
@@ -889,7 +917,7 @@ function vHistory(){const all=hist(),ws=all.slice().reverse(),{out}=prs(all);let
   html+=`<section class="stack hi" id="h${esc(w.id)}"><div class="card hic"><button class="hrow" data-act="hopen" data-id="${esc(w.id)}" aria-expanded="${!!open}">${mini(gs,[],true)}<span><b>${esc(w.name)}</b><span class="sm num">${esc(fmtDate(w.start))} · ${esc(fmtTime(w.start))}</span><span class="sm num">${fmtDur(w.end-w.start)} · ${fmtVol(vol(w))} · ${doneSets(w).length} sets</span></span><span class="htags">${P.length?`<span class="tag pr">${P.length} PR</span>`:''}${dl}</span></button></div>${open?`<div class="card hic">${w.ex.map(e=>{const t=topSet(e);return `<div class="hx"><div class="row-sb"><b>${esc(exi(e.k).name)}</b><span class="hxr">${t?`<span class="sm num">Top ${esc(fmtSet(t))}</span>`:''}${exDelta(w,e)}</span></div>${setBars(e,P)}</div>`}).join('')}<p class="sm" style="margin-top:12px">Each bar is one set, sized by weight times reps, with the weight above and reps beneath. Grey is a warm-up and coral is a record.</p><div class="row-sb" style="margin-top:14px"><button class="btn sm" data-act="repeat" data-id="${esc(w.id)}">Repeat workout</button>${S.sample?'':`<button class="link mute" data-act="hdel" data-id="${esc(w.id)}">Delete</button>`}</div></div>`:''}</section>`}
  return `${top(`<span class="sm">${ws.length} workout${ws.length===1?'':'s'}</span>`)}<h1 class="h1 vh">History</h1><p class="p lede">${ws.length?`Every session since ${esc(fmtD(ws[ws.length-1].start))}. Tap one to see its sets.`:'Nothing logged yet.'}</p>
 <section class="stack">
-<div class="card"><div class="row-sb" style="align-items:flex-start"><div><div class="mic"><i></i>Sessions · 8 weeks</div><div class="fig-n">${n8}</div></div>${n8?`<span class="tag">${esc(fmtVol(v8))} lifted</span>`:''}</div><p class="sm" style="margin-top:10px">One bar per session, as tall as its volume and coloured by what it trained.${big?` Your biggest was ${esc(lc(big.name))} on ${esc(fmtD(big.t))}, ${esc(fmtVol(big.v))}.`:''} Tap a bar to open it.</p><div style="margin-top:16px">${ch('sess','sess',SD,196,`Sessions over 8 weeks: ${SD.items.map(x=>`${fmtD(x.t)} ${x.name} ${fmtVol(x.v)}`).join(', ')||'none'}`)}</div><div class="lg" style="margin-top:12px">${sw('var(--c-push)','Push')}${sw('var(--c-pull)','Pull')}${sw('var(--c-legs)','Legs')}${sw('var(--c-mix)','Mixed')}<span><i style="background:var(--ink);border-radius:50%;width:6px;height:6px"></i>Record</span></div></div>
+<div class="card"><div class="row-sb" style="align-items:flex-start"><div><div class="mic"><i></i>Sessions · 8 weeks</div><div class="fig-n">${n8}</div></div>${n8?`<span class="tag">${esc(fmtVol(v8))} lifted</span>`:''}</div><p class="sm" style="margin-top:10px">Each dot is a session on the row of what it trained, sized by its volume.${big?` Your biggest was ${esc(lc(big.name))} on ${esc(fmtD(big.t))}, ${esc(fmtVol(big.v))}.`:''} Tap one to open it.</p><div style="margin-top:16px">${ch('sess','sess',SD,196,`Sessions over 8 weeks: ${SD.items.map(x=>`${fmtD(x.t)} ${x.name} ${fmtVol(x.v)}`).join(', ')||'none'}`)}</div>${sessKey()}</div>
 </section>${html}${foot()}`}
 
 const TOK=[['ground','Page ground under the light.'],['glow-a','Peach light, top right.'],['glow-b','Rose light, top centre.'],['glow-c','Periwinkle light, bottom left.'],['card','Every card and fused stack.'],['well','Inputs, tracks, empty dots.'],['ink','Names, numbers, actions.'],['ink-2','Explanations, secondary labels.'],['ink-3','Placeholders and disabled only.'],['line','Hairlines, outline buttons.'],['btn','Primary button core.'],['lav','Effort low: a few sets, fresh.'],['rose','Effort mid: on target.'],['coral','Effort high: heavy load.'],['peach','Records and warm-up tags.'],['tint','Logged set rows.'],['dot','Untrained dots in the body cloud.'],['mute','Chart history: past weeks, quiet dots.'],['c-push','Push days and muscles.'],['c-pull','Pull days and muscles.'],['c-legs','Leg days.'],['c-mix','Mixed sessions.']];
@@ -931,15 +959,15 @@ ${comp('Navigation','One dark body: the three places you look in a pill, fused b
 </div>
 <h2 class="sh">Charts</h2>
 <div class="sgrid">
-${comp('Trend line','The orb’s gradient as a line with a soft glow under it. A black pill gives the reading and a chip gives its date. Drag across it or use the arrow keys.',`<div class="mic"><i></i>Best e1RM · Bench press</div><div style="margin-top:14px">${ch('sys-line','line',dE1('bench'),220,'Bench press estimated one-rep max per session')}</div>`)}
-${comp('Dot columns','A dot per unit of volume. History is grey, this week is coral, and coral rings show what is left to match your average.',ch('sys-dots','dots',SV,200,aVol(SV)))}
+${comp('Lit stems','A hairline per session, as tall as its reading. The orb’s light fills every session up to the one you are reading, and the rest stay as fine lines. A grey pill gives the reading and a chip gives its date. Drag across it or use the arrow keys.',`<div class="mic"><i></i>Best e1RM · Bench press</div><div style="margin-top:14px">${ch('sys-line','line',dE1('bench'),220,'Bench press estimated one-rep max per session')}</div>`)}
+${comp('Glow columns','A soft column per week, lit from the centre. History glows grey and this week glows with the orb’s light. A dashed line is your average, and this week’s dashed outline shows what is left to match it.',ch('sys-cols','cols',SV,200,aVol(SV)))}
 ${comp('Flow','Push grows up and pull grows down, layered by muscle and darkest at the centre. White lines and pills read three weeks at once.',`<div class="bleed">${ch('sys-flow','stream',SS,250,aFlow(SS))}</div>${flowKey()}`)}
 ${comp('Pill ring','Capsules fill through the effort colours toward your usual week. The inner dots are the week passing, so pace reads at a glance.',`<div style="max-width:200px;margin:0 auto">${pring(wkRing(),'Working sets this week')}</div>`)}
 ${comp('Tick meter','One tick per weekly set on a 25 tick scale. The tinted run is the target, and filled ticks take the colour of the zone they reach.',`${meterHead()}${[['Chest',14],['Back',6.5],['Quads',22]].map(([n,v])=>`<div class="mrow" style="cursor:default"><span><b>${n}</b><small>${v<10?'Below target':v<=20?'On target':'Above target'}</small></span>${meter(v)}<span class="v">${v}</span></div>`).join('')}`)}
-${comp('Training grid','Twelve weeks of days, each coloured by what it trained. Back-to-back days fuse the way the cards do.',`${ch('sys-grid','grid',SG,212,aGrid(SG))}${gridKey()}`)}
-${comp('Share blocks','Rounded blocks sized by share, with the figure printed inside. Four parts at most.',blocks([{k:'push',l:'Push',v:42},{k:'pull',l:'Pull',v:28},{k:'legs',l:'Legs',v:22},{k:'core',l:'Core',v:8}]))}
+${comp('Day lines','Twelve weeks in one row, a hairline per day. Rest days stay short and grey; trained days stand taller with more sets, in the colour of what they trained, and back-to-back days share one glow so a run reads as a band of light. Drag across it or use the arrow keys.',`${ch('sys-grid','days',SG,196,aGrid(SG))}${gridKey()}`)}
+${comp('Share blocks','Rounded blocks sized by share and lit from the centre, with the figure printed inside. When push and pull drift apart, a dashed outline shows the lagging side at even. Four parts at most.',blocks([{k:'push',l:'Push',v:42},{k:'pull',l:'Pull',v:28},{k:'legs',l:'Legs',v:22},{k:'core',l:'Core',v:8}],{k:'pull',to:'push'}))}
 ${comp('Set battery','The live workout as one tick per set, grouped by exercise. Warm-ups are short ticks and the next set blinks in coral.',battery({ex:[{sets:[{d:1,t:'w'},{d:1,t:'n'},{d:1,t:'n'},{d:1,t:'n'}]},{sets:[{d:1,t:'n'},{d:0,t:'n'},{d:0,t:'n'}]},{sets:[{d:0,t:'n'},{d:0,t:'n'},{d:0,t:'n'}]},{sets:[{d:0,t:'n'},{d:0,t:'n'},{d:0,t:'n'}]}]},{i:1}))}
-${comp('Session bars','One capsule per session inside its week, as tall as its volume and coloured by what it trained. A dot marks a record. Tap a bar to open that session.',ch('sys-sess','sess',SD,190,'Sessions over 8 weeks'))}
+${comp('Session lanes','A row per kind of day and a dot per session, sized by its volume. The session you are reading glows coral and its week is traced in lavender light, so the rhythm of a week shows as one path. A small coral dot marks a record. Tap a dot to open that session.',ch('sys-sess','sess',SD,190,'Sessions over 8 weeks')+sessKey())}
 ${comp('Month strip','A month as a row of days. Trained days take their colour and fuse with their neighbours; the ring is today.',mstrip(now_.getFullYear(),now_.getMonth()))}
 ${comp('Set bars','Every set of an exercise as a bar sized by weight times reps, so fatigue across straight sets shows. Grey is a warm-up and coral is a record.',LW?LW.ex.slice(0,2).map(e=>`<div class="hx"><div class="row-sb"><b>${esc(exi(e.k).name)}</b><span class="hxr">${exDelta(LW,e)}</span></div>${setBars(e,prs(hist()).out[LW.id]||[])}</div>`).join(''):'')}
 </div>

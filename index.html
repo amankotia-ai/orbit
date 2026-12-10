@@ -50,7 +50,7 @@ html,body,*{scrollbar-width:none;-ms-overflow-style:none}
 ::-webkit-scrollbar{display:none;width:0;height:0}
 body{background:var(--ground);color:var(--ink);font:400 16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-optical-sizing:auto;overflow-x:clip;-webkit-font-smoothing:antialiased}
 .ground,.topfade{position:fixed;inset:0;z-index:-1;pointer-events:none}
-.ground,.topfade,.scn{background:radial-gradient(70% 50% at 100% 0%,var(--glow-a),transparent 70%),radial-gradient(60% 40% at 45% 0%,var(--glow-b),transparent 72%),radial-gradient(70% 55% at 0% 100%,var(--glow-c),transparent 70%),var(--ground)}
+.ground,.topfade,.scn,.pfs{background:radial-gradient(70% 50% at 100% 0%,var(--glow-a),transparent 70%),radial-gradient(60% 40% at 45% 0%,var(--glow-b),transparent 72%),radial-gradient(70% 55% at 0% 100%,var(--glow-c),transparent 70%),var(--ground)}
 /* installed app: the ground runs up behind the status bar; a copy of it, masked to that band, hides cards scrolling under the clock */
 .topfade{display:none}
 @media (display-mode:browser) and (pointer:coarse){.ground{background:linear-gradient(var(--ground),color-mix(in srgb,var(--ground) 0%,transparent) 84px),radial-gradient(70% 50% at 100% 0%,var(--glow-a),transparent 70%),radial-gradient(60% 40% at 45% 0%,var(--glow-b),transparent 72%),radial-gradient(70% 55% at 0% 100%,var(--glow-c),transparent 70%),var(--ground)}}
@@ -315,13 +315,18 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
 .dl{font:500 12px/1.2 var(--mono);letter-spacing:-.02em;color:var(--ink-3);white-space:nowrap}
 .dl.up{color:var(--ink-2)}
 .hxr{display:flex;align-items:baseline;gap:10px}
-.sbars{display:flex;align-items:flex-end;gap:6px;margin-top:10px;overflow-x:auto;padding-bottom:2px}
-.sbars span{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:32px}
-.sbars small{font:500 10.5px/1 var(--mono);color:var(--ink-2);letter-spacing:-.02em}
-.sbars i{display:block;width:12px;border-radius:4px 4px 2px 2px;background:var(--ink)}
-.sbars em{font:500 10.5px/1 var(--mono);font-style:normal;color:var(--ink-3)}
-.sbars .w i{background:var(--mute)}
-.sbars .pr i{background:var(--coral)}
+/* set bars: a row per set across the full width; the capsule is weight times reps against the best set and fills through the pill ring's effort colours, pinned to the track so a longer bar reaches warmer colour; a dotted leader runs on to the figures */
+.sbars{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;row-gap:8px;margin:12px 0 2px;padding:0;list-style:none}
+.sb{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;font:500 12px/1 var(--mono);letter-spacing:-.02em}
+.sb>span:first-child{display:grid;place-items:center;width:16px;height:16px;margin-right:10px;border-radius:50%;color:var(--ink-3);font-size:10.5px}
+.sbt{position:relative;height:10px;margin-right:12px;container-type:inline-size}
+.sbt i{position:absolute;inset:0 auto 0 0;width:var(--v);min-width:10px;border-radius:var(--pill);background:linear-gradient(90deg,color-mix(in srgb,var(--lav) 80%,var(--rose)),var(--rose) 44%,var(--coral) 83%) 0 0/100cqw 100% no-repeat}
+.sbt::after{content:'';position:absolute;top:4px;left:calc(var(--v) + 6px);right:0;height:2px;background:radial-gradient(circle,var(--dot) .9px,transparent 1.3px) 0 50%/6px 2px repeat-x;opacity:.7}
+.sbars .sb b{min-width:5ch;font-weight:500;text-align:right;color:var(--ink)}
+.sb em{min-width:calc(3ch + 6px);font-style:normal;color:var(--ink-3);padding-left:6px}
+.sbars .sb.w b{color:var(--ink-2)}
+.sb.w i{background:var(--mute)}
+.sb.pr>span:first-child{background:var(--peach);color:#3a1a10;font-weight:600}
 .stack.hi{margin-bottom:12px}
 .stack>.card.hic{padding:16px 18px}
 .hrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;background:none;border:0;text-align:left;padding:0}
@@ -357,7 +362,7 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
 .fab .fst{width:14px;height:14px;fill:currentColor;transition:width var(--t-flow),height var(--t-flow)}
 /* the Train word in chrome: lit white at the top, cool silver at the foot, a soft shadow under it.
    Its stops mix from currentColor, so it follows the white, dim, dark and live states and fades with them */
-.fab #fabt{background:linear-gradient(180deg,color-mix(in oklab,currentColor 80%,#fff) 22%,currentColor 48%,color-mix(in oklab,currentColor 74%,#14131c) 84%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px .6px rgb(0 0 0 / .55)) drop-shadow(0 0 5px rgb(255 255 255 / .14));transition:filter var(--t-fade)}
+.fab #fabt,.fab .fabt{background:linear-gradient(180deg,color-mix(in oklab,currentColor 80%,#fff) 22%,currentColor 48%,color-mix(in oklab,currentColor 74%,#14131c) 84%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px .6px rgb(0 0 0 / .55)) drop-shadow(0 0 5px rgb(255 255 255 / .14));transition:filter var(--t-fade)}
 .nav:not(.live):not(.scrub) .fab[aria-current=page] #fabt,.nav.scrub .fab.hot #fabt{filter:drop-shadow(0 1px .6px rgb(0 0 0 / 0)) drop-shadow(0 0 5px rgb(255 255 255 / 0));transition-delay:.1s}
 /* Train's light, after the reference: a dark glass ring where one white-hot arc sways along the top and splits into a prism
    spectrum at both ends (violet, blue, cyan, green into white, then yellow, orange, red), with small glints elsewhere on the ring.
@@ -405,7 +410,7 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
 .nav.live .fab::before{opacity:1;animation:breathe var(--t-breathe) ease-in-out infinite}
 .nav.live .fab[aria-current=page]::before{opacity:0;animation:none}
 .nav.live .fst{width:20px;height:20px;margin:-4.5px}
-.nav.live #fabt{font:500 14px/1 var(--mono);letter-spacing:-.03em}
+.nav.live #fabt,.nav.live .fabt{font:500 14px/1 var(--mono);letter-spacing:-.03em}
 /* one white pill marks where you are; it stretches toward a tap (leading edge fast, trailing edge slow) and is clipped to the bar so it squeezes through the neck into Train */
 .navclip{position:absolute;inset:0;z-index:1;pointer-events:none}
 .ind{position:absolute;left:var(--l,5px);right:var(--r,0);top:var(--t,5px);bottom:var(--b,5px);border-radius:var(--pill);background:#fff;transition:left var(--t-flow) var(--ease-flow),right var(--t-flow) var(--ease-flow),top var(--t-flow) var(--ease-flow),bottom var(--t-flow) var(--ease-flow),opacity var(--t-fade)}
@@ -567,6 +572,22 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
 .say>div:last-child{padding-bottom:0}
 .say dt{font-size:16px;font-weight:500}
 .say dd{margin:2px 0 0;font-size:14px;color:var(--ink-2)}
+/* first run: the logo top left; a page heading and its cards held in the middle; the buttons on the open ground at the foot of the phone */
+.pfc:has(>.onb){height:100%;padding:0}
+.onb{height:100%;display:flex;flex-direction:column;padding:62px 14px 34px}
+.onb>.mid{margin-block:auto}
+.onb>.acts{padding-top:20px}
+.pfc .onb .vh{margin:0 4px 16px}
+.pfc .onb .stack{margin:0}
+.onb .card>:first-child{margin-top:0}
+/* step dots on the open ground: steps to come are card white, so they read over the light */
+.top .fd .off{fill:var(--card)}
+/* one card per promise or answer: a glyph in a well, a name, a grey line */
+.prom{display:flex;align-items:center;gap:14px}
+.glw{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--well);color:var(--ink);flex:none}
+.prom .p{margin-top:2px;text-wrap:pretty}
+/* what was typed: a field in the well, its words in ink */
+.typd{margin-top:12px;padding:13px 16px;border-radius:var(--r-in);background:var(--well);font-size:16px;line-height:1.4;color:var(--ink)}
 /* the chart family: everything below is built from the tick meter, the pill ring and the flow */
 .ssh{display:flex;align-items:center;gap:12px;font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:30px 6px 14px}
 .ssh::after{content:'';flex:1;height:1px;background:var(--line)}
@@ -612,6 +633,384 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
 .mrings figcaption{font-size:13px;line-height:1.4;color:var(--ink-2)}
 .mrings figcaption b{display:block;font-size:14px;font-weight:600;color:var(--ink)}
 .rfig{max-width:230px;margin:0 auto}
+/* the lab: screens of the app that rebuilds itself around you, drawn as phones with the app's own parts.
+   Coral outlines mean added for this person; a dark Pick tag is the recommendation */
+.pfr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,312px),1fr));gap:40px 22px;align-items:start;margin-bottom:14px}
+.pf{margin:0;width:100%;max-width:372px;justify-self:center}
+/* iPhone 17, Apple's own product bezel (the one the SchoolCycle prototype uses): a 450 x 920 pt body over a 402 x 874 pt screen at (24, 23).
+   The bezel carries the Dynamic Island; the status bar and home indicator are drawn on the screen */
+.pfw{position:relative;width:450px;height:920px;filter:var(--sh)}
+.pfw::after{content:'';position:absolute;inset:0;z-index:50;background:url(devices/iphone-17-black.png) 0 0/100% 100% no-repeat;pointer-events:none}
+.pfw::before{content:'';position:absolute;left:50%;bottom:30px;z-index:45;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--ink);pointer-events:none}
+.pfs{position:absolute;left:23px;top:22px;width:404px;height:876px;border-radius:52px;overflow:hidden;isolation:isolate}
+.pfs::after{content:'';position:absolute;inset:auto 0 0;height:114px;background:linear-gradient(to top,var(--ground) 34%,color-mix(in srgb,var(--ground) 0%,transparent));pointer-events:none;z-index:19}
+.pfs.bare::after{display:none}
+.pfb{position:absolute;inset:14px 0 auto;height:37px;display:flex;align-items:center;justify-content:space-between;padding:0 23px 0 29px;font:600 16px/1 -apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink);z-index:25;pointer-events:none}
+.pfb .sg{display:flex;align-items:center;gap:6px}
+.pfb svg{display:block;fill:currentColor;stroke:currentColor}
+.pfc{padding:62px 14px 124px}
+.pfc .top{margin:0 2px 12px}
+.pfc .stack{margin-bottom:12px}
+.pfc .stack>.card{padding:18px}
+.pfc .stack>.card.setc{padding:10px 10px 12px}
+.pfc .p{font-size:16px}
+.pfc .h1{font-size:30px}
+.pfc .seg button{height:32px;padding:0 11px;font-size:13px}
+.pfs .nav.static{position:absolute;left:16px;right:16px;bottom:22px;width:auto;margin:0}
+.pf>figcaption{margin:18px 8px 0;font-size:14px;line-height:1.45;color:var(--ink-2);text-wrap:pretty}
+.pf>figcaption b{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--ink);margin-bottom:3px}
+.pf>.stack{margin:0}
+.pf .after{margin-top:16px}
+.psh{position:absolute;inset:0;z-index:22;display:flex;align-items:flex-end;background:var(--scrim)}
+.psh>div{width:100%;background:var(--card);border-radius:34px 34px 0 0;padding:10px 18px 30px}
+.toast{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);z-index:21;display:flex;align-items:center;gap:12px;height:46px;padding:0 7px 0 18px;border-radius:var(--pill);background:var(--navbg);color:#fff;font-size:14px;font-weight:500;white-space:nowrap;filter:var(--sh-float)}
+.toast b{height:32px;padding:0 14px;border-radius:var(--pill);background:#fff;color:var(--navbg);display:grid;place-items:center;font-weight:600}
+.tag.xs{height:24px;padding:0 9px;font-size:12px}
+.tag.nw{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.3px var(--coral)}
+.tag.pk,.tag.ok{background:var(--ink);color:var(--card)}
+.tag.un{background:none;box-shadow:inset 0 0 0 1px var(--line)}
+.tag.no{color:var(--ink-3)}
+.tag.sh{background:var(--tint);color:var(--ink)}
+.tag.sh::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--coral);margin-right:6px}
+/* PainScale: eleven targets on the effort ramp, the chosen one in ink */
+.pn{margin:8px 4px 10px}
+.pn .row-sb{margin-bottom:8px}
+.pnr{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px}
+.pnr i{height:30px;border-radius:9px;display:grid;place-items:center;font:500 11px/1 var(--mono);font-style:normal;color:var(--ink-2)}
+.pnr .lo,.pc.lo{background:color-mix(in srgb,var(--lav) 16%,var(--well))}
+.pnr .tz,.pc.tz{background:color-mix(in srgb,var(--rose) 16%,var(--well))}
+.pnr .hi,.pc.hi{background:color-mix(in srgb,var(--coral) 18%,var(--well))}
+.pnr .on,.pnr button.on{background:var(--ink);color:var(--card)}
+.pf .srow{grid-template-columns:30px minmax(0,1fr) 56px 46px 40px;gap:5px}
+.pf .srow .sno{width:30px;height:30px}
+.pf .srow .chk{width:40px;height:40px}
+.pf .prev{font-size:13px}
+.pf .srow.k6{grid-template-columns:28px minmax(0,1fr) 54px 40px 40px 40px;gap:5px}
+.srow.k6 .sno{width:28px;height:28px}
+.srow.k6 .chk{width:40px;height:40px}
+.pc{width:40px;height:40px;border-radius:12px;border:0;padding:0;font:600 14px/1 var(--mono);color:var(--ink)}
+.pc.nw{box-shadow:inset 0 0 0 1.3px var(--coral)}
+.rdy{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 4px 4px}
+.rdy>span{font-size:15px;font-weight:500}
+/* the wireframe fidelity: grey bars, and the change itself drawn dashed in coral */
+.wf{display:grid;gap:9px;padding:14px;border-radius:var(--r-in);background:var(--well)}
+.wf .wr{display:grid;grid-template-columns:18px minmax(0,1fr) 44px 30px 18px;gap:7px;align-items:center}
+.wf i{display:block;height:9px;border-radius:5px;background:color-mix(in srgb,var(--ink) 11%,transparent)}
+.wf .wr i:first-child,.wf .wr i:last-child{height:18px;border-radius:50%}
+.wf .nw{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;padding:7px;border-radius:10px;outline:1.5px dashed var(--coral);outline-offset:1px}
+.wf .nw i{height:14px;border-radius:4px;background:color-mix(in srgb,var(--coral) 24%,transparent)}
+.code{margin:12px 0 0;padding:14px;border-radius:var(--r-in);background:var(--well);font:500 12px/1.75 var(--mono);letter-spacing:-.01em;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:anywhere}
+.code b{color:var(--ink);font-weight:600}
+.ck{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:7px;font-size:14px;color:var(--ink-2)}
+.ck li::before{content:'✓';display:inline-block;width:18px;font:600 12px/1 var(--mono);color:var(--ink)}
+.ba{margin-top:14px;padding:8px;border-radius:var(--r-in);box-shadow:inset 0 0 0 1px var(--line)}
+/* the genome strand: four layers, one pill per gene; coral rim is added for this person, struck through is retired */
+.gn{display:grid;gap:10px}
+.gn>div{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:start}
+.gn .mic{padding-top:6px}
+.gn p{margin:0;display:flex;flex-wrap:wrap;gap:5px}
+.gn i{height:24px;padding:0 9px;border-radius:var(--pill);background:var(--well);font:500 11px/24px var(--mono);font-style:normal;letter-spacing:-.01em;color:var(--ink-2);white-space:nowrap}
+.gn i.nw{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.3px var(--coral)}
+.gn i.rm{text-decoration:line-through;color:var(--ink-3);background:none;box-shadow:inset 0 0 0 1px var(--line)}
+.clg{display:grid}
+.clg>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.clg>div:first-child{border-top:0;padding-top:0}
+.clg>div:last-child{padding-bottom:0}
+.clg b{font-size:15px;font-weight:600;line-height:1.3}
+.clg small{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:500 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.clg small span{height:20px;padding:0 7px;border-radius:var(--pill);display:inline-flex;align-items:center;background:var(--well);color:var(--ink-2)}
+.rws>.scr:first-child{border-top:0;padding-top:0}
+.pin{width:30px;height:30px;border-radius:50%;background:var(--ink);display:grid;place-items:center;flex:none}
+.pin svg{width:16px;height:16px;fill:none;stroke:var(--card);stroke-width:2;stroke-linecap:round}
+.pin svg circle{fill:var(--card)}
+.glance{display:flex;flex-direction:column;padding:4px 8px 0}
+.btn.xl{height:76px;font-size:20px;font-weight:600}
+.bub{align-self:flex-end;max-width:86%;margin-left:auto;padding:12px 16px;border-radius:22px 22px 6px 22px;background:var(--navbg);color:#fff;font-size:16px;line-height:1.4}
+.pick{margin:-4px 6px 26px;max-width:72ch;font-size:15px;color:var(--ink-2)}
+.pick b{color:var(--ink);font-weight:600}
+/* the runtime, live: one phone drawn from a genome you can edit, and a month of Sam you can scrub */
+.rtbar{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
+.rt{display:grid;grid-template-columns:minmax(0,372px) minmax(0,1fr);gap:28px 30px;align-items:start;margin-bottom:18px}
+.rt>.pf{justify-self:start}
+@media(max-width:820px){.rt{grid-template-columns:minmax(0,1fr)}.rt>.pf{justify-self:center}}
+#rtph .pfc,#mph .pfc{height:100%;overflow-y:auto;overscroll-behavior:contain}
+.pfc.enter{animation:pfin var(--t-rise) var(--ease-rise)}
+@keyframes pfin{from{opacity:0;transform:translateY(10px)}}
+.born{position:relative}
+.born::after{content:'';position:absolute;inset:3px;border-radius:26px;box-shadow:0 0 0 1.5px var(--coral);pointer-events:none;opacity:0;animation:bornrim 2.4s var(--ease-rise)}
+[data-g].born:not(.card)::after{inset:-4px;border-radius:14px}
+@keyframes bornrim{0%,45%{opacity:1}100%{opacity:0}}
+.wfm{color:var(--coral)}
+.pnr button{border:0;padding:0;height:30px;border-radius:9px;display:grid;place-items:center;font:500 11px/1 var(--mono);color:var(--ink-2);transition:background-color var(--t-fade),color var(--t-fade),transform var(--t-press)}
+.pnr button:active{transform:scale(.92)}
+.pnr button.on{background:var(--ink);color:var(--card)}
+.gx button{height:24px;padding:0 9px;border:0;border-radius:var(--pill);background:var(--well);font:500 11px/24px var(--mono);letter-spacing:-.01em;color:var(--ink-2);white-space:nowrap;display:inline-flex;align-items:center;transition:box-shadow var(--t-fade),color var(--t-fade),background-color var(--t-fade),transform var(--t-press)}
+.gx button:active{transform:scale(.95)}
+.gn .nw{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.3px var(--coral)}
+.gn .rm{text-decoration:line-through;color:var(--ink-3);background:none;box-shadow:inset 0 0 0 1px var(--line)}
+.gn .gh{background:none;color:var(--ink-3);outline:1px dashed color-mix(in srgb,var(--ink) 24%,transparent);outline-offset:-1px}
+.gx .gh:hover,.gx .rm:hover{color:var(--ink);outline-color:var(--coral)}
+.gn .lk{background:none;box-shadow:inset 0 0 0 1px var(--ink-3);color:var(--ink)}
+.gn .bn{animation:gpulse 2.2s var(--ease-rise)}
+@keyframes gpulse{0%,35%{box-shadow:inset 0 0 0 1.3px var(--coral),0 0 0 5px color-mix(in srgb,var(--coral) 22%,transparent)}}
+.gn svg{width:11px;height:11px;margin-left:5px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;flex:none;vertical-align:-1.5px}
+.gn svg circle{fill:currentColor}
+.ckl li{opacity:.4;transition:opacity var(--t-fade)}
+.ckl li::before{content:'·'}
+.ckl li.ok,.ckl li.no,.ckl li.wt{opacity:1}
+.ckl li.ok::before{content:'✓'}
+.ckl li.no::before{content:'×';color:var(--coral)}
+.ckl li.wt::before{content:'!';color:var(--coral)}
+.rtmsg{transition:opacity var(--t-fade)}
+.mev{display:grid;gap:6px;padding:16px 0;border-top:1px solid var(--line)}
+.mev:first-child{border-top:0;padding-top:0}
+.mev:last-child{padding-bottom:0}
+.mev>b{font-size:17px;font-weight:600;margin-top:6px}
+.mev .code{margin-top:6px}
+.lp{display:inline-flex;align-items:center;gap:7px;font:500 10.5px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.lp i{width:8px;height:8px;border-radius:50%;flex:none}
+/* input without a chat: a sentence of controls, picks, evidence, a checklist, facts that open in place, and a receipt with Undo */
+.si{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pfs.inp .pfc{height:100%;overflow-y:auto;overscroll-behavior:contain}
+/* no nav in these phones: the input sits where the nav would, the one thing always within reach */
+.indk{position:absolute;left:16px;right:16px;bottom:22px;z-index:20;filter:var(--sh)}
+.indk .askb .ab{width:52px;height:52px;box-shadow:0 0 0 1px var(--edge)}
+.indk .askb .af{height:52px;padding:0 8px 0 20px;box-shadow:0 0 0 1px var(--edge)}
+.indk .askb .af:focus-within{box-shadow:0 0 0 2px var(--lav)}
+.indk .askb .snd{width:38px;height:38px}
+.agl{display:flex;align-items:center;gap:8px;margin:4px 8px 8px}
+.agm{width:22px;height:22px;border-radius:50%;background:var(--ink);display:grid;place-items:center;flex:none}
+.agm svg{width:12px;height:12px;fill:var(--card)}
+.agt{margin:0 8px 14px;font-size:18px;line-height:1.4;letter-spacing:-.01em;color:var(--ink);text-wrap:pretty}
+.sent{margin:0;font-size:20px;line-height:1.6;letter-spacing:-.015em;color:var(--ink-3);text-wrap:pretty}
+.tok{all:unset;cursor:pointer;color:var(--ink);font-weight:500;text-decoration:underline dotted 2px;text-decoration-color:color-mix(in srgb,var(--ink) 38%,transparent);text-underline-offset:6px;border-radius:7px;transition:background-color var(--t-fade),box-shadow var(--t-fade),text-decoration-color var(--t-fade)}
+.tok:hover{text-decoration-color:var(--ink)}
+.tok.ed{text-decoration-style:solid;text-decoration-color:var(--lav)}
+.tok.ms{color:var(--coral);text-decoration-style:dashed;text-decoration-color:var(--coral)}
+.tok.on{background:color-mix(in srgb,var(--lav) 34%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--lav) 34%,transparent);text-decoration-color:transparent}
+.tok.sw{animation:tokin .5s var(--ease-rise)}
+@keyframes tokin{from{opacity:0;filter:blur(6px)}}
+.tok:focus-visible{outline:2px solid var(--lav);outline-offset:4px}
+.opl{display:grid;gap:2px;margin:10px -8px -6px}
+.opl button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;min-height:46px;padding:0 12px;border-radius:15px;font-size:16px;color:var(--ink);cursor:pointer;transition:background-color var(--t-fade)}
+.opl button>span{flex:1}
+.opl button[aria-pressed=true]{background:var(--well)}
+.opl em{font:500 10.5px/1 var(--mono);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.opl button:focus-visible,.rad button:focus-visible,.cbl button:focus-visible{outline:2px solid var(--lav);outline-offset:-2px}
+.btn.pri:disabled{opacity:.35}
+.btn.pri.dn .si{width:19px;height:19px;stroke-width:2.4}
+.btns.iq{display:flex;gap:12px}
+.btns.iq>.btn{flex:1 1 auto;min-width:0;padding:0 14px;font-size:15px}
+.btns.iq>.btn:not(.pri){flex:0 1 auto}
+.btns.iq.cm>.btn:not(.pri){max-width:0;padding:0;border-width:0;opacity:0;margin-right:-12px;overflow:hidden;animation:bfold .5s var(--ease-flow)}
+@keyframes bfold{from{max-width:170px;padding:0 14px;border-width:1px;opacity:1;margin-right:0}}
+.btns.stk{grid-template-columns:1fr;gap:10px}
+.btns.stk>.btn{font-size:15px}
+.btns.stk.cm{gap:0;animation:bgap .5s var(--ease-flow)}
+@keyframes bgap{from{gap:10px}}
+.btns.stk.cm>.btn:not(.pri){height:0;opacity:0;border-width:0;overflow:hidden;animation:bcol .45s var(--ease-flow)}
+@keyframes bcol{from{height:56px;opacity:1;border-width:1px}}
+.rad,.cbl{display:grid;gap:2px;margin:-8px}
+.rad button,.cbl button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px;border-radius:22px;cursor:pointer;transition:background-color var(--t-fade)}
+.rad button{grid-template-columns:minmax(0,1fr) 20px}
+.rad button[aria-checked=true]{background:var(--well)}
+.rad b,.cbl b{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:16px;font-weight:500;color:var(--ink)}
+.rad small,.cbl small{display:block;margin-top:3px;font-size:13px;line-height:1.35;color:var(--ink-2)}
+.rad em{display:block;margin-top:7px;font:500 10.5px/1 var(--mono);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.rdo{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.6px color-mix(in srgb,var(--ink) 30%,transparent);display:grid;place-items:center}
+[aria-checked=true]>.rdo{background:var(--ink);box-shadow:none}
+[aria-checked=true]>.rdo::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--card)}
+.cbx{width:22px;height:22px;border-radius:7px;box-shadow:inset 0 0 0 1.6px color-mix(in srgb,var(--ink) 30%,transparent);display:grid;place-items:center;color:transparent;transition:background-color var(--t-fade),color var(--t-fade)}
+.cbx .si{width:14px;height:14px;stroke-width:2.8}
+[aria-checked=true]>.cbx{background:var(--ink);box-shadow:none;color:var(--card)}
+.rdo.pop,.cbx.pop,.ri.pop{animation:popin .34s var(--ease-rise)}
+@keyframes popin{from{transform:scale(.55)}}
+.dsum{margin:14px 0 0;font-size:14px;color:var(--ink-2)}
+.dsum b{font:500 14px var(--mono);color:var(--ink)}
+.wf .nh{grid-template-columns:34px minmax(0,1fr);align-items:center;gap:10px}
+.wf .nh i:first-child{height:34px;border-radius:10px}
+.wf .nh i:last-child{height:12px;width:62%}
+.wf .hk i:nth-child(3){background:color-mix(in srgb,var(--coral) 42%,transparent);outline:1.5px dashed var(--coral);outline-offset:2px}
+.fig-n small{font-size:.5em;letter-spacing:-.02em;color:var(--ink-2)}
+.evd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:end;margin-top:16px}
+.bars{display:flex;align-items:flex-end;gap:5px;height:86px}
+.bars button{all:unset;cursor:pointer;width:13px;border-radius:5px;background:color-mix(in srgb,var(--ink) 13%,transparent);transition:box-shadow var(--t-fade)}
+.bars button.hi{background:var(--coral)}
+.bars button[aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--ink)}
+.bars button:focus-visible{outline:2px solid var(--lav);outline-offset:3px}
+.bxl{display:flex;gap:5px;margin-top:8px}
+.bxl i{width:13px;text-align:center;font:500 9.5px/1 var(--mono);font-style:normal;color:var(--ink-3)}
+.evn{margin:0 0 20px;font-size:13px;line-height:1.4;color:var(--ink-2)}
+.evn b{display:block;margin-bottom:2px;font-size:15px;font-weight:600;color:var(--coral)}
+.evn b.lo{color:var(--ink)}
+.frs{margin:-6px 0}
+.fr+.fr{border-top:1px solid var(--line)}
+.fr>button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:52px;cursor:pointer;color:var(--ink-2)}
+.fr>button b{font-size:15px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr>button em{font:500 11px/1 var(--mono);font-style:normal;letter-spacing:-.01em;color:var(--ink-3);white-space:nowrap}
+.fr>button em.ch{color:var(--coral)}
+.fr.op>button em:not(.ch){color:var(--ink)}
+.fr>button:focus-visible{outline:2px solid var(--lav);outline-offset:2px;border-radius:12px}
+.fr .fx{display:grid;gap:10px;justify-items:start;padding:0 0 16px 30px}
+.rcp{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:12px;align-items:center}
+.ri{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--lav) 44%,transparent);color:var(--ink)}
+.ri.un{background:var(--well);color:var(--ink-2)}
+.rcp b{display:block;font-size:16px;font-weight:600;line-height:1.3}
+.rcp small{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--ink-2)}
+.ubtn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border:0;border-radius:var(--pill);background:var(--well);font-size:14px;font-weight:500;color:var(--ink);white-space:nowrap}
+.ubtn svg{width:16px;height:16px;transform:rotate(-90deg);flex:none}
+.ubtn circle{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:44;animation:ring 5s linear forwards}
+@keyframes ring{to{stroke-dashoffset:44}}
+.askb{display:flex;gap:8px}
+.askb .ab{width:46px;height:46px;flex:none;border:0;border-radius:50%;background:var(--card);color:var(--ink-2);display:grid;place-items:center}
+.askb .af{flex:1;min-width:0;height:46px;border:0;border-radius:var(--pill);background:var(--card);display:flex;align-items:center;gap:8px;padding:0 6px 0 18px;font-size:15px;color:var(--ink-3);text-align:left;transition:box-shadow var(--t-fade)}
+.askb .af>span{flex:1}
+.askb input{flex:1;min-width:0;border:0;padding:0;background:none;font:inherit;font-size:16px;color:var(--ink);outline:none}
+.askb input::placeholder{color:var(--ink-3)}
+.askb .snd{width:34px;height:34px;flex:none;border:0;border-radius:50%;background:var(--ink);color:var(--card);display:grid;place-items:center}
+.askb .snd .si{width:16px;height:16px;stroke-width:2.4}
+.askb .af:focus-within{box-shadow:0 0 0 2px var(--lav)}
+.sugg{display:flex;flex-wrap:wrap;gap:8px;margin:0 2px 14px}
+.sugg .chip{height:auto;min-height:38px;padding:8px 14px;white-space:normal;text-align:left;line-height:1.3}
+.yw{display:grid;gap:5px;margin:0 8px 12px;font-size:15px;color:var(--ink)}
+.yw q{quotes:'“' '”'}
+.inh{margin:16px 8px 0}
+.hops{display:grid;gap:7px;margin-top:10px;padding:14px;border-radius:var(--r-in);background:var(--well);font:500 12px/1.5 var(--mono);letter-spacing:-.01em;color:var(--ink-2)}
+.hops>div{display:grid;grid-template-columns:minmax(0,98px) minmax(0,1fr) auto;gap:10px;align-items:baseline}
+.hops b{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+.hops em{font-style:normal;color:var(--ink-3);white-space:nowrap}
+.hops em.u{color:var(--ink)}
+.hops em.u::before{content:'';display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:var(--lav);vertical-align:1px}
+.hops>div{margin:0 -6px;padding:1px 6px;border-radius:7px}
+.hops>div.nw{animation:hnew 1.5s var(--ease-flow)}
+@keyframes hnew{from{background:color-mix(in srgb,var(--lav) 50%,transparent)}}
+.inh .tag.pop{animation:popin .34s var(--ease-rise)}
+.skl{display:grid;gap:12px;margin-top:16px}
+.skl i,.skb i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,color-mix(in srgb,var(--ink) 7%,transparent) 30%,color-mix(in srgb,var(--ink) 15%,transparent) 50%,color-mix(in srgb,var(--ink) 7%,transparent) 70%) 0 0/300% 100%;animation:shim 1.25s linear infinite}
+.skb i{height:56px;border-radius:var(--pill);flex:1 1 auto}
+.skb i:first-child{flex:0 0 104px}
+@keyframes shim{from{background-position:100% 0}to{background-position:0 0}}
+.mic i.rdg{background:var(--lav);animation:rdg .9s ease-in-out infinite alternate}
+@keyframes rdg{to{opacity:.25}}
+.wbtn{margin-left:auto;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 12px 0 9px;border:0;border-radius:var(--pill);background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:13px;font-weight:500;color:var(--ink);cursor:pointer;transition:background-color var(--t-fade),color var(--t-fade)}
+.wbtn .si{width:15px;height:15px}
+.wbtn.on{background:var(--ink);color:var(--card);box-shadow:none}
+.fing{position:absolute;left:0;top:0;z-index:30;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;background:color-mix(in srgb,var(--ink) 20%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,#fff 70%,transparent),0 8px 22px rgba(0,0,0,.16);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);pointer-events:none;opacity:0;transition:transform .56s var(--ease-flow),opacity .24s}
+.fing.on{opacity:1}
+.fing.tp{animation:ftap .36s var(--ease-flow)}
+@keyframes ftap{40%{scale:.74;background:color-mix(in srgb,var(--ink) 34%,transparent)}}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,178px),1fr));gap:18px 24px;margin-top:16px}
+.rules>div{display:grid;gap:4px;align-content:start}
+.rules span{font:500 11px/1 var(--mono);color:var(--ink-3);letter-spacing:.04em}
+.rules b{font-size:16px;font-weight:600}
+.rules p{margin:0;font-size:14px;line-height:1.45;color:var(--ink-2)}
+/* the lab as user flows: a header, a sidebar of flows, and a canvas that shows one screen at a time with its notes, the way the SchoolCycle prototype lays out its journeys */
+[data-view=lab] #tabs,[data-view=lab] .navfade{display:none}
+#app.lab{position:fixed;inset:0;display:grid;grid-template-columns:clamp(244px,22vw,292px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);transition:grid-template-columns .42s var(--ease-flow)}
+#app.lab.alt{grid-template-columns:0 minmax(0,1fr)}
+.lph{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--card) 70%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);z-index:30}
+.lph .logo{width:36px;height:36px;place-items:center}
+.lphn b{display:block;font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1.15}
+.lphn small{display:block;margin-top:2px;font-size:12.5px;color:var(--ink-2)}
+.lph .sp{flex:1}
+.lpseg button{height:32px;font-size:13px}
+.lpsy{font-size:14px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:8px 6px}
+.lpsy:hover{color:var(--ink)}
+.lpto{width:40px;height:40px;flex:none;border:0;border-radius:12px;background:none;color:var(--ink-2);display:grid;place-items:center}
+.lpto[aria-expanded=true]{background:var(--well);color:var(--ink)}
+.lpic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lpto .lpic{width:19px;height:19px;stroke-width:1.8}
+.lps{grid-row:2;min-width:0;overflow:hidden auto;overscroll-behavior:contain;display:flex;flex-direction:column;border-right:1px solid var(--line);background:color-mix(in srgb,var(--card) 52%,transparent)}
+#app.lab.alt .lps{visibility:hidden}
+.lpsh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.lpsh b{display:block;font-size:14px;font-weight:600;line-height:1.2}
+.lpsh small{display:block;margin-top:2px;font-size:12px;color:var(--ink-2)}
+.lpsh .lpgi{background:var(--ink);color:var(--card)}
+.lpgi{width:30px;height:30px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--well);color:var(--ink-2)}
+.lpgi .lpic{width:15px;height:15px}
+.lpfl{flex:1;display:grid;align-content:start;gap:4px;padding:10px 8px}
+.lpg{border-radius:16px}
+.lpg.on{background:color-mix(in srgb,var(--well) 80%,transparent)}
+.lpgh{width:100%;min-height:50px;display:flex;align-items:center;gap:10px;padding:8px 10px;border:0;border-radius:16px;background:none;text-align:left;color:var(--ink)}
+.lpg:not(.on) .lpgh:hover{background:color-mix(in srgb,var(--well) 60%,transparent)}
+.lpg.on .lpgi{background:var(--ink);color:var(--card)}
+.lpgt{flex:1;min-width:0}
+.lpgt b{display:block;font-size:13.5px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lpgt small{display:block;margin-top:1px;font-size:12px;color:var(--ink-2)}
+.lpgh .cv{width:14px;height:14px;color:var(--ink-3);transition:transform .3s var(--ease-flow)}
+.lpgh[aria-expanded=true] .cv{transform:rotate(90deg)}
+.lpst{position:relative;list-style:none;margin:0 6px 6px 22px;padding:0 0 4px}
+.lpst::before{content:'';position:absolute;left:7px;top:14px;bottom:18px;width:1px;background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.lpst button{position:relative;width:100%;min-height:36px;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 26px;border:0;border-radius:10px;background:none;text-align:left;font-size:13px;line-height:1.3;color:var(--ink-2)}
+.lpst button:hover{background:color-mix(in srgb,var(--card) 65%,transparent);color:var(--ink)}
+.lpst button>span{flex:1;min-width:0}
+.lpst i,.lpd{position:absolute;left:1px;top:50%;width:13px;height:13px;margin-top:-6.5px;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 22%,transparent);transition:background-color var(--t-fade),box-shadow var(--t-fade)}
+.lpst button.dn i{background:color-mix(in srgb,var(--ink) 26%,var(--card));box-shadow:none}
+.lpst button[aria-current]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgb(0 0 0 / .05)}
+.lpst button[aria-current] i,.lpd{background:var(--ink);box-shadow:none}
+.lpst button[aria-current] i::after,.lpd::after{content:'';position:absolute;inset:4px;border-radius:50%;background:var(--card)}
+.lpst small,.lpl small{flex:none;font:500 9.5px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2)}
+.lpst small.pk,.lpl small.pk{padding:4px 6px;border-radius:6px;background:var(--ink);color:var(--card)}
+.lpleg{border-top:1px solid var(--line);padding:12px 16px 16px}
+.lpl{display:grid;gap:8px;margin-top:10px;font-size:12.5px;color:var(--ink-2)}
+.lpl span{position:relative;display:flex;align-items:center;gap:8px;min-height:16px}
+.lpl .lpd{position:relative;left:auto;top:auto;margin:0}
+.lpr{width:13px;height:13px;flex:none;border-radius:4px;background:var(--card);box-shadow:inset 0 0 0 1.4px var(--coral)}
+.lpcv{grid-row:2;min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background-image:radial-gradient(color-mix(in srgb,var(--ink) 8%,transparent) 1px,transparent 1.3px);background-size:24px 24px;background-position:-1px -1px}
+.lpcr{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:30px;padding:14px 24px 0;font-size:13px;color:var(--ink-2)}
+.lpcr b{color:var(--ink);font-weight:600}
+.lpcr .lpic{width:12px;height:12px;color:var(--ink-3)}
+.lpcr .tag{margin-left:auto}
+.lpstg{min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:auto minmax(0,400px);justify-content:safe center;align-content:safe center;align-items:center;gap:28px clamp(28px,4vw,60px);padding:16px 24px}
+.lpstg.wide{grid-template-columns:auto minmax(0,580px)}
+.lpdev{justify-self:end;align-self:start;position:sticky;top:0}
+.lpdev>.pf{width:450px;max-width:none;margin:0;justify-self:start}
+.lpdev>.pf.lpc{width:460px}
+.lpdev>.pf.lpc .rules{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lpn{min-width:0;max-width:560px}
+.lpt{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0 0;font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
+.lpnt{margin:10px 0 0;max-width:44ch;font-size:16px;line-height:1.5;color:var(--ink-2);text-wrap:pretty}
+.lpn .wbtn{margin:16px 0 0}
+.lpn .inh{margin:22px 0 0}
+.lpn .rtbar{margin:18px 0 14px}
+.lpn>.stack{margin:20px 0 0}
+.lpn #mside:not(:empty){margin-top:14px}
+.lpi{display:grid;gap:14px;margin-top:26px;padding-top:18px;border-top:1px solid var(--line);max-width:52ch}
+.lpi p{margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--ink-2);text-wrap:pretty}
+.lpi b{color:var(--ink);font-weight:600}
+.lpctl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 24px 16px}
+.lpctl .btn{max-width:min(340px,40%);height:44px;padding:0 16px;font-size:14px}
+.lpctl .btn>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.lpctl .btn[disabled]{opacity:.45;pointer-events:none}
+.lpy{display:none}
+.lpdots{display:flex;align-items:center;gap:2px}
+.lpdots button{width:22px;height:28px;padding:0;border:0;background:none;display:grid;place-items:center}
+.lpdots button::after{content:'';width:8px;height:8px;border-radius:50%;background:color-mix(in srgb,var(--ink) 16%,transparent);transition:transform .3s var(--ease-flow),background-color var(--t-fade)}
+.lpdots button.dn::after{background:color-mix(in srgb,var(--ink) 38%,transparent)}
+.lpdots button[aria-current]::after{background:var(--ink);transform:scale(1.3)}
+.lpdots button:hover::after{background:color-mix(in srgb,var(--ink) 55%,transparent)}
+.lpsc{display:none}
+@media(max-width:899px){
+ #app.lab{position:static;display:block;min-height:100dvh}
+ .lph{position:sticky;top:0;padding-top:max(10px,env(safe-area-inset-top))}
+ .lpsy{display:none}
+ .lps{position:fixed;left:0;top:0;bottom:0;z-index:41;width:min(320px,86vw);background:var(--card);transform:translateX(-102%);visibility:hidden;transition:transform .4s var(--ease-flow),visibility 0s linear .4s}
+ #app.lab.alt .lps{transform:none;visibility:visible;transition:transform .4s var(--ease-flow)}
+ #app.lab.alt .lpsc{display:block;position:fixed;inset:0;z-index:40;background:var(--scrim)}
+ .lpcv{display:block;min-height:calc(100dvh - 60px)}
+ .lpcr{padding:12px 16px 0}
+ .lpstg{display:block;overflow:visible;padding:14px 12px 8px}
+ .lpdev{position:static;margin:0 auto}
+ .lpdev>.pf.lpc{width:100%;max-width:460px;margin:0 auto;justify-self:center}
+ .lpn{margin:26px 6px 0}
+ .lpt{font-size:24px}
+ .lpctl{position:sticky;bottom:0;z-index:20;padding:16px 12px max(14px,env(safe-area-inset-bottom));background:linear-gradient(to top,var(--ground) 62%,color-mix(in srgb,var(--ground) 0%,transparent))}
+ .lpctl .btn{max-width:none;flex:none;padding:0 14px}
+ .lpdots{flex:1;min-width:0;justify-content:center}
+ .lpdots button{width:16px}
+ .lpw{display:none}.lpy{display:inline}
+}
+@media(max-width:520px){.lphn{display:none}.lpdev>.pf.lpc .rules{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.stats.four{grid-template-columns:repeat(2,minmax(0,1fr))}.ty{grid-template-columns:1fr;gap:4px}.stack>.card{padding:20px 18px}.bleed{margin-inline:-18px}.bleed>.ch{--ins:18px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -652,7 +1051,7 @@ const BACKV=new Set(['traps','back','lowerback','triceps','glutes','hamstrings',
 const EX={bench:['Bench press',['chest'],['triceps','shoulders'],150],incline:['Incline dumbbell press',['chest','shoulders'],['triceps'],120],fly:['Cable fly',['chest'],[],75],dip:['Dip',['chest','triceps'],['shoulders'],120,1],pushup:['Push-up',['chest'],['triceps','shoulders','core'],75,1],ohp:['Overhead press',['shoulders'],['triceps','core'],150],lateral:['Lateral raise',['shoulders'],[],60],pushdown:['Triceps pushdown',['triceps'],[],75],skull:['Skull crusher',['triceps'],[],90],pullup:['Pull-up',['back'],['biceps','forearms'],150,1],row:['Barbell row',['back'],['biceps','traps','lowerback'],150],latpd:['Lat pulldown',['back'],['biceps'],120],cablerow:['Seated cable row',['back'],['biceps','traps'],120],facepull:['Face pull',['shoulders','traps'],['back'],75],shrug:['Shrug',['traps'],['forearms'],90],curl:['Barbell curl',['biceps'],['forearms'],90],hammer:['Hammer curl',['biceps','forearms'],[],75],squat:['Back squat',['quads','glutes'],['core','lowerback'],180],deadlift:['Deadlift',['lowerback','glutes','hamstrings'],['back','traps','forearms','quads'],180],rdl:['Romanian deadlift',['hamstrings','glutes'],['lowerback'],150],legpress:['Leg press',['quads'],['glutes'],150],lunge:['Walking lunge',['quads','glutes'],['hamstrings'],120],legcurl:['Leg curl',['hamstrings'],[],90],legext:['Leg extension',['quads'],[],90],hipthrust:['Hip thrust',['glutes'],['hamstrings'],120],calf:['Standing calf raise',['calves'],[],75],hlr:['Hanging leg raise',['core'],['forearms'],90,1],crunch:['Cable crunch',['core'],[],75]};
 const exi=k=>{const e=EX[k]||[k,[],[],90];return{k,name:e[0],pri:e[1],sec:e[2],rest:e[3],bw:!!e[4]}};
 const ROUTINES=[{id:'push',title:'Push day',short:'push',ex:['bench','incline','ohp','lateral','pushdown']},{id:'pull',title:'Pull day',short:'pull',ex:['pullup','row','facepull','curl','hammer']},{id:'legs',title:'Leg day',short:'legs',ex:['squat','rdl','legpress','legcurl','calf']},{id:'full',title:'Full body',short:'full body',ex:['squat','bench','row','ohp','hlr']},{id:'upper',title:'Upper body',short:'upper',ex:['bench','pullup','ohp','cablerow','curl','pushdown']}];
-const ICON={logo:`<svg viewBox="2 2 28 28" aria-hidden="true"><path d="M14 15L2 15A13 13 0 0 1 15 2L15 14A1 1 0 0 1 14 15ZM29 2L17 2A13 13 0 0 0 30 15L30 3A1 1 0 0 0 29 2ZM14 17L2 17A13 13 0 0 0 15 30L15 18A1 1 0 0 0 14 17ZM18 17L30 17A13 13 0 0 1 17 30L17 18A1 1 0 0 1 18 17Z"/></svg>`,ins:`<svg class="ii" viewBox="-10 -10 20 20" aria-hidden="true"><circle cx="0" cy="-6.2" r="2.7"/><circle cx="6.2" cy="0" r="2.7"/><circle cx="0" cy="6.2" r="2.7"/><circle cx="-6.2" cy="0" r="2.7"/></svg>`,check:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,more:`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>`,share:`<svg class="shr" viewBox="0 0 24 24" aria-label="Share"><path d="M12 3.5v11M8 7l4-3.5L16 7"/><path d="M8.5 10.5H7a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5a2 2 0 0 0-2-2h-1.5"/></svg>`};
+const ICON={gene:`<svg class="ii" viewBox="-12 -12 24 24" aria-hidden="true"><g transform="rotate(-45)"><circle cx="-4.7" r="4.5"/><circle cx="4.7" r="4.5"/><path d="M-2.7,-3.9Q0,-1.7 2.7,-3.9L2.7,3.9Q0,1.7 -2.7,3.9Z"/></g></svg>`,logo:`<svg viewBox="2 2 28 28" aria-hidden="true"><path d="M14 15L2 15A13 13 0 0 1 15 2L15 14A1 1 0 0 1 14 15ZM29 2L17 2A13 13 0 0 0 30 15L30 3A1 1 0 0 0 29 2ZM14 17L2 17A13 13 0 0 0 15 30L15 18A1 1 0 0 0 14 17ZM18 17L30 17A13 13 0 0 1 17 30L17 18A1 1 0 0 1 18 17Z"/></svg>`,ins:`<svg class="ii" viewBox="-10 -10 20 20" aria-hidden="true"><circle cx="0" cy="-6.2" r="2.7"/><circle cx="6.2" cy="0" r="2.7"/><circle cx="0" cy="6.2" r="2.7"/><circle cx="-6.2" cy="0" r="2.7"/></svg>`,check:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,more:`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>`,share:`<svg class="shr" viewBox="0 0 24 24" aria-label="Share"><path d="M12 3.5v11M8 7l4-3.5L16 7"/><path d="M8.5 10.5H7a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5a2 2 0 0 0-2-2h-1.5"/></svg>`};
 
 let S={workouts:[],active:null,prefs:{units:'kg',upd:0},sample:false};
 const ui={view:'today',mapMode:'vol',sel:null,range:30,exSel:null,open:{},menu:null,q:'',qf:null,orbVis:false,onOk:null};
@@ -1451,15 +1850,16 @@ const topSet=e=>{let b=null;for(const s of e.sets)if(work(s)&&s.r){const v=e1(s.
 function exDelta(w,e){const x=exi(e.k),top=topSet(e);if(!top)return'';const L=hist();let prev=null;for(let i=L.indexOf(w)-1;i>=0&&!prev;i--){const pe=L[i].ex.find(z=>z.k===e.k);if(pe)prev=topSet(pe)}
  if(!prev)return `<span class="dl">first time</span>`;const reps=()=>{const d=top.r-prev.r;return d?`${d>0?'+':'−'}${Math.abs(d)} rep${Math.abs(d)===1?'':'s'}`:'same as last'};
  const dw=top.w-prev.w;return `<span class="dl${top.v>prev.v+1e-6?' up':''}">${x.bw||Math.abs(dw)<1e-6?reps():`${dw>0?'+':'−'}${fmtW(Math.abs(dw))} ${S.prefs.units}`}</span>`}
-function setBars(e,P){const x=exi(e.k),ds=e.sets.filter(s=>s.d),val=s=>x.bw?(s.r||0):(s.w||0)*(s.r||0),mx=Math.max(...ds.map(val),1),pr=P.find(p=>p.k===e.k);let hit=false;
- return `<div class="sbars" aria-hidden="true">${ds.map(s=>{const isPr=!hit&&pr&&s.t!=='w'&&(s.w||0)===pr.w&&s.r===pr.r;if(isPr)hit=true;return `<span class="${s.t==='w'?'w':''}${isPr?' pr':''}"><small>${x.bw?(s.w?'+'+fmtW(s.w):'BW'):fmtW(s.w)}</small><i style="height:${(8+34*val(s)/mx).toFixed(1)}px"></i><em>×${s.r??0}</em></span>`}).join('')}</div>`}
+function setBars(e,P){const x=exi(e.k),ds=e.sets.filter(s=>s.d),val=s=>x.bw?(s.r||0):(s.w||0)*(s.r||0),mx=Math.max(...ds.map(val),1),pr=P.find(p=>p.k===e.k);let hit=false,n=0;
+ return `<ol class="sbars">${ds.map(s=>{const w=s.t==='w',isPr=!hit&&pr&&!w&&(s.w||0)===pr.w&&s.r===pr.r;if(isPr)hit=true;if(!w)n++;const wt=x.bw?(s.w?'+'+fmtW(s.w):'BW'):fmtW(s.w),r=s.r??0;
+  return `<li class="sb${w?' w':''}${isPr?' pr':''}" aria-label="${w?'Warm-up':'Set '+n}, ${esc(wt)} × ${r}${isPr?', record':''}"><span aria-hidden="true">${w?'W':n}</span><span class="sbt" style="--v:${(100*val(s)/mx).toFixed(1)}%" aria-hidden="true"><i></i></span><b aria-hidden="true">${esc(wt)}</b><em aria-hidden="true">×${r}</em></li>`}).join('')}</ol>`}
 function vHistory(){const all=hist(),ws=all.slice().reverse(),{out}=prs(all);let html='',cur=null;
  const SD=dSess(8),n8=SD.items.length,v8=SD.items.reduce((a,x)=>a+x.v,0),big=SD.items.slice().sort((a,b)=>b.v-a.v)[0];
  for(const w of ws){const d=new Date(w.start),mk=d.getFullYear()*12+d.getMonth();
   if(mk!==cur){html+=`<div class="mhead"><h2 class="mh">${esc(d.toLocaleDateString(undefined,{month:'long',year:'numeric'}))}</h2>${mstrip(d.getFullYear(),d.getMonth())}</div>`;cur=mk}
   const gs=[...new Set(w.ex.flatMap(e=>exi(e.k).pri))],P=out[w.id]||[],open=ui.open[w.id],prev=w.rid?all.filter(x=>x.rid===w.rid&&x.start<w.start).pop():null,pv=prev?vol(prev):0,dv=pv?Math.round((vol(w)/pv-1)*100):null;
   const dl=dv===null?'':`<span class="dl${dv>0?' up':''}" title="Volume against your last ${esc(lc(w.name))}">${dv?`${dv>0?'▲':'▼'} ${Math.abs(dv)}%`:'same'}</span>`;
-  html+=`<section class="stack hi" id="h${esc(w.id)}"><div class="card hic"><button class="hrow" data-act="hopen" data-id="${esc(w.id)}" aria-expanded="${!!open}">${mini(gs,[],true)}<span><b>${esc(w.name)}</b><span class="sm num">${esc(fmtDate(w.start))} · ${esc(fmtTime(w.start))}</span><span class="sm num">${fmtDur(w.end-w.start)} · ${fmtVol(vol(w))} · ${doneSets(w).length} sets</span></span><span class="htags">${P.length?`<span class="tag pr">${P.length} record${P.length===1?'':'s'}</span>`:''}${dl}</span></button></div>${open?`<div class="card hic">${w.ex.map(e=>{const t=topSet(e);return `<div class="hx"><div class="row-sb"><b>${esc(exi(e.k).name)}</b><span class="hxr">${t?`<span class="sm num">Top ${esc(fmtSet(t))}</span>`:''}${exDelta(w,e)}</span></div>${setBars(e,P)}</div>`}).join('')}<p class="sm" style="margin-top:12px">Each bar is one set, sized by weight times reps, with the weight above and reps beneath. Grey is a warm-up and coral is a record.</p><div class="row-sb" style="margin-top:14px"><button class="btn sm" data-act="repeat" data-id="${esc(w.id)}">Repeat workout</button>${S.sample?'':`<button class="link mute" data-act="hdel" data-id="${esc(w.id)}">Delete</button>`}</div></div>`:''}</section>`}
+  html+=`<section class="stack hi" id="h${esc(w.id)}"><div class="card hic"><button class="hrow" data-act="hopen" data-id="${esc(w.id)}" aria-expanded="${!!open}">${mini(gs,[],true)}<span><b>${esc(w.name)}</b><span class="sm num">${esc(fmtDate(w.start))} · ${esc(fmtTime(w.start))}</span><span class="sm num">${fmtDur(w.end-w.start)} · ${fmtVol(vol(w))} · ${doneSets(w).length} sets</span></span><span class="htags">${P.length?`<span class="tag pr">${P.length} record${P.length===1?'':'s'}</span>`:''}${dl}</span></button></div>${open?`<div class="card hic">${w.ex.map(e=>{const t=topSet(e);return `<div class="hx"><div class="row-sb"><b>${esc(exi(e.k).name)}</b><span class="hxr">${t?`<span class="sm num">Top ${esc(fmtSet(t))}</span>`:''}${exDelta(w,e)}</span></div>${setBars(e,P)}</div>`}).join('')}<p class="sm" style="margin-top:12px">Each row is one set. The bar is weight times reps against your best set and warms from lavender to coral as it grows, with the weight and reps at the end of the row. Grey is a warm-up and a peach disc marks a record.</p><div class="row-sb" style="margin-top:14px"><button class="btn sm" data-act="repeat" data-id="${esc(w.id)}">Repeat workout</button>${S.sample?'':`<button class="link mute" data-act="hdel" data-id="${esc(w.id)}">Delete</button>`}</div></div>`:''}</section>`}
  return `${top(`<span class="sm">${ws.length} workout${ws.length===1?'':'s'}</span>`)}<h1 class="h1 vh">History</h1><p class="p lede">${ws.length?`Every session since ${esc(fmtD(ws[ws.length-1].start))}. Tap one to see its sets.`:'Nothing logged yet.'}</p>
 <section class="stack">
 <div class="card"><div class="row-sb" style="align-items:flex-start"><div><div class="mic"><i></i>Sessions · 8 weeks</div><div class="fig-n">${n8}</div></div>${n8?`<span class="tag">${esc(fmtVol(v8))} lifted</span>`:''}</div><p class="sm" style="margin-top:10px">Each dot is a session on the row of what it trained, sized by its volume.${big?` Your biggest was ${esc(lc(big.name))} on ${esc(fmtD(big.t))}, ${esc(fmtVol(big.v))}.`:''} Tap one to open it.</p><div style="margin-top:16px">${ch('sess','sess',SD,196,`Sessions over 8 weeks: ${SD.items.map(x=>`${fmtD(x.t)} ${x.name} ${fmtVol(x.v)}`).join(', ')||'none'}`)}</div>${sessKey()}</div>
@@ -1602,7 +2002,7 @@ ${comp('Share blocks','Rounded blocks sized by share and lit from the centre, wi
 ${comp('Set battery','The live workout as one tick per set, grouped by exercise. Warm-ups are short ticks and the next set blinks in coral.',battery({ex:[{sets:[{d:1,t:'w'},{d:1,t:'n'},{d:1,t:'n'},{d:1,t:'n'}]},{sets:[{d:1,t:'n'},{d:0,t:'n'},{d:0,t:'n'}]},{sets:[{d:0,t:'n'},{d:0,t:'n'},{d:0,t:'n'}]},{sets:[{d:0,t:'n'},{d:0,t:'n'},{d:0,t:'n'}]}]},{i:1}))}
 ${comp('Session lanes','A row per kind of day and a dot per session, sized by its volume. The session you are reading glows coral and its week is traced in lavender light, so the rhythm of a week shows as one path. A small coral dot marks a record. Tap a dot to open that session.',ch('sys-sess','sess',SD,190,'Sessions over 8 weeks')+sessKey())}
 ${comp('Month strip','A month as a row of days. Trained days take their colour and fuse with their neighbours; the ring is today.',mstrip(now_.getFullYear(),now_.getMonth()))}
-${comp('Set bars','Every set of an exercise as a bar sized by weight times reps, so fatigue across straight sets shows. Grey is a warm-up and coral is a record.',LW?LW.ex.slice(0,2).map(e=>`<div class="hx"><div class="row-sb"><b>${esc(exi(e.k).name)}</b><span class="hxr">${exDelta(LW,e)}</span></div>${setBars(e,prs(hist()).out[LW.id]||[])}</div>`).join(''):'')}
+${comp('Set bars','A row per set across the card, numbered like the logger. The bar is weight times reps against the best set, and a dotted leader carries it to the figures, so fatigue across straight sets reads as bars stepping back. Bars fill through the pill ring’s effort colours, pinned to the track, so a longer bar reaches warmer colour. Grey is a warm-up and a peach disc on the number marks a record.',LW?LW.ex.slice(0,2).map(e=>`<div class="hx"><div class="row-sb"><b>${esc(exi(e.k).name)}</b><span class="hxr">${exDelta(LW,e)}</span></div>${setBars(e,prs(hist()).out[LW.id]||[])}</div>`).join(''):'')}
 </div>
 <h2 class="sh" id="s-access">Accessibility</h2>
 <div class="sgrid">
@@ -1619,8 +2019,436 @@ ${comp('Set bars','Every set of an exercise as a bar sized by weight times reps,
 <div class="card"><h3 class="h3">Formats</h3><p class="sm" style="margin-top:4px">Written by the functions the app uses, in your units.</p>${dl(FMT,' style="margin-top:14px"')}</div></section>
 </div>
 <h2 class="sh" id="s-screens">Screens</h2>
-<section class="stack">${[['today','Today','Daily insight, the session orb, a 7-day body map and the week in fused dots.'],['workout','Train','Live logging: rest orb, previous sets, records as they happen.'],['progress','Progress','Muscle meters against target, the strength line, volume dots, the push and pull flow and the training grid.'],['history','History','Session bars, a strip for every month, and each workout opened into its sets.']].map(([h,t,d])=>`<div class="card"><a class="scr" href="#${h}"><span><b>${t}</b><span class="sm">${d}</span></span><span class="arrow" aria-hidden="true">→</span></a></div>`).join('')}</section>
+<section class="stack">${[['today','Today','Daily insight, the session orb, a 7-day body map and the week in fused dots.'],['workout','Train','Live logging: rest orb, previous sets, records as they happen.'],['progress','Progress','Muscle meters against target, the strength line, volume dots, the push and pull flow and the training grid.'],['history','History','Session bars, a strip for every month, and each workout opened into its sets.'],['lab','Genome lab','Screens for the agentic app: two genomes side by side, changes arriving, new parts, pins, first run and the weekly read.']].map(([h,t,d])=>`<div class="card"><a class="scr" href="#${h}"><span><b>${t}</b><span class="sm">${d}</span></span><span class="arrow" aria-hidden="true">→</span></a></div>`).join('')}</section>
 ${foot()}`}
+
+/* ---------- the lab: screens for the app that rebuilds itself around each person, drawn with the app's own parts ---------- */
+const PIN=`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4.5"/><path d="M12 13v8"/></svg>`;
+/* a still copy of the nav for a phone: the tab you name is current; live shows Train counting */
+function navAt(v,live,act){let h=$('#tabs').innerHTML.replace(/ aria-current="page"/g,'').replace(/(<span id="fabt"[^>]*>)[^<]*/,'$1'+(live||'Train')).replace(' id="fabt"',' class="fabt"').replace(/ id="[^"]*"/g,'');
+ if(live)h=h.replace(/stroke-dashoffset="[^"]*"/,'stroke-dashoffset="150"');if(v)h=h.replace(`data-v="${v}"`,`data-v="${v}" aria-current="page"`);return `<nav class="nav static${live?' live':''}"${act?' aria-label="Screens"':' inert'}>${h}</nav>`}
+/* the lab's drawing kit, shared by the still phones and the live runtime */
+const PFB=`<div class="pfb" aria-hidden="true"><span>9:41</span><span class="sg"><svg width="17" height="12" viewBox="0 0 17 12">${[4.2,6.4,8.6,11].map((h,i)=>`<rect x="${(i*4.3).toFixed(1)}" y="${12-h}" width="3.1" height="${h}" rx=".6" stroke="none"/>`).join('')}</svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 9.7a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3Z" stroke="none"/><path d="M4.55 8.05a4.85 4.85 0 0 1 6.9 0M2.35 5.7a8 8 0 0 1 11.3 0M.4 3.35a11 11 0 0 1 15.2 0" fill="none" stroke-width="1.35" stroke-linecap="round"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x=".6" y=".6" width="22.2" height="11.8" rx="3.4" fill="none" stroke-width="1.1" opacity=".4"/><rect x="2.1" y="2.1" width="19.2" height="8.8" rx="2" stroke="none"/><path d="M24.2 4.4c.7.4 1.2 1.2 1.2 2.1s-.5 1.7-1.2 2.1v-4.2Z" stroke="none" opacity=".4"/></svg></span></div>`;
+const LK=(()=>{
+ const ph=(cap,note,body,{v='today',live='',over='',pick=false,after=''}={})=>`<figure class="pf"><div class="pfw"><div class="pfs${v===null?' bare':''}" inert>${PFB}<div class="pfc">${body}</div>${v!==null?navAt(v,live):''}${over}</div></div><figcaption><b>${cap}${pick?' <span class="tag xs pk">Pick</span>':''}</b>${note}</figcaption>${after}</figure>`;
+ const fig=(cap,note,body,pick)=>`<figure class="pf"><section class="stack"><div class="card">${body}</div></section><figcaption><b>${cap}${pick?' <span class="tag xs pk">Pick</span>':''}</b>${note}</figcaption></figure>`;
+ const st=(...cs)=>`<section class="stack">${cs.map(c=>Array.isArray(c)?`<div class="card ${c[0]}">${c[1]}</div>`:`<div class="card">${c}</div>`).join('')}</section>`;
+ const ptop=r=>`<header class="top"><span class="logo">${ICON.logo}</span><div class="meta">${r||''}</div></header>`;
+ const kick=(ic,t)=>`<div class="kick">${ic}<span>${t}</span></div>`;
+ const pain=(v,l='Knee',nw,act)=>`<div class="pn">${l?`<div class="row-sb"><span class="mic">${l} · 0 to 10</span>${nw?'<span class="tag xs nw">New</span>':''}</div>`:''}<div class="pnr">${Array.from({length:11},(_,i)=>act?`<button class="${i<4?'lo':i<7?'tz':'hi'}${i===v?' on':''}" data-act="${act}" data-v="${i}" aria-label="${l||'Pain'} ${i}" aria-pressed="${i===v}">${i}</button>`:`<i class="${i<4?'lo':i<7?'tz':'hi'}${i===v?' on':''}">${i}</i>`).join('')}</div></div>`;
+ const row=(n,p,w,r,d=1)=>`<div class="srow${d?' done':''}"><button class="sno${n==='W'?' w':''}">${n}</button><button class="prev num">${p}</button><input class="in" value="${d?w:''}" placeholder="${w}" aria-label="Weight"><input class="in" value="${d?r:''}" placeholder="${r}" aria-label="Reps"><button class="chk" aria-label="Log set">${ICON.check}</button></div>`;
+ const shd=`<div class="srow hd"><span class="c">Set</span><span>Previous</span><span class="c">kg</span><span class="c">Reps</span><span></span></div>`;
+ const zn=k=>k<4?'lo':k<7?'tz':'hi',rowB=(n,p,w,r,k,d=1)=>`<div class="srow k6${d?' done':''}"><button class="sno">${n}</button><button class="prev num">${p}</button><input class="in" value="${d?w:''}" placeholder="${w}" aria-label="Weight"><input class="in" value="${d?r:''}" placeholder="${r}" aria-label="Reps"><button class="pc ${k===''?'nw':zn(k)}" aria-label="Knee">${k}</button><button class="chk" aria-label="Log set">${ICON.check}</button></div>`;
+ const exh=k=>{const x=exi(k);return ['exh',`<div class="exhead">${mini(x.pri,x.sec)}<div><h3 class="h3">${x.name}</h3><p class="sm">${x.pri.map(g=>MUS[g]).join(', ')}</p></div><button class="ib" aria-label="Options">${ICON.more}</button></div>`]};
+ const gn=R=>`<div class="gn">${R.map(([l,gs])=>`<div><span class="mic">${l}</span><p>${gs.map(g=>{const m=g[0]==='+'?'nw':g[0]==='-'?'rm':'';return `<i${m?` class="${m}"`:''}>${esc(m?g.slice(1):g)}</i>`}).join('')}</p></div>`).join('')}</div>`;
+ const btns=(a,b,mt=18)=>`<div class="btns" style="margin-top:${mt}px"><button class="btn">${a}</button><button class="btn pri">${b}</button></div>`;
+ const toast=(t,b)=>`<div class="toast">${t}<b>${b}</b></div>`,sheetIn=h=>`<div class="psh"><div><div class="grab"></div>${h}</div></div>`;
+ const say=L=>`<dl class="say">${L.map(([t,d])=>`<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>`;
+ const seg=(a,i)=>`<div class="seg">${a.map((x,j)=>`<button${j===i?' aria-pressed="true"':''}>${x}</button>`).join('')}</div>`;
+ const rdy=(pin,knee=true,act='',kv=2)=>`<div class="row-sb"><h2 class="h3">Ready today?</h2>${pin?`<span class="pin" aria-label="Pinned">${PIN}</span>`:''}</div><div class="rdy"><span>Sleep</span>${seg(['Poor','OK','Good'],1)}</div>${knee?pain(kv,'Knee',0,act):''}`;
+ const sess=(t,s,b,o=130)=>`<div class="center"><div style="margin:4px 0 18px">${orb(o,'breathe')}</div><div class="h2">${t}</div><p class="p">${s}</p>${b}</div>`;
+ const wf=`<div class="wf" aria-hidden="true">${'<div class="wr">'+'<i></i>'.repeat(5)+'</div>'}${'<div class="wr">'+'<i></i>'.repeat(5)+'</div>'}<div class="nw">${'<i></i>'.repeat(11)}</div>${'<div class="wr">'+'<i></i>'.repeat(5)+'</div>'}</div>`;
+ const ins=t=>kick(ICON.ins,'Your daily insight')+`<p class="p" style="margin-top:12px">${t}</p>`;
+ return {ph,fig,st,ptop,kick,pain,row,shd,zn,rowB,exh,gn,btns,toast,sheetIn,say,seg,rdy,sess,wf,ins}})();
+/* ---------- the runtime, live: one renderer reads a genome and draws the phone; every edit is a patch through the five checks ---------- */
+const GC=[['weight','Schema','Set.weight','b'],['reps','Schema','Set.reps','b'],['knee','Schema','Set.knee_pain'],['goal','Schema','Goal.squat'],['cap','Schema','Session.cap_20'],
+ ['ready','Screens','ReadinessCard'],['insight','Screens','Insight','b'],['orb','Screens','SessionOrb','b'],['pain','Screens','PainScale','',['knee']],['glance','Screens','GlanceTimer'],['body','Screens','BodyMap','b'],['week','Screens','WeekDots','b'],
+ ['rest','Rules','rest timer','l'],['safe','Rules','pain 4+ adds no load','l'],['dizzy','Rules','dizzy: stop','l'],['hold','Rules','knee 4+: hold squat','',['knee']],['capr','Rules','cap at 20 min','',['cap']],['drop','Rules','drop accessories first'],
+ ['m_knee','Memory','left knee, deep squats'],['m_goal','Memory','100 kg by June'],['m_am','Memory','trains before work'],['m_kids','Memory','three kids'],['m_db','Memory','dumbbells at home'],
+ ['p1','Program','starter, 3 days','b'],['p2','Program','squat block 1'],['p3','Program','squat block 2'],['p4','Program','20 min full body']];
+const GK={};GC.forEach(([k,l,n,t,dep])=>GK[k]={k,l,n,base:!!t,lock:t==='l',dep:dep||[]});
+const LAYERS=['Schema','Screens','Rules','Memory','Program'],BASEG=GC.filter(x=>x[3]).map(x=>x[0]);
+const WHO={base:BASEG,sam:[...BASEG.filter(k=>k!=='p1'),'knee','goal','ready','pain','hold','m_knee','m_goal','m_am','p2'],jo:[...BASEG.filter(k=>k!=='body'&&k!=='p1'),'cap','glance','capr','drop','m_kids','m_db','p4']};
+const OPV={Schema:['add_field','retire_field'],Screens:['add_component','remove_component'],Rules:['add_rule','remove_rule'],Memory:['set_memory','forget'],Program:['set_program','set_program']};
+const CKS=['Fits the schema','Uses a registry part','Keeps the safety rules','Within this week’s budget','Leaves pinned parts alone'];
+const BV={quads:.9,glutes:.75,hamstrings:.55,calves:.3,core:.35,lowerback:.3,back:.2,shoulders:.15};
+const seen=k=>['pain','glance','hold','knee','capr','drop'].includes(k)?'train':'today';
+/* a gene strand: every registry gene by layer. Grey everyone has, coral rim added for this person, dashed in the registry but not here, struck retired */
+function strandX(g,pins,{act='',born=[],ro=false}={}){return `<div class="gn${ro?'':' gx'}">${LAYERS.map(L=>`<div><span class="mic">${L}</span><p>${GC.filter(x=>x[1]===L).map(([k,,n])=>{const on=g.has(k),x=GK[k],c=[on?(x.base?'':'nw'):(x.base?'rm':'gh'),x.lock?'lk':'',born.includes(k)?'bn':''].filter(Boolean).join(' ');if(ro&&!on&&!x.base)return'';const tag=ro?'i':'button',pin=pins&&pins.has(k)?PIN:'';
+ return `<${tag}${c?` class="${c}"`:''}${ro?'':` data-act="${act}" data-g="${k}" aria-pressed="${on}" title="${x.lock?'Safety rule: the same for everyone':on?'In this genome':'In the registry'}"`}>${!on&&!x.base&&!ro?'+ ':''}${esc(n)}${pin}</${tag}>`}).join('')}</p></div>`).join('')}</div>`}
+const wireIn=k=>`<div class="mic wfm"><i></i>Wireframe · ${esc(GK[k]?GK[k].n:k)}</div><div class="wf" style="margin-top:10px">${k==='body'?'<i style="height:230px;border-radius:16px"></i>':''}${k==='glance'?'<i style="height:150px;width:150px;margin:10px auto;border-radius:50%"></i>':''}<div class="wr">${'<i></i>'.repeat(5)}</div><div class="nw">${'<i></i>'.repeat(11)}</div></div>`;
+/* the renderer: a genome and a moment in, a screen out. Each part carries data-g so the shell can grow, shrink and settle it */
+function rtView(g,o){const {st,ptop,kick,pain,row,shd,exh,btns,rdy,ins,wf,seg}=LK,has=k=>g.has(k),W=o.wire,
+ C=(k,h,cls='')=>`<div class="card${cls?' '+cls:''}" data-g="${k}">${W===k?wireIn(k):h}</div>`,S=(...c)=>c.length?`<section class="stack">${c.join('')}</section>`:'';
+ const goal=has('goal'),cap=has('cap'),blk2=has('p3');
+ if(o.scr==='changes'){const L=o.log||[];return ptop(`<span class="sm">${L.length} change${L.length===1?'':'s'}</span>`)+`<h1 class="h1 vh">History</h1><div style="margin:2px 4px 16px">${seg(['Workouts','App changes'],1)}</div>`+
+  S(C('budget',`<div class="row-sb" style="align-items:flex-start"><div><div class="mic"><i></i>Budget · this week</div><div class="fig-n">${Math.min(o.wk||0,9)} of 1</div></div><span class="tag xs">Next on Mon</span></div><p class="sm" style="margin-top:10px">${(o.wk||0)>1?'Over budget. In the app, the rest wait for Monday.':'One visible change a week, at most.'}</p>`),
+   C('log',L.length?`<div class="clg">${L.slice(0,7).map(x=>`<div><b>${esc(x.t)}</b><span class="tag xs ${x.s}">${x.sl}</span><small>${x.ly.map(l=>`<span>${l}</span>`).join('')}${x.d}</small></div>`).join('')}</div>`:`<p class="sm">No changes yet. Edit the genome beside this phone and each patch lands here.</p>`))}
+ if(o.scr==='train'){const ks=o.ks??2,hot=has('pain')&&ks>=4;
+  if(has('glance'))return `<div class="glance" data-g="glance">${W==='glance'?wireIn('glance'):`<div class="row-sb"><span class="mic"><i></i>${cap?'14 min left of 20':'Glance mode'}</span>${o.live?'<button class="link mute" style="min-height:0;padding:0;font-size:14px" data-act="rtscr" data-s="today">Exit</button>':'<span class="sm">Exit</span>'}</div><div style="margin:36px 0 30px">${orb(170,'',.3)}</div><div class="h1 center">${cap?'Goblet squat':goal?'Back squat':'Barbell row'}</div><p class="p center" style="margin-top:8px">Set 2 of 3 · ${cap?'12 reps · 16 kg':goal?'5 reps · 92.5 kg':'8 reps · 62.5 kg'}</p><button class="btn pri wide xl" style="margin-top:28px">Done</button><p class="sm center" style="margin-top:14px">${has('drop')?'Next: push-up. Lunges drop if time runs short.':'Next: set 3.'}</p>`}</div>`;
+  const k=goal||cap?'squat':'row',w=goal?(blk2?'97.5':'92.5'):cap?'40':'62.5',pv=goal?(blk2?'95 × 5':'90 × 5'):cap?'37.5 × 10':'60 × 8',r=goal?'5':cap?'10':'8';
+  const sets=shd+row('1',pv,w,r)+row('2',pv,w,r)+(has('pain')?`<div data-g="pain">${W==='pain'?wireIn('pain'):pain(ks,'Knee',0,o.live?'rtks':'')}</div>`:'')+row('3',pv,w,r,0);
+  const rule=!hot?'':has('hold')?C('hold',kick(ICON.gene,`Knee ${ks} on set 2`)+`<p class="p" style="margin-top:10px">Squat stays at ${w} kg next session. Set 3 is yours to skip.</p>${btns('Skip set 3','Keep going',16)}`):C('safe',kick(ICON.ins,`Pain ${ks} on set 2`)+`<p class="p" style="margin-top:10px">No load is added after pain 4 or more. That rule is the same for everyone.</p>`);
+  return ptop(`<span class="sm num">Started 6:32</span>`)+S(`<div class="card exh" data-g="ex">${exh(k)[1]}</div>`,`<div class="card setc" data-g="sets">${sets}</div>`,rule)+(cap&&has('drop')&&!hot?S(C('drop',`<p class="sm">Running long? Accessories drop first, so the main lift always gets done.</p>`)):'')}
+ const kn=o.kn??2,hot=has('knee')&&kn>=4,pin=o.pins&&o.pins.has('ready');
+ const it=cap?`Two of three sessions done. Today is full body${has('m_db')?' with dumbbells':''}, 20 minutes${has('m_kids')?', after bedtime':''}.`:goal?(hot?(has('hold')?`Knee read ${kn} this morning. Squat holds at 92.5 kg today, the rest as planned.`:`Knee read ${kn} this morning. No load is added today.`):`Squat moved to ${blk2?'95 kg, and block 2 starts today':'95 kg last week'}${has('m_knee')&&!blk2?' with the knee quiet':''}. Leg day fits best today.`):'Your back hasn’t been trained in 5 days. Pull day fits best today.';
+ const sub=cap?`3 exercises · 20 min${has('glance')?' · glance mode':''}`:goal?(hot?(has('hold')?'Squat holds at 92.5 kg':'Squat at 92.5 kg, no load added'):`Squat ${blk2?'97.5':'95'} kg${has('pain')?' · knee check after each set':''}`):'Back, biceps · about 50 min';
+ const bt=cap?'<button class="btn pri wide" style="margin-top:20px">Start 20 min</button>':btns('Other routine',goal?'Start legs':'Start pull',20);
+ const meta=goal?'Squat 100 kg by June':cap?'20 min':'';
+ let h=ptop(meta?`<span class="sm">${meta}</span>`:'');
+ if(o.prop)h+=S(C('prop',kick(ICON.gene,'A change for you')+`<p class="p" style="margin-top:12px">${o.prop}</p>`),C('prop2',`${wf}${btns('Not now','Try it')}`));
+ if(o.read)h+=S(C('read',kick(ICON.ins,'Your week, read')+`<p class="p" style="margin-top:12px">${o.read}</p>`));
+ if(has('ready'))h+=S(C('ready',rdy(pin,has('knee'),o.live?'rtkn':'',kn)));
+ h+=S(...[has('insight')?C('insight',kick(ICON.ins,'Your daily insight')+`<p class="p" style="margin-top:12px">${it}</p>`):'',has('orb')?C('orb',`<div class="center"><div style="margin:4px 0 16px">${orb(has('ready')||o.prop||o.read?104:140,'breathe')}</div><div class="h2">${cap?'Full body':goal?'Leg day':'Pull day'}</div><p class="p">${sub}</p>${bt}</div>`):''].filter(Boolean));
+ if(has('body'))h+=S(C('body',`<h2 class="h3">Last 7 days</h2><div style="margin-top:12px" inert>${bodyMap('rt'+o.id,BV,null)}</div>`));
+ if(has('week'))h+=S(C('week',`<div class="row-sb"><h2 class="h3">This week</h2><span class="sm">${cap?'2 of 3':'4 week streak'}</span></div><div style="margin-top:14px">${cap?fdots([{l:'1',on:1},{l:'2',on:1},{l:'3',ring:1}]):fdots('MTWTFSS'.split('').map((l,i)=>({l,on:i===1||i===3,ring:i===4,fut:i>4})))}</div>`));
+ return h}
+function rtShell(o){const bare=o.scr==='train'&&o.g.has('glance'),v=o.scr==='today'?'today':o.scr==='changes'?'history':'';
+ return `${PFB}<div class="pfc">${rtView(o.g,o)}</div>${bare?'':navAt(v,o.scr==='train'?'12:40':'',o.live)}${o.toast?LK.toast(...o.toast):''}`}
+/* liquid change: a part grows out of its stack (the goo follows every frame), shrinks back into it, or settles to a new height */
+const tgt=e=>{const p=e.parentElement;return p&&p.classList.contains('stack')&&p.querySelectorAll(':scope>.card').length===1?p:e};
+function morph(el,inn){const h=el.offsetHeight,cs=getComputedStyle(el),A={height:h+'px',paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom,marginBottom:cs.marginBottom,opacity:1},Z={height:'0px',paddingTop:'0px',paddingBottom:'0px',marginBottom:'0px',opacity:0};
+ el.style.overflow='hidden';const an=el.animate(inn?[Z,A]:[A,Z],{duration:inn?560:300,easing:inn?'cubic-bezier(.25,1,.35,1)':'cubic-bezier(.5,0,.75,0)',fill:inn?'none':'forwards'});if(inn)an.onfinish=an.oncancel=()=>{el.style.overflow=''};return an}
+function settle(el,h0){const h=el.offsetHeight;if(Math.abs(h-h0)<3)return;el.style.overflow='hidden';const an=el.animate([{height:h0+'px'},{height:h+'px'}],{duration:560,easing:'cubic-bezier(.25,1,.35,1)'});an.onfinish=an.oncancel=()=>{el.style.overflow=''}}
+function rtPaint(pfs,o,{fast=false}={}){if(!pfs)return;const prev={},same=pfs._scr===o.scr;pfs.querySelectorAll('[data-g]').forEach(e=>prev[e.dataset.g]=e.offsetHeight);
+ const html=rtShell(o),nx=new Set([...html.matchAll(/data-g="([^"]+)"/g)].map(m=>m[1]));
+ const go=()=>{pfs.classList.toggle('bare',o.scr==='train'&&o.g.has('glance'));const pc0=pfs.querySelector('.pfc'),y=pc0?pc0.scrollTop:0;pfs.innerHTML=html;pfs._scr=o.scr;mount(pfs);const pc=pfs.querySelector('.pfc');
+  if(!same){if(!RM.matches)pc.classList.add('enter');return}pc.scrollTop=y;if(RM.matches)return;
+  pfs.querySelectorAll('[data-g]').forEach(e=>{const k=e.dataset.g;if(!(k in prev))morph(tgt(e),1);else settle(e,prev[k])});
+  for(const k of o.born||[])pfs.querySelectorAll(`[data-g="${k}"]`).forEach(e=>{e.classList.remove('born');void e.offsetWidth;e.classList.add('born')})};
+ const lv=same&&!fast&&!RM.matches?Object.keys(prev).filter(k=>!nx.has(k)).flatMap(k=>[...pfs.querySelectorAll(`[data-g="${k}"]`)]):[];
+ clearTimeout(pfs._t);if(lv.length){lv.forEach(e=>morph(tgt(e),0));pfs._t=setTimeout(go,290)}else go()}
+const LAB={who:'sam',scr:'today',g:new Set(WHO.sam),pins:new Set(['ready']),kn:2,ks:2,log:[],hist:[],wk:0,n:14,mode:'edit',last:null};
+const liveO=x=>({g:LAB.g,scr:LAB.scr,who:LAB.who,kn:LAB.kn,ks:LAB.ks,pins:LAB.pins,log:LAB.log,wk:LAB.wk,live:true,id:'live',...x});
+function rtLive(x={},opt){rtPaint($('#rtph'),liveO(x),opt);const b=$('#rtbar');if(b)b.innerHTML=rtBar()}
+const rtBar=()=>`<div class="seg" role="group" aria-label="Person">${[['base','Base'],['sam','Sam'],['jo','Jo']].map(([k,l])=>`<button data-act="rtwho" data-w="${k}" aria-pressed="${LAB.who===k}">${l}</button>`).join('')}</div><div class="seg" role="group" aria-label="Screen">${[['today','Today'],['train','Train'],['changes','Changes']].map(([k,l])=>`<button data-act="rtscr" data-s="${k}" aria-pressed="${LAB.scr===k}">${l}</button>`).join('')}</div>`;
+function labWho(w){LAB.who=w;LAB.g=new Set(WHO[w]);LAB.pins=new Set(w==='sam'?['ready']:[]);LAB.log=[];LAB.hist=[];LAB.wk=0;LAB.kn=2;LAB.ks=2;LAB.last=null;if(LAB.scr==='changes')LAB.scr='today';rtLive();labPanel()}
+function labPanel(){const el=$('#rtpan');if(!el)return;el.innerHTML=rtPanel();mount(el);const L=LAB.last;if(!L)return;const li=[...el.querySelectorAll('.ckl li')];if(el._L===L){li.forEach((x,i)=>x.className=L.ck[i]);return}el._L=L;
+ li.forEach((x,i)=>{if(RM.matches){x.className=L.ck[i];return}setTimeout(()=>{x.className=L.ck[i]},140+i*110)});const r=el.querySelector('.rtmsg');if(r&&!RM.matches){r.style.opacity=0;setTimeout(()=>{r.style.opacity=''},140+li.length*110)}}
+function rtPanel(){const L=LAB.last,{seg}=LK,nm={base:'Base',sam:'Sam',jo:'Jo'}[LAB.who];
+ const head=`<div class="row-sb"><div class="mic"><i></i>Genome · ${nm} · ${LAB.g.size} genes</div><div class="seg" role="group" aria-label="Edit or pin">${[['edit','Edit'],['pin','Pin']].map(([k,l])=>`<button data-act="rtmode" data-m="${k}" aria-pressed="${LAB.mode===k}">${l}</button>`).join('')}</div></div>`;
+ const keyl=`<div class="lg" style="margin-top:14px"><span><i style="background:var(--well)"></i>Everyone</span><span><i style="background:var(--card);box-shadow:inset 0 0 0 1.3px var(--coral)"></i>Added for ${nm==='Base'?'this person':nm}</span><span><i style="box-shadow:inset 0 0 0 1px var(--ink-3)"></i>Safety</span><span><i style="outline:1px dashed var(--ink-3);outline-offset:-1px"></i>In the registry</span></div>`;
+ const patch=L?`<div class="row-sb"><div class="mic"><i${L.refused?'':' style="background:var(--lav)"'}></i>Patch ${L.n} · ${L.refused?'refused':L.undo?'undone':'applied'}</div>${LAB.hist.length?'<button class="link mute" style="min-height:0;padding:0;font-size:14px" data-act="rtundo">Undo</button>':''}</div><pre class="code">${L.ops.map(([v,n])=>`<b>${v}</b>${' '.repeat(Math.max(1,15-v.length))}${esc(n)}`).join('\n')}</pre><ul class="ck ckl">${CKS.map(c=>`<li>${c}</li>`).join('')}</ul><p class="sm rtmsg" style="margin-top:12px">${L.msg}</p>`
+  :`<div class="mic"><i style="background:var(--lav)"></i>Patch · waiting</div><p class="sm" style="margin-top:10px">Tap a gene to write a patch. Dashed genes are in the registry and can be added; anything in the genome can be removed, except the safety rules. ${LAB.mode==='pin'?'Pin mode: tap a gene to pin it.':''}</p><ul class="ck ckl">${CKS.map(c=>`<li>${c}</li>`).join('')}</ul>`;
+ return `<section class="stack"><div class="card">${head}<div style="margin-top:16px">${strandX(LAB.g,LAB.pins,{act:'rtgene',born:L&&!L.refused?L.add:[]})}</div>${keyl}</div><div class="card">${patch}</div></section>
+<section class="stack"><div class="card"><div class="row-sb"><div><div class="mic"><i></i>Budget · this week</div><div class="fig-n">${LAB.wk} of 1</div></div><div class="row-sb" style="gap:8px"><button class="btn sm" data-act="rtreset">Reset</button></div></div><p class="sm" style="margin-top:10px">Visible changes this week. The phone’s History tab shows every patch as the app’s change log.</p></div></section>`}
+function labGene(k){const G=LAB.g,x=GK[k],on=G.has(k),add=[],rm=[],note=[];
+ if(LAB.mode==='pin'){if(!on)return;const p=LAB.pins.has(k);p?LAB.pins.delete(k):LAB.pins.add(k);LAB.n++;LAB.last={n:LAB.n,ops:[[p?'unpin':'pin',x.n]],ck:CKS.map(()=>'ok'),add:[],msg:p?`${x.n} is free to change again.`:`${x.n} is pinned. Genome will leave it as it is until you unpin it.`};LAB.log.unshift({t:`${p?'Unpinned':'Pinned'} ${x.n}`,ly:[x.l],s:'ok',sl:p?'Unpinned':'Pinned',d:'now'});labPanel();rtLive();return}
+ if(x.l==='Program'){if(on){LAB.n++;LAB.last={n:LAB.n,ops:[['set_program',x.n]],ck:['ok','ok','ok','ok','ok'],add:[],refused:true,msg:'A genome always runs one program. Pick another to switch.'};labPanel();return}
+  GC.forEach(([j,l])=>{if(l==='Program'&&G.has(j))rm.push(j)});add.push(k)}
+ else if(!on){x.dep.forEach(d=>{if(!G.has(d)){add.push(d);note.push(`${GK[d].n} came with it`)}});add.push(k)}
+ else{rm.push(k);GC.forEach(([j])=>{if(G.has(j)&&GK[j].dep.includes(k)){rm.push(j);note.push(`${GK[j].n} left with it`)}})}
+ const vis=[...add,...rm].some(j=>GK[j].l==='Screens'),safe=rm.some(j=>GK[j].lock),pin=rm.find(j=>LAB.pins.has(j)),over=vis&&LAB.wk>=1,refused=safe||!!pin;
+ const ops=x.l==='Program'?[['set_program',x.n]]:[...add.map(j=>[OPV[GK[j].l][0],GK[j].n]),...rm.map(j=>[OPV[GK[j].l][1],GK[j].n])];
+ LAB.n++;LAB.last={n:LAB.n,ops,add:refused?[]:add,refused,ck:['ok','ok',safe?'no':'ok',over?'wt':'ok',pin?'no':'ok'],
+  msg:safe?'Refused. Safety rules are the same for everyone, and stay.':pin?`Refused. ${GK[pin].n} is pinned. Switch to Pin and tap it to unpin.`:`${note.length?note.join('. ')+'. ':''}${over?'Applied here. In the app this would wait for Monday: one visible change a week.':vis?'Applied. The phone rebuilt from the registry.':'Applied. Nothing on screen moved; the genome changed underneath.'}`};
+ if(refused){labPanel();return}
+ add.forEach(j=>G.add(j));rm.forEach(j=>{G.delete(j);LAB.pins.delete(j)});if(vis)LAB.wk++;
+ const ly=[...new Set([...add,...rm].map(j=>GK[j].l))],ent={t:x.l==='Program'?`Program: ${x.n}`:`${on?'Removed':'Added'} ${x.n}`,ly,s:'ok',sl:'Applied',d:'now'};LAB.log.unshift(ent);LAB.hist.push({add,rm,vis,ent});
+ const w=add.find(j=>['Screens'].includes(GK[j].l)||j==='hold');if(add.length||rm.length)LAB.scr=seen(add[add.length-1]||rm[0]);if(LAB.scr==='train'&&!G.has('glance')&&(G.has('hold')&&add.includes('hold')))LAB.ks=Math.max(LAB.ks,5);
+ labPanel();
+ if(w&&GK[w].l==='Screens'&&!RM.matches){rtLive({wire:w},{out:rm});setTimeout(()=>rtLive({born:[w]}),760)}else rtLive({born:add},{out:rm})}
+function labUndo(){const h=LAB.hist.pop();if(!h)return;h.add.forEach(j=>LAB.g.delete(j));h.rm.forEach(j=>LAB.g.add(j));if(h.vis)LAB.wk=Math.max(0,LAB.wk-1);h.ent.s='un';h.ent.sl='Undone';LAB.n++;
+ LAB.last={n:LAB.n,undo:true,ops:[...h.rm.map(j=>[OPV[GK[j].l][0],GK[j].n]),...h.add.map(j=>[OPV[GK[j].l][1],GK[j].n])],add:h.rm,ck:CKS.map(()=>'ok'),msg:'Undone. Back to exactly how it was, and the change log says so.'};labPanel();rtLive({born:h.rm},{out:h.add})}
+/* ---------- a month of Sam: four loops on one timeline, scrubbed day by day ---------- */
+const M0=new Date(2026,10,10).getTime(),mday=d=>shiftDays(M0,d-1),MTD=new Set([1,3,5,8,10,12,15,17,19,22,24,26,29,31]);
+const LOOPS=[['set','In the set','On the phone','var(--lav)'],['after','After a session','Haiku 5.5','var(--rose)'],['week','Each week','Sonnet 5.5','var(--coral)'],['re','Restructure','Opus 5.5','var(--ink)'],['you','You','Every visible change','var(--ink-2)']];
+const PROPK='Your knee came up in 2 of your last 3 session notes. A knee check after each squat set would let the weight hold when it flares.',PROPR='The knee read 4 or more before two sessions. A readiness check first on Today would catch it before the warm-up.';
+const MEV=[{d:1,lp:'you',t:'First run: four answers',b:'Squat 100 kg by June, a left knee that aches after deep squats, three mornings a week before work. The first genome is built from them.',add:['goal','m_goal','m_knee','m_am','p2'],rm:['p1'],s:'ok',sl:'Built'},
+ {d:3,lp:'after',t:'Knee noted after squats',b:'Thursday’s note named the knee. Saved to memory; nothing on screen changed.',s:'no',sl:'Saved'},
+ {d:5,lp:'after',t:'Knee again, 2 of 3 sessions',b:'A pattern, not yet a plan. The session loop leaves it for the weekly read.',s:'no',sl:'Saved'},
+ {d:6,lp:'week',t:'Proposed: a knee check',b:'The weekly read turns the pattern into one proposal, shown on Today with a wireframe and two buttons.',prop:PROPK,s:'sh',sl:'Shown'},
+ {d:8,lp:'you',t:'Sam said Try it',b:'The field, the PainScale and the rule arrive together, as one patch through the five checks.',add:['knee','pain','hold'],s:'ok',sl:'Approved',scr:'train',close:1},
+ {d:10,lp:'set',t:'Knee 5 on set 2',b:'The rule fired on the phone, mid-session, with no model involved. Squat holds at 92.5 kg next time.',s:'ok',sl:'Fired',scr:'train',ks:5},
+ {d:13,lp:'week',t:'Proposed: readiness first',b:'The knee read high before two sessions. The weekly read proposes catching it before the warm-up.',prop:PROPR,s:'sh',sl:'Shown'},
+ {d:15,lp:'you',t:'Sam said Try it',b:'ReadinessCard moves to the top of Today, with the knee on it.',add:['ready'],s:'ok',sl:'Approved',close:1},
+ {d:20,lp:'week',t:'Proposed: a bigger rest timer',b:'Rest was skipped four times. Sam said Not now, so it will not come back for 8 weeks.',s:'no',sl:'Declined'},
+ {d:22,lp:'after',t:'Body map retired, in place',b:'Unopened for 21 days, so small enough to land in place, marked New, with Undo in reach.',rm:['body'],s:'ok',sl:'Applied'},
+ {d:22,lp:'you',t:'Sam pressed Undo',b:'The body map is back. The undo is in the change log, and the session loop learns from it.',add:['body'],s:'un',sl:'Undone'},
+ {d:24,lp:'you',t:'Sam pinned readiness',b:'A pin on the card. Genome will not move, change or remove it.',pin:'ready',s:'ok',sl:'Pinned'},
+ {d:27,lp:'week',t:'Your week, read',b:'The week comes back as one reading, and no proposal: nothing needed changing.',read:'Three sessions and 41 working sets. Squat went from 92.5 to 95 kg with the knee at 2 or under. Next: 97.5 kg, if the knee check stays under 4.',s:'no',sl:'Read'},
+ {d:29,lp:'re',t:'Block 2 written',b:'Four weeks of sessions, one restructure: squat heavy on Tuesday, lighter on Saturday, 97.5 kg to start. Shown first, then kept.',add:['p3'],rm:['p2'],s:'ok',sl:'Approved'},
+ {d:31,lp:'set',t:'Knee 2, squat at 97.5 kg',b:'Today. The check read low, so the plan held and nothing fired.',s:'ok',sl:'Kept',scr:'train',ks:2}];
+const LABM={day:31,play:0};
+function mState(day){const g=new Set(WHO.base),pins=new Set();let prop=null;const evs=MEV.filter(e=>e.d<=day);
+ for(const e of evs){(e.rm||[]).forEach(k=>g.delete(k));(e.add||[]).forEach(k=>g.add(k));if(e.pin)pins.add(e.pin);if(e.prop)prop=e.prop;if(e.close||(e.lp==='week'&&!e.prop))prop=null}
+ const today=MEV.filter(e=>e.d===day),last=today[today.length-1]||{},log=evs.filter(e=>e.sl!=='Saved'&&e.sl!=='Read').slice().reverse().map(e=>{const ly=[...new Set([...(e.add||[]),...(e.rm||[]),...(e.pin?[e.pin]:[])].map(k=>GK[k].l))];return{t:e.t,ly:ly.length?ly:[LOOPS.find(z=>z[0]===e.lp)[1]],s:e.s,sl:e.sl,d:fmtD(mday(e.d))}});
+ const wk=weekStart(mday(day)),vis=evs.filter(e=>weekStart(mday(e.d))===wk&&e.s!=='un'&&[...(e.add||[]),...(e.rm||[])].some(k=>GK[k].l==='Screens')).length;
+ return {g,pins,today,log,wk:vis,o:{g,pins,who:'month',id:'month',scr:last.scr||'today',ks:last.ks??2,kn:2,prop:last.scr?null:prop,read:last.read||null,log,wk:vis}}}
+DRAW.month=(W,H,d,c)=>{const N=31,LW=Math.max(...LOOPS.map(([,l])=>tw(up(l),10.5)))+24,T=42,B=44,base=H-B,X=i=>LW+8+(i+.5)/N*(W-LW-14),gp=(base-T)/LOOPS.length,LY={};LOOPS.forEach(([k],j)=>LY[k]=T+gp*(j+.5));
+ c.xs=Array.from({length:N},(_,i)=>X(i));const si=c.hover??c.def??N-1,sx=c.xs[si],id=c.id,cw=(W-LW-14)/N;let s='',ev='',tk='',wl='';
+ LOOPS.forEach(([k,l,,col])=>{const y=f1(LY[k]);s+=`<line class="gl" x1="${LW}" x2="${W}" y1="${y}" y2="${y}"/><circle cx="3.5" cy="${y}" r="3.5" style="fill:${col}"/><text class="lane" x="13" y="${y}">${up(l)}</text>`});
+ for(let i=0;i<N;i++){const t=mday(i+1);if(new Date(t).getDay()===1)wl+=`<line class="gl dash" x1="${f1(X(i)-cw/2)}" x2="${f1(X(i)-cw/2)}" y1="${T-10}" y2="${base}"/>`;const on=MTD.has(i+1);tk+=`<line class="drs${on?'':' fut'}" x1="${f1(X(i))}" x2="${f1(X(i))}" y1="${f1(base+6)}" y2="${f1(base+(on?18:10))}"${on?` style="stroke:${i===si?'var(--ink)':'color-mix(in srgb,var(--ink) 40%,transparent)'}"`:''}/>`}
+ const seen={};for(const e of MEV){const i=e.d-1,k=e.lp,n=seen[i+k]=(seen[i+k]||0)+1,x=X(i)+(n-1)*Math.min(7,cw*.4),y=LY[k],col=LOOPS.find(z=>z[0]===k)[3];
+  ev+=k==='you'?`<circle cx="${f1(x)}" cy="${f1(y)}" r="${i===si?5.5:4.2}" style="fill:var(--card);stroke:var(--ink);stroke-width:1.6"/>`:`<circle cx="${f1(x)}" cy="${f1(y)}" r="${i===si?6:4.6}" style="fill:${col}"/>`}
+ const evs=MEV.filter(e=>e.d===si+1),lab=evs.length?evs[0].t+(evs.length>1?` +${evs.length-1}`:''):'No change',dc=evs.length?LOOPS.find(z=>z[0]===evs[0].lp)[3]:'var(--ink-3)';
+ if(c.cb&&si!==c.shown){c.shown=si;queueMicrotask(()=>c.cb(si))}
+ return `<svg viewBox="0 0 ${W} ${H}"><defs>${blur(id+'g',6)}</defs><rect x="${f1(sx-cw/2-2)}" y="${T-14}" width="${f1(cw+4)}" height="${f1(base-T+14)}" rx="${f1(Math.min(9,cw/2+2))}" style="fill:var(--lav);opacity:.22" filter="url(#${id}g)"/>${wl}${s}${tk}
+<line class="mkr" x1="${f1(sx)}" x2="${f1(sx)}" y1="27" y2="${f1(base)}"/>${ev}${rdg(sx,13,lab,W,dc)}${pill(sx,H-11,up(`Day ${si+1} · ${fmtD(mday(si+1))}`),W,'chip')}</svg>`};
+function monthShow(si){const day=si+1;LABM.day=day;const M=mState(day),f=$('#mfig');if(f){f.textContent=`Day ${day}`;const sb=$('#msub');if(sb)sb.textContent=`${fmtDate(mday(day))} · ${MTD.has(day)?'trained':'rest day'}`}
+ const born=M.today.flatMap(e=>[...(e.add||[]),...(e.pin?[e.pin]:[])]),side=$('#mside');
+ if(side){side.innerHTML=`<section class="stack"><div class="card">${M.today.length?M.today.map(e=>{const L=LOOPS.find(z=>z[0]===e.lp);return `<div class="mev"><div class="row-sb"><span class="lp"><i style="background:${L[3]}${e.lp==='you'?';background:var(--card);box-shadow:inset 0 0 0 1.6px var(--ink)':''}"></i>${L[1]} · ${L[2]}</span><span class="tag xs ${e.s}">${e.sl}</span></div><b>${esc(e.t)}</b><p class="sm">${esc(e.b)}</p>${e.add||e.rm||e.pin?`<pre class="code">${[...(e.add||[]).map(k=>[OPV[GK[k].l][0],GK[k].n]),...(e.rm||[]).map(k=>[OPV[GK[k].l][1],GK[k].n]),...(e.pin?[['pin',GK[e.pin].n]]:[])].map(([v,n])=>`<b>${v}</b>${' '.repeat(Math.max(1,15-v.length))}${esc(n)}`).join('\n')}</pre>`:''}</div>`}).join(''):`<div class="mev"><span class="lp"><i style="background:var(--ink-3)"></i>Quiet day</span><b>${MTD.has(day)?'Sam trained. Nothing changed.':'Rest. Genome reads, and waits.'}</b><p class="sm">Most days look like this. The app changes rarely, and only with a reason.</p></div>`}</div>
+<div class="card"><div class="mic"><i></i>Sam’s genome · day ${day}</div><div style="margin-top:14px">${strandX(M.g,M.pins,{ro:true,born})}</div></div></section>`;mount(side)}
+ rtPaint($('#mph'),M.o,{fast:true});const ph=$('#mph');if(ph)for(const k of born)ph.querySelectorAll(`[data-g="${k}"]`).forEach(e=>e.classList.add('born'))}
+function monthPlay(){const el=$('[data-ch="month"]'),b=$('#mplay'),c=CH.month;if(!el||!c)return;if(LABM.play){clearTimeout(LABM.play);LABM.play=0;if(b)b.textContent='Play the month';return}
+ if(b)b.textContent='Pause';if((c.def??30)>=30)c.def=-1;const step=()=>{if(!el.isConnected){LABM.play=0;return}c.def=Math.min(30,(c.def??-1)+1);c.hover=null;drawCh(el);const ev=MEV.some(e=>e.d===c.def+1);
+  if(c.def>=30){LABM.play=0;if(b)b.textContent='Play the month';return}LABM.play=setTimeout(step,ev?1500:380)};step()}
+function labMount(root){const mp=$('#mph',root);if(mp&&!mp._scr)mp._scr=mState(LABM.day).o.scr;const el=$('[data-ch="month"]',root),c=CH.month;if(el&&c&&!el._lab){el._lab=1;el.addEventListener('pointerup',()=>{if(c.hover!=null)c.def=c.hover});el.addEventListener('pointerdown',()=>{if(LABM.play)monthPlay()});el.addEventListener('keydown',()=>setTimeout(()=>{if(c.hover!=null)c.def=c.hover}))}
+ const ph=$('#rtph',root);if(ph&&!ph._lab){ph._lab=1;ph._scr=LAB.scr;ph.addEventListener('click',e=>{const a=e.target.closest('.nav a');if(!a)return;e.preventDefault();e.stopPropagation();const v=a.dataset.v,s=v==='workout'?'train':v==='history'?'changes':v==='today'?'today':null;if(s&&s!==LAB.scr){LAB.scr=s;rtLive()}},true)}}
+/* ---------- input without a chat: Genome asks with a card already filled in, you correct it with a tap, and the answer reaches the agent as facts, never a transcript ---------- */
+const SVGI=p=>`<svg class="si" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const IC={chk:SVGI('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),min:SVGI('<path d="M6.5 12h11"/>'),clock:SVGI('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),bar:SVGI('<path d="M4 9.5v5M7.5 6.5v11M16.5 6.5v11M20 9.5v5M7.5 12h9"/>'),pulse:SVGI('<path d="M3 12h4l2.2-5 4.6 10 2.2-5H21"/>'),timer:SVGI('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5M9.5 3h5"/>'),send:SVGI('<path d="M12 18.5V6M6.8 11.2 12 6l5.2 5.2"/>'),plus:SVGI('<path d="M12 6v12M6 12h12"/>')};
+const IC_=(g,h,cls='')=>`<div class="card${cls?' '+cls:''}" data-g="${g}">${h}</div>`,IS_=(...c)=>`<section class="stack">${c.filter(Boolean).join('')}</section>`;
+const agl=(ctx,t)=>`<div class="agl"><span class="agm">${ICON.logo}</span><span class="mic">Genome · ${ctx}</span></div><p class="agt">${t}</p>`;
+const ywB=q=>`<div class="yw"><span class="mic">You wrote</span><q>${esc(q)}</q></div>`;
+const askBar=live=>live?`<form class="askb" data-g="ask" data-inf="f"><label class="af"><input name="q" data-fk="fq" placeholder="Something else" autocomplete="off" maxlength="140" aria-label="Tell Genome something"><button class="snd" type="submit" aria-label="Send">${IC.send}</button></label></form>`
+ :`<div class="askb" data-g="ask"><button class="ab" data-act="in" data-x="ask" aria-label="Something else">${IC.plus}</button><button class="af" data-act="in" data-x="ask"><span>Something else</span><i class="snd">${IC.send}</i></button></div>`;
+/* a word in the sentence that is a control: dotted when Genome guessed it, lavender once you changed it, coral when it is still missing */
+const tokB=(k,s,key,D,cap)=>{const d=D[key],v=s.tok[key],ms=v==null,op=s.open===key,ed=!ms&&d.g!=null&&v!==d.g;let t=ms?d.ph:d.fmt?d.fmt(v):v;if(cap)t=t[0].toUpperCase()+t.slice(1);
+ return `<button class="tok${op?' on':''}${ed?' ed':''}${ms?' ms':''}${s.sw===key?' sw':''}" data-act="in" data-x="tok" data-k="${k}" data-t="${key}" data-fk="${k}t${key}" aria-expanded="${op}" aria-label="${esc(d.lab+': '+(ms?'not set':t))}. Change">${esc(t)}</button>`};
+const optC=(k,s,key,D)=>{const d=D[key],cur=s.tok[key];return IC_('opt',`<div class="mic"><i style="background:var(--lav)"></i>${esc(d.g==null?'You didn’t say. Yours to pick':d.why)}</div>${d.pain
+ ?`<div class="pnr" style="margin-top:12px">${Array.from({length:11},(_,i)=>`<button class="${LK.zn(i)}${i===cur?' on':''}" data-act="in" data-x="opt" data-k="${k}" data-t="${key}" data-v="${i}" data-fk="${k}o${i}" aria-label="${i} of 10" aria-pressed="${i===cur}">${i}</button>`).join('')}</div>`
+ :`<div class="opl">${d.o.map(v=>`<button data-act="in" data-x="opt" data-k="${k}" data-t="${key}" data-v="${esc(v)}" data-fk="${k}o${esc(v)}" aria-pressed="${v===cur}"><span>${esc(d.fmt?d.fmt(v):v)}</span>${v===d.g?'<em>Guess</em>':''}${v===cur?IC.chk:''}</button>`).join('')}</div>`}`)};
+/* the button row names what will happen; on commit the other button folds away and the primary says what happened */
+const inBtns=(k,s,sec,pri,{done='',stk=0,dis=0}={})=>{const m=s.ph==='merge',P=`<button class="btn pri${m?' dn':''}" data-act="in" data-x="go" data-k="${k}" data-v="pri" data-fk="${k}pri"${dis&&!m?' disabled':''}>${m?IC.chk+esc(done):esc(pri)}</button>`,Q=`<button class="btn" data-act="in" data-x="go" data-k="${k}" data-v="sec" data-fk="${k}sec"${m?' tabindex="-1" aria-hidden="true"':''}>${esc(sec)}</button>`;
+ return `<div class="btns${stk?' stk':' iq'}${m?' cm':''}">${stk?P+Q:Q+P}</div>`};
+function rcpCard(k,s){const r=s.rc,un=r.un,ttl=un?(r.ul?'Nothing sent':'Undone'):r.t,sub=un?(r.ul?'Stopped before it reached Genome.':'Back as it was. The change log keeps both.'):r.live?`Applies in ${r.n} s`:r.f,again=un||r.skip||(!r.live&&r.nu);
+ return IS_(IC_('rcp',`<div class="rcp"><span class="ri${un||r.skip?' un':''}${r.fresh?' pop':''}">${un||r.skip?IC.min:IC.chk}</span><div><b>${esc(ttl)}</b><small>${esc(sub)}</small></div>${again?`<button class="ubtn" data-act="in" data-x="again" data-k="${k}" data-fk="${k}ag">Again</button>`:`<button class="ubtn" data-act="in" data-x="undo" data-k="${k}" data-fk="${k}u">${r.live?'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/></svg>':''}Undo</button>`}</div>`))}
+/* the six moments, in Sam's app */
+const TA={eff:{lab:'Effort',o:['easy','about right','hard','too much'],g:'hard',why:'Guessed from set 3: 4 of 5 reps'},where:{lab:'Where',o:['my left knee','my right knee','my lower back'],g:'my left knee',why:'You named it in 2 of your last 3 notes'},
+ pain:{lab:'Reading',pain:1,g:2,ph:'? of 10',fmt:v=>`${v} of 10`,why:'Your readiness check said 2 this morning'},time:{lab:'Saturday',o:['30 min','45 min','the usual hour','no time'],g:'the usual hour',why:'Saturdays have run 58 min on average'}};
+const OB=[{k:'kc',t:'Knee check after each set',s:'Squat holds when it reads 4 or more',c:'1 new part',btn:'Try the knee check',done:'Arrives Tuesday',rt:'Knee check arrives Tuesday',pv:'A knee scale after each squat set. At 4 or more, the weight holds next time.',ops:[['add_field','Set.knee_pain'],['add_component','PainScale after Set'],['add_rule','knee 4+: hold squat']]},
+ {k:'box',t:'Box squat for two weeks',s:'Same weight, the same depth every rep',c:'1 swap',btn:'Try box squats',done:'Starts Tuesday',rt:'Box squats start Tuesday',pv:'The lift swaps on Tuesdays for two weeks. Sets and weight stay.',ops:[['set_program','back squat to box squat, 2 wk']]},
+ {k:'hold',t:'Hold squat at 92.5 kg',s:'Until the knee reads under 3',c:'Nothing new',btn:'Hold at 92.5 kg',done:'Held at 92.5 kg',rt:'Squat holds at 92.5 kg',pv:'Nothing new on screen. The kg column stays put until the knee reads under 3.',ops:[['set_prop','squat.load 92.5 until knee < 3']]}];
+const wrw=(c='')=>`<div class="wr${c}">${'<i></i>'.repeat(5)}</div>`,wfB=k=>`<div class="wf" aria-hidden="true">${k==='box'?'<div class="nw nh"><i></i><i></i></div>':''}${wrw()}${wrw()}${k==='kc'?`<div class="nw">${'<i></i>'.repeat(11)}</div>`:''}${wrw(k==='hold'?' hk':'')}</div>`;
+const SQ=[['Sat 7 Nov',87.5,1],['Tue 10 Nov',90,2],['Sat 14 Nov',90,1],['Tue 17 Nov',92.5,2],['Sat 21 Nov',95,2],['Tue 24 Nov',95,4],['Sat 28 Nov',95,5],['Tue 1 Dec',95,4]];
+const MD=[['am','Trains before work','3 of your last 4 sessions were after 6 pm'],['db','Dumbbells at home','Not used in 6 weeks'],['knee','Left knee, deep squats','In 5 session notes'],['goal','Squat 100 kg by June','Your goal, from first run'],['sun','No gym on Sundays','From first run']];
+const FE=[{k:'time',ic:'clock',lab:v=>v==='Evening'?'6:30 PM':v+' AM',g:'6:30',o:['6:00','6:30','7:00','Evening'],st:'Before work',note:'Your usual: before work, three mornings a week.'},
+ {k:'kg',ic:'bar',lab:v=>`Squat ${v} kg × 5`,g:'97.5',o:['95','97.5','100'],st:'+2.5 kg',note:'Last time: 95 × 5 with the knee at 2.'},
+ {k:'kc',ic:'pulse',lab:v=>v==='On'?'Knee check after each set':'No knee check this time',g:'On',o:['On','Off'],st:'On',note:'The pain rule stays on either way. It is the same for everyone.'},
+ {k:'len',ic:'timer',lab:()=>'52 min',st:'Fits your hour',note:'If time runs short, lunges drop first.'}];
+const TF={pain:{where:{lab:'Where',o:['my left knee','my right knee','my lower back'],why:'From what you wrote'},pain:{lab:'Reading',pain:1,ph:'? of 10',fmt:v=>`${v} of 10`,why:'From what you wrote'}},
+ time:{mins:{lab:'Time',o:['20 min','30 min','45 min','the usual hour'],why:'Rounded from what you wrote'},day:{lab:'Day',o:['Tuesday','Thursday','Saturday'],ph:'a day you pick',why:'From what you wrote'}},
+ upper:{n:{lab:'How many',o:['one','two'],why:'Starting small'},what:{lab:'What',o:['pull-ups and rows','bench and rows','arms and shoulders'],why:'Your back has had the least work'},day:{lab:'Day',o:['Thursday','Saturday'],why:'Your lightest day'}}};
+const SUG=['knee’s sore today, maybe a 5','only 30 min on saturday','can we add more upper body'];
+const fpv=s=>{const r=s.r,t=s.tok;if(r.kind==='pain'){const v=t.pain;return v==null?{c:'Pick a number and Genome will plan around it.',l:'Pick a number',dis:1}:v>=7?{c:'Squat comes out of today. Upper body runs as planned.',l:'Plan around it',d:'Planned around it',t:'Today runs without squat',f:'The safety rule did this. It is the same for everyone.'}:v>=4?{c:'Squat holds at 92.5 kg today. Set 3 is yours to skip.',l:'Hold squat today',d:'Held at 92.5 kg',t:'Squat holds at 92.5 kg today',f:'Your knee rule fired. Nothing else changes.'}:{c:'Under 4, so today runs as planned.',l:'Note it',d:'Noted',t:'Noted for today',f:'The plan holds.'}}
+ if(r.kind==='time'){const m=t.mins,c=m==='the usual hour'?'Nothing needs to change.':m==='45 min'?'Lunges drop. The rest stays.':'Genome trims it to squat and one accessory.';return t.day?{c,l:`Plan ${t.day}`,d:`${t.day} planned`,t:`${t.day}: ${m}`,f:c}:{c,l:'Pick a day',dis:1}}
+ if(r.kind==='upper')return {c:'That is a program change, so it goes to Monday’s weekly read with its reasons.',l:'Propose it',d:'Sent to Monday',t:'Waiting for Monday’s read',f:'It comes back as a card with a preview.'};
+ return {c:'I’ll keep it as a note for tonight’s read. If it needs a change, it comes back as a card to tap.',l:'Keep the note',d:'Kept',t:'Kept as a note',f:'Read tonight, with your session.'}};
+const IND={
+ a:{ctx:'after legs',say:()=>'How did legs go? I filled in what your sets told me.',
+  view:(s,k)=>IS_(IC_('sent',`<p class="sent">Squat felt ${tokB(k,s,'eff',TA)}, ${tokB(k,s,'where',TA)} read ${tokB(k,s,'pain',TA)}, and on Saturday I have ${tokB(k,s,'time',TA)}.</p>`),s.open?optC(k,s,s.open,TA):'',IC_('btns',inBtns(k,s,'Not now','Save note',{done:'Saved'}))),
+  pri:()=>({t:'Note saved',f:'Read tonight, with your sets.'}),sec:()=>({skip:1,t:'Not now',f:'Genome won’t ask about this session again.'}),
+  heard:s=>({ops:[['set_memory',`squat felt: ${s.tok.eff}`,s.tok.eff===TA.eff.g?'guessed':'you'],['set_memory',`${s.tok.where.slice(3)}: ${s.tok.pain} of 10`,s.tok.where===TA.where.g&&s.tok.pain===TA.pain.g?'guessed':'you'],['set_memory',`saturday: ${s.tok.time}`,s.tok.time===TA.time.g?'guessed':'you']],to:'Read after the session by Haiku 5.5. Three facts, no transcript.'})},
+ b:{ctx:'weekly read',say:()=>'Your knee read 4 or more twice this week. Three ways to handle it. I picked the one that keeps squat moving.',
+  view:(s,k)=>{const o=OB.find(x=>x.k===s.sel);return IS_(IC_('rad',`<div class="rad" role="radiogroup" aria-label="Ways to handle the knee">${OB.map(x=>`<button role="radio" aria-checked="${x.k===s.sel}" tabindex="${x.k===s.sel?0:-1}" data-act="in" data-x="rad" data-k="${k}" data-v="${x.k}" data-fk="${k}r${x.k}"><span><b>${x.t}${x.k==='kc'?' <span class="tag xs un">My pick</span>':''}</b><small>${x.s}</small><em>${x.c}</em></span><i class="rdo${s.pop===x.k?' pop':''}"></i></button>`).join('')}</div>`),
+   IC_('prev',`<div class="mic"><i></i>Preview · Train, set 2</div><div style="margin-top:10px">${wfB(o.k)}</div><p class="sm" style="margin-top:10px">${o.pv}</p>`),IC_('btns',inBtns(k,s,'Not now',o.btn,{done:o.done,stk:1})))},
+  pri:s=>{const o=OB.find(x=>x.k===s.sel);return {t:o.rt,f:'In your change log. It’s this week’s one visible change.'}},sec:()=>({skip:1,t:'Not now',f:'Genome won’t propose this again for 8 weeks.'}),
+  heard:s=>({ops:[...OB.find(x=>x.k===s.sel).ops,['reason','knee 4+ in 2 of last 3 sessions'],['checks','5 of 5 passed']],to:'Proposed by the weekly read, Sonnet 5.5. It lands only when you tap.'})},
+ c:{ctx:'squat',say:()=>'Squat has held at 95 kg for three sessions. The knee looks like the reason.',
+  view:(s,k)=>{const x=s.sel!=null?SQ[s.sel]:null,bars=`<div class="bars" role="group" aria-label="Squat top set, last 8 sessions">${SQ.map(([d,w,kn],i)=>`<button class="${kn>=4?'hi':''}" style="height:${Math.round(16+(w-85)/10*68)}px" data-act="in" data-x="bar" data-k="${k}" data-v="${i}" data-fk="${k}b${i}" tabindex="${i===(s.sel??SQ.length-1)?0:-1}" aria-pressed="${i===s.sel}" aria-label="${d}: ${w} kg, knee ${kn}"></button>`).join('')}</div><div class="bxl" aria-hidden="true">${SQ.map(([d])=>`<i>${d[0]}</i>`).join('')}</div>`;
+   return IS_(IC_('ev',`<div class="row-sb" style="align-items:flex-end"><div class="fig-n" style="margin:0">95<small> kg</small></div><span class="mic"><i></i>3 sessions flat</span></div><div class="evd"><div>${bars}</div><p class="evn">${x?`<b class="${x[2]>=4?'':'lo'}">Knee ${x[2]}</b>${x[0]} · ${x[1]} × 5`:'<b>Knee 4, 5 and 4</b>on the last three squat days.'}</p></div>`),IC_('btns',inBtns(k,s,'Keep at 95 kg','Deload a week',{done:'Next week at 85 kg',stk:1})))},
+  pri:()=>({t:'Deload week starts Tuesday',f:'Squat at 85 kg for a week, then back to 95 kg.'}),sec:()=>({t:'Squat stays at 95 kg',f:'The knee check still holds it when it flares.'}),
+  heard:s=>s.rc&&s.rc.v==='sec'?{ops:[['set_memory','keep squat at 95 kg'],['reason','your call, after the chart']],to:'Kept in memory, so the weekly read won’t ask again next week.'}:{ops:[['set_program','deload 1 wk, squat 85 kg'],['reason','flat 3 sessions; knee 4, 5, 4'],['checks','5 of 5 passed']],to:'Proposed by the weekly read, Sonnet 5.5. The chart is its reason.'}},
+ d:{ctx:'what I remember',say:()=>'Two things I remember look out of date. Tick what I should forget.',
+  view:(s,k)=>{const n=s.sel.size;return IS_(IC_('mem',`<div class="cbl" role="group" aria-label="What Genome remembers">${MD.map(([m,t,w])=>`<button role="checkbox" aria-checked="${s.sel.has(m)}" data-act="in" data-x="chk" data-k="${k}" data-v="${m}" data-fk="${k}c${m}"><span><b>${t}</b><small>${w}</small></span><i class="cbx${s.pop===m?' pop':''}">${IC.chk}</i></button>`).join('')}</div><p class="dsum"><b>${n}</b> to forget · Genome keeps ${MD.length-n}</p>`),IC_('btns',inBtns(k,s,'Keep all',n?`Forget ${n}`:'Nothing ticked',{done:`Forgot ${n}`,dis:!n})))},
+  pri:s=>({nu:1,t:`Forgot ${s.sel.size} thing${s.sel.size>1?'s':''}`,f:'Erased from this phone and from Genome’s server. This one can’t be undone.'}),sec:()=>({skip:1,t:'Kept everything',f:'Genome will check again in a month.'}),
+  heard:s=>({ops:s.sel.size?[...MD.filter(m=>s.sel.has(m[0])).map(m=>['forget',m[1].toLowerCase()]),['keeps',`${MD.length-s.sel.size} memories`]]:[['forget','nothing'],['keeps',`${MD.length} memories`]],to:'Memory layer only. Nothing on screen changes, and erasing is permanent after 5 s.'})},
+ e:{ctx:'Tuesday',say:()=>'Tuesday is legs, and it’s all set. Tap a line to change it.',
+  view:(s,k)=>{const ch=FE.filter(f=>f.o&&s.val[f.k]!==f.g).length;return IS_(IC_('plan',`<div class="frs">${FE.map(f=>{const v=s.val[f.k],ed=f.o&&v!==f.g,op=s.open===f.k;return `<div class="fr${op?' op':''}" data-g="fr${f.k}"><button data-act="in" data-x="row" data-k="${k}" data-v="${f.k}" data-fk="${k}w${f.k}" aria-expanded="${op}">${IC[f.ic]}<b>${esc(f.lab(v))}</b><em class="${ed?'ch':''}">${ed?'Changed':f.st}</em></button>${op?`<div class="fx">${f.o?`<div class="seg" role="group">${f.o.map(o=>`<button data-act="in" data-x="set" data-k="${k}" data-t="${f.k}" data-v="${o}" data-fk="${k}s${f.k}${o}" aria-pressed="${o===v}">${o}</button>`).join('')}</div>`:''}<p class="sm">${f.note}</p></div>`:''}</div>`}).join('')}</div>`),IC_('btns',inBtns(k,s,'Skip it',ch?`Save ${ch} change${ch>1?'s':''}`:'Looks right',{done:'Set for Tuesday'})))},
+  pri:s=>({t:'Tuesday is set',f:`${FE[0].lab(s.val.time)} · squat ${s.val.kg} kg`}),sec:()=>({t:'Tuesday skipped',f:'Thursday picks up the squat. The week still counts.'}),
+  heard:s=>{const c=FE.filter(f=>f.o&&s.val[f.k]!==f.g);return s.rc&&s.rc.v==='sec'?{ops:[['skip','tue, legs'],['move','squat to thu']],to:'Session settings only. The genome itself does not change.'}:{ops:c.length?c.map(f=>['set_prop',`tue.${f.k}: ${f.g} to ${s.val[f.k]}`]):[['confirm','tue, legs, as planned']],to:'Session settings only. The genome itself does not change.'}}},
+ f:{ctx:'something else',say:s=>s.ph==='read'?'Reading what you wrote.':s.r?'Here’s what I took from that.':'Tell me anything. I answer with a card you can check, not a reply to read.',
+  view:(s,k)=>{if(!s.r)return `<div class="sugg" data-g="sugg">${SUG.map(q=>`<button class="chip" data-act="in" data-x="sug" data-k="${k}" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div>`;
+   if(s.ph==='read')return ywB(s.q)+IS_(IC_('sent',`<div class="mic"><i class="rdg"></i>Reading on this phone</div><div class="skl" aria-hidden="true"><i style="width:92%"></i><i style="width:74%"></i><i style="width:48%"></i></div>`),IC_('btns',`<div class="btns iq skb" aria-hidden="true"><i></i><i></i></div>`));
+   const r=s.r,D=r.defs,P=fpv(s);
+   const sent=r.kind==='pain'?`${tokB(k,s,'where',D,1)} reads ${tokB(k,s,'pain',D)} today.`:r.kind==='time'?`I have ${tokB(k,s,'mins',D)} on ${tokB(k,s,'day',D)}.`:r.kind==='upper'?`Add ${tokB(k,s,'n',D)} upper day: ${tokB(k,s,'what',D)}, on ${tokB(k,s,'day',D)}.`:'Nothing to change right now.';
+   return ywB(s.q)+IS_(IC_('sent',`<p class="sent">${sent}</p><p class="sm" style="margin-top:12px">${P.c}</p>`),s.open?optC(k,s,s.open,D):'',IC_('btns',inBtns(k,s,r.kind==='note'?'Drop it':'Not now',P.l,{done:P.d,dis:P.dis})))},
+  pri:s=>{const P=fpv(s);return {t:P.t,f:P.f}},sec:()=>({skip:1,t:'Dropped',f:'Nothing was kept.'}),
+  heard:s=>{const r=s.r,t=s.tok;if(s.ph==='read')return {ops:[['reading','on this phone'],['sent','nothing yet']],to:'Nothing leaves the phone until you tap.'};if(!r)return {ops:[['waiting','for something you type or tap']],to:'Typed text is read once on the phone, turned into a card, then dropped. No transcript is kept.'};
+   if(r.kind==='pain')return {ops:[['set_memory',`${t.where.slice(3)}: ${t.pain??'?'} of 10 today`],...(t.pain>=4?[['fires',t.pain>=7?'pain 4+ adds no load':'knee 4+: hold squat']]:[])],to:'Read once on the phone. Only these facts are kept.'};
+   if(r.kind==='time')return {ops:[['set_prop',`${t.day?t.day.slice(0,3).toLowerCase()+'.':''}length: ${t.mins}`],...(t.day?[]:[['needs','a day, before it can go']])],to:'Session settings only. Only these facts are kept.'};
+   if(r.kind==='upper')return {ops:[['propose','set_program, + upper day'],['detail',`${t.n}: ${t.what}, ${t.day}`],['to','Monday’s weekly read']],to:'A program change always goes through the weekly read and the five checks.'};
+   return {ops:[['set_memory',`note: "${s.q}"`]],to:'Kept as a note for tonight’s read. Nothing else.'}}}};
+const INI={a:()=>({ph:'ask',open:null,tok:{eff:'hard',where:'my left knee',pain:2,time:'the usual hour'}}),b:()=>({ph:'ask',sel:'kc'}),c:()=>({ph:'ask',sel:null}),d:()=>({ph:'ask',sel:new Set(['am','db'])}),e:()=>({ph:'ask',open:null,val:{time:'6:30',kg:'97.5',kc:'On'}}),f:()=>({ph:'ask',q:'',r:null,open:null,tok:{}})};
+const IN={};Object.keys(INI).forEach(k=>IN[k]=INI[k]());
+function inView(k){const s=IN[k],d=IND[k];return LK.ptop('<span class="sm">Squat 100 kg by June</span>')+agl(d.ctx,d.say(s))+(s.ph==='rcp'?(k==='f'&&s.q?ywB(s.q):'')+rcpCard(k,s):d.view(s,k))}
+function inHeard(k){const s=IN[k],r=s.rc,H=IND[k].heard(s),st=s.ph==='read'?['Reading','sh']:s.ph!=='rcp'?['Draft','']:r.un?['Undone','un']:r.skip?['Nothing sent','no']:r.live?['Sending','sh']:['Sent','ok'];
+ return `<div class="row-sb"><div class="mic"><i style="background:var(--lav)"></i>What Genome hears</div><span class="tag xs ${st[1]}">${st[0]}</span></div><div class="hops">${H.ops.map(([v,a,c])=>`<div><b>${esc(v)}</b><span>${esc(a)}</span>${c?`<em class="${c==='you'?'u':''}">${esc(c)}</em>`:''}</div>`).join('')}</div><p class="sm" style="margin-top:10px">${H.to}</p>`}
+/* the same liquid as the runtime: parts that leave shrink into their stack, new parts grow out of it, changed parts settle */
+/* o.fold: the whole stack becomes its receipt in one motion, no shrink-then-grow; o.focus, o.alt: where keyboard focus lands when its control is gone; o.after: runs once the new parts are in */
+function liquid(pc,html,o={}){const prev={};pc.querySelectorAll('[data-g]').forEach(e=>prev[e.dataset.g]=e.offsetHeight);const nx=new Set([...html.matchAll(/data-g="([^"]+)"/g)].map(m=>m[1])),ae=document.activeElement,inn=!!(ae&&pc.contains(ae)),fk=inn?ae.dataset.fk:null,st0=o.fold?pc.querySelector('.stack'):null,h0=st0?st0.offsetHeight:0;
+ const go=()=>{const y=pc.scrollTop;pc.innerHTML=html;mount(pc);pc.scrollTop=y;
+  if(inn){const f=[o.focus,fk].filter(Boolean).map(x=>pc.querySelector(`[data-fk="${CSS.escape(x)}"]`)).find(Boolean)||(o.alt&&pc.querySelector(o.alt));if(f)f.focus({preventScroll:true})}if(RM.matches)return;
+  const st=st0&&pc.querySelector('.stack'),c=st&&st.querySelector(':scope>.card');
+  pc.querySelectorAll('[data-g]').forEach(e=>{if(st&&st.contains(e))return;const g=e.dataset.g;if(!(g in prev))morph(tgt(e),1);else settle(e,prev[g])});
+  if(c){const h=c.offsetHeight;if(Math.abs(h-h0)>2){c.style.overflow='hidden';const an=c.animate([{height:h0+'px'},{height:h+'px'}],{duration:620,easing:'cubic-bezier(.25,1,.35,1)'});an.onfinish=an.oncancel=()=>{c.style.overflow=''}}
+   [...c.children].forEach(e=>e.animate([{opacity:0,filter:'blur(8px)',transform:'translateY(8px)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:480,delay:170,easing:'cubic-bezier(.25,1,.35,1)',fill:'backwards'}))}
+  if(o.after)o.after(pc)};
+ const lv=RM.matches?[]:Object.keys(prev).filter(g=>!nx.has(g)).flatMap(g=>[...pc.querySelectorAll(`[data-g="${g}"]`)]).filter(e=>!(st0&&st0.contains(e)));clearTimeout(pc._t);if(lv.length){lv.forEach(e=>morph(tgt(e),0));pc._t=setTimeout(go,290)}else go()}
+function inPaint(k,o){const p=$('#in-'+k);if(!p)return;liquid(p.querySelector('.pfc'),inView(k),o);const h=$('#inh-'+k);
+ if(h){const old=new Set([...h.querySelectorAll('.hops>div')].map(d=>d.textContent)),ot=(h.querySelector('.tag')||{}).textContent;h.innerHTML=inHeard(k);
+  if(!RM.matches){h.querySelectorAll('.hops>div').forEach(d=>{if(old.size&&!old.has(d.textContent))d.classList.add('nw')});const tg=h.querySelector('.tag');if(tg&&ot&&tg.textContent!==ot)tg.classList.add('pop')}}const s=IN[k];if(s.rc)s.rc.fresh=0;s.sw=null;s.pop=null}
+function inTick(k){const s=IN[k],r=s.rc;clearInterval(r.iv);r.iv=setInterval(()=>{if(IN[k]!==s||s.rc!==r||r.un){clearInterval(r.iv);return}r.n--;
+ if(r.n<=0){clearInterval(r.iv);r.live=false;inPaint(k,{alt:'.ubtn'});return}const sm=$(`#in-${k} .rcp small`);if(sm)sm.textContent=`Applies in ${r.n} s`},1000)}
+const FOLD=k=>({fold:1,focus:k+'u',alt:'.ubtn'});
+function inGo(k,v){const s=IN[k],d=IND[k];if(v==='sec'){const q=d.sec(s);s.ph='rcp';s.rc={...q,v,fresh:1,live:!q.skip,n:5};inPaint(k,FOLD(k));if(!q.skip)inTick(k);return}
+ const q=d.pri(s);s.ph='merge';inPaint(k);setTimeout(()=>{if(IN[k]!==s||s.ph!=='merge')return;s.ph='rcp';s.rc={...q,v,fresh:1,live:1,n:5};inPaint(k,FOLD(k));inTick(k)},RM.matches?250:950)}
+function inReset(k){const s=IN[k];if(s.rc)clearInterval(s.rc.iv);clearTimeout(s.rt);IN[k]=INI[k]();const i=$(`#in-${k} .indk input`);if(i)i.value='';inPaint(k,{alt:'[data-fk]'})}
+const NWD={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
+function inParse(q){const t=q.toLowerCase(),num=(()=>{const m=t.match(/\b(10|[0-9])\b(?!\s*(?:min|kg|am|pm))/);if(m)return +m[1];for(const w in NWD)if(new RegExp('\\b'+w+'\\b').test(t))return NWD[w];return null})(),
+ day=/\btue/.test(t)?'Tuesday':/\bthu/.test(t)?'Thursday':/\bsat/.test(t)?'Saturday':null,mm=t.match(/(\d+)\s*(?:min|mins|minutes|m)\b/);
+ if(/knee|shoulder|hip|hurt|sore|pain|ache|twinge/.test(t)||/back/.test(t)&&/tight|stiff/.test(t))return {kind:'pain',tok:{where:/right/.test(t)&&/knee/.test(t)?'my right knee':/back/.test(t)?'my lower back':'my left knee',pain:num},miss:num==null?'pain':null};
+ if(mm||/hour/.test(t)){const n=mm?+mm[1]:60,sn=[20,30,45,60].reduce((a,b)=>Math.abs(b-n)<Math.abs(a-n)?b:a);return {kind:'time',tok:{mins:sn===60?'the usual hour':sn+' min',day},miss:day?null:'day'}}
+ if(/upper|\barms?\b|chest|pull|push|bench|shoulders/.test(t))return {kind:'upper',tok:{n:'one',what:/bench|chest|push/.test(t)?'bench and rows':/\barm|shoulder/.test(t)?'arms and shoulders':'pull-ups and rows',day:day==='Saturday'?'Saturday':'Thursday'},miss:null};
+ return {kind:'note',tok:{},miss:null}}
+function inAsk(q){q=String(q||'').trim().slice(0,140);if(!q)return;const s=IN.f;if(s.rc)clearInterval(s.rc.iv);const r=inParse(q),D=TF[r.kind]||{};r.defs=Object.fromEntries(Object.entries(D).map(([key,d])=>[key,{...d,g:r.tok[key]??null}]));
+ clearTimeout(s.rt);Object.assign(s,{ph:'read',q,r,tok:{...r.tok},open:null,rc:null});inPaint('f');
+ s.rt=setTimeout(()=>{if(IN.f!==s||s.ph!=='read'||s.q!==q)return;s.ph='ask';s.open=r.miss;inPaint('f',{after:inRise})},RM.matches?200:820)}
+/* the parsed card arrives word by word: each control blurs in where the reading lines were */
+const inRise=pc=>{const sn=pc.querySelector('.sent');if(!sn)return;const E='cubic-bezier(.25,1,.35,1)';sn.animate([{opacity:0},{opacity:1}],{duration:360,easing:'ease-out',fill:'backwards'});
+ sn.querySelectorAll('.tok').forEach((t,i)=>t.animate([{opacity:0,filter:'blur(7px)'},{opacity:1,filter:'blur(0)'}],{duration:540,delay:140+i*130,easing:E,fill:'backwards'}));
+ pc.querySelectorAll('[data-g=btns] .btn,[data-g=sent] .sm').forEach(e=>e.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:420,delay:240,easing:E,fill:'backwards'}))};
+function inAct(el){const x=el.dataset.x,k=el.dataset.k,v=el.dataset.v,t=el.dataset.t,s=IN[k];
+ if(x==='ask'){if(!$('#in-f'))lpTo('input','f');const f=$('#in-f input');if(f){if(innerWidth<900)f.closest('figure').scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'center'});setTimeout(()=>f.focus({preventScroll:true}),RM.matches?0:480)}return}
+ if(x==='sug'){inAsk(v);return}if(!s)return;if(x==='again'){inReset(k);return}
+ if(x==='undo'){if(s.ph!=='rcp'||s.rc.un)return;clearInterval(s.rc.iv);s.rc.ul=s.rc.live;s.rc.un=1;s.rc.live=false;inPaint(k,{alt:'.ubtn'});return}
+ if(s.ph!=='ask')return;
+ if(x==='tok')s.open=s.open===t?null:t;else if(x==='opt'){s.tok[t]=t==='pain'?+v:v;s.open=null;s.sw=t}else if(x==='rad'){if(s.sel===v)return;s.sel=v;s.pop=v}
+ else if(x==='chk'){s.sel.has(v)?s.sel.delete(v):s.sel.add(v);s.pop=v}else if(x==='bar')s.sel=s.sel===+v?null:+v;else if(x==='row')s.open=s.open===v?null:v;else if(x==='set'){if(s.val[t]===v)return;s.val[t]=v}
+ else if(x==='go'){if(v==='pri'&&el.disabled)return;inGo(k,v);return}
+ inPaint(k,x==='opt'?{focus:k+'t'+t}:undefined)}
+document.addEventListener('submit',e=>{const f=e.target.closest&&e.target.closest('[data-inf]');if(!f)return;e.preventDefault();const i=f.querySelector('input');inAsk(i.value);i.value=''});
+document.addEventListener('keydown',e=>{const p=e.target.closest&&e.target.closest('.pfs.inp');if(!p)return;const k=p.id.slice(3),s=IN[k];if(!s||s.ph!=='ask')return;
+ if(e.key==='Escape'&&s.open!=null){e.preventDefault();const t=s.open;s.open=null;inPaint(k,{focus:k+(k==='e'?'w':'t')+t});return}
+ const g=e.target.closest('[role=radiogroup],.bars'),m={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!g||!m)return;e.preventDefault();
+ const b=[...g.querySelectorAll('button')],n=b[(b.indexOf(e.target)+m+b.length)%b.length];n.focus();n.click()});
+/* Watch: a finger plays the moment on the phone, the way the reference videos do. Touching the phone hands it back to you */
+const WB=on=>on?`<svg class="si" viewBox="0 0 24 24" aria-hidden="true"><rect x="7.5" y="7.5" width="9" height="9" rx="2" fill="currentColor" stroke="none"/></svg>Stop`:`<svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.8v10.4a.8.8 0 0 0 1.2.7l8.3-5.2a.8.8 0 0 0 0-1.4L9.7 6.1a.8.8 0 0 0-1.2.7z" fill="currentColor" stroke="none"/></svg>Watch`;
+const IWS={a:[['t','[data-t=eff]'],['t','[data-x=opt][data-v="about right"]'],['w',350],['t','[data-t=pain]'],['t','[data-x=opt][data-v="3"]'],['w',450],['t','[data-v=pri]'],['w',2600]],
+ b:[['t','[data-x=rad][data-v=box]'],['w',900],['t','[data-x=rad][data-v=hold]'],['w',900],['t','[data-v=pri]'],['w',2600]],
+ c:[['t','[data-x=bar][data-v="5"]'],['w',800],['t','[data-x=bar][data-v="0"]'],['w',800],['t','[data-v=pri]'],['w',2600]],
+ d:[['t','[data-x=chk][data-v=db]'],['w',600],['t','[data-v=pri]'],['w',2100],['t','[data-x=undo]'],['w',1600]],
+ e:[['t','[data-x=row][data-v=time]'],['t','[data-x=set][data-v=Evening]'],['w',300],['t','[data-x=row][data-v=time]'],['w',450],['t','[data-v=pri]'],['w',2600]],
+ f:[['t','input'],['k','only 20 min this week'],['t','.snd'],['w',1500],['t','[data-x=opt][data-v=Thursday]'],['w',500],['t','[data-v=pri]'],['w',2600]]};
+const IW={};
+function inWatch(k,b){if(IW[k]){IW[k].end();return}const ph=$('#in-'+k),S=IWS[k];if(!ph||!S)return;const pc=ph.querySelector('.pfc'),f=document.createElement('i'),z=ms=>new Promise(r=>setTimeout(r,ms));
+ f.className='fing';f.setAttribute('aria-hidden','true');ph.appendChild(f);
+ const run={on:1,end(){if(!run.on)return;run.on=0;delete IW[k];f.classList.remove('on');setTimeout(()=>f.remove(),300);ph.removeEventListener('pointerdown',stop,true);ph.removeEventListener('keydown',stop,true);if(b.isConnected){b.classList.remove('on');b.innerHTML=WB(0);b.setAttribute('aria-label',b.dataset.l)}}},
+  stop=e=>{if(e.isTrusted)run.end()},ok=()=>run.on&&ph.isConnected;
+ ph.addEventListener('pointerdown',stop,true);ph.addEventListener('keydown',stop,true);IW[k]=run;b.classList.add('on');b.innerHTML=WB(1);b.setAttribute('aria-label','Stop');
+ const at=el=>{const R=ph.getBoundingClientRect(),r=el.getBoundingClientRect(),q=R.width/ph.offsetWidth||1;return [(r.left-R.left+r.width/2)/q,(r.top-R.top+r.height/2)/q]},put=(x,y)=>{f.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`},
+  tap=async sel=>{const el=ph.querySelector(sel);if(!el)return;let [x,y]=at(el);if(pc.contains(el)&&(y>ph.clientHeight-140||y<70)){pc.scrollBy({top:y-ph.clientHeight/2,behavior:RM.matches?'auto':'smooth'});await z(420);[x,y]=at(el)}
+   put(x,y);f.classList.add('on');await z(RM.matches?80:600);if(!ok())return;f.classList.remove('tp');void f.offsetWidth;f.classList.add('tp');await z(150);if(!ok())return;if(el.matches('input'))el.focus({preventScroll:true});else el.click();await z(560)};
+ (async()=>{const fg=ph.closest('figure').getBoundingClientRect();if(fg.top<0||fg.bottom>innerHeight)ph.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});
+  inReset(k);pc.scrollTop=0;f.style.transition='none';put(ph.clientWidth/2,ph.clientHeight-70);void f.offsetWidth;f.style.transition='';await z(800);
+  for(const [op,a] of S){if(!ok())break;if(op==='t')await tap(a);else if(op==='w')await z(a);else{const inp=ph.querySelector('input');if(!inp)break;f.classList.remove('on');for(const ch of a){if(!ok())break;inp.value+=ch;await z(40+Math.random()*60)}await z(350)}}
+  run.end()})()}
+/* ---------- the lab as user flows: every idea is a flow of screens, shown one at a time on a canvas with its notes beside it, Prev and Next through the steps ---------- */
+const LP={f:'first',i:0,shut:false,alt:false};
+try{const s=JSON.parse(sessionStorage.getItem('orbit-lab-at')||'null');if(s&&s.f){LP.f=s.f;LP.i=+s.i||0}}catch(e){}
+const LPI=(d,c='')=>`<svg class="lpic${c?' '+c:''}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const LPV={br:LPI('<circle cx="6.5" cy="5.5" r="2"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="17.5" cy="7.5" r="2"/><path d="M6.5 7.5v9M17.5 9.5c0 5-5.5 4.2-10.2 7.6"/>'),ly:LPI('<path d="m12 4 8 4.2-8 4.2-8-4.2z"/><path d="m4 12.2 8 4.2 8-4.2"/><path d="m4 16.2 8 4.2 8-4.2"/>'),cv:LPI('<path d="m9.5 6 6 6-6 6"/>','cv'),l:LPI('<path d="M19 12H5m6-6-6 6 6 6"/>'),r:LPI('<path d="M5 12h14m-6-6 6 6-6 6"/>'),sb:LPI('<rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><path d="M9.5 4.5v15"/>')};
+function lpFlows(){
+ const {st,ptop,kick,pain,row,shd,rowB,exh,gn,btns,toast,sheetIn,say,seg,rdy,sess,wf,ins}=LK;
+ const G={base:[['Schema',['Set.weight','Set.reps','Set.rest']],['Screens',['Insight','SessionOrb','BodyMap','WeekDots']],['Rules',['rest timer','pain 4+ adds no load','dizzy: stop']],['Memory',['nothing yet']]],
+  sam:[['Schema',['Set.weight','Set.reps','+Set.knee_pain','+Goal.squat']],['Screens',['+ReadinessCard','SessionOrb','+PainScale','BodyMap']],['Rules',['rest timer','pain 4+ adds no load','+knee 4+: hold squat']],['Memory',['+left knee, deep squats','+100 kg by June']]],
+  jo:[['Schema',['Set.weight','Set.reps','+Session.cap 20']],['Screens',['Insight','SessionOrb','+GlanceTimer','-BodyMap']],['Rules',['rest timer','+cap at 20 min','+drop accessories first']],['Memory',['+three kids','+dumbbells at home']]]};
+ const CL=[['Readiness first on Today',['Screens'],'sh','Shown','10 Dec'],['Knee check after squat sets',['Schema','Screens'],'ok','Approved','3 Dec'],['Knee 4 or more holds squat',['Rules'],'ok','Approved','3 Dec'],['Accessories moved to the end',['Screens'],'un','Undone','26 Nov'],['A bigger rest timer',['Screens'],'no','Declined','19 Nov'],['Trains before work',['Memory'],'ok','Approved','14 Nov']];
+ const sqTrain=(p2,extra=[])=>st(exh('squat'),['setc',shd+row('1','90 × 5','92.5','5')+row('2','90 × 5','92.5','5')+p2+row('3','90 × 5','92.5','5',0)],...extra);
+ const strand=g=>`<section class="stack"><div class="card"><div class="mic"><i></i>Its genome</div><div style="margin-top:12px">${gn(g)}</div></div></section>`;
+ /* P: a phone screen, C: a part on its own card, I: a working input phone */
+ const P=(id,t,n,body,o={})=>({id,t,n,pick:!!o.pick,dev:()=>{const v=o.v===undefined?'today':o.v;return `<figure class="pf"><div class="pfw"><div class="pfs${v===null?' bare':''}" inert>${PFB}<div class="pfc">${body()}</div>${v!==null?navAt(v,o.live||''):''}${o.over?o.over():''}</div></div></figure>`},side:o.side||(()=>'')});
+ const C=(id,t,n,body,o={})=>({id,t,n,pick:!!o.pick,card:1,dev:()=>`<figure class="pf lpc"><section class="stack"><div class="card">${body()}</div></section></figure>`,side:o.side||(()=>'')});
+ const I=(k,t,n,pick)=>({id:k,t,n,pick:!!pick,inp:k,dev:()=>`<figure class="pf"><div class="pfw"><div class="pfs inp" id="in-${k}">${PFB}<div class="pfc">${inView(k)}</div><div class="indk">${askBar(k==='f')}</div></div></div></figure>`,side:()=>`<div class="inh" id="inh-${k}">${inHeard(k)}</div>`});
+ const RULES=[['It guesses first','Every answer arrives filled in from your sets, notes and readings. You only touch what is wrong.'],['Words are controls','Tap a word in the sentence to see the other options, and why Genome chose this one.'],['The button says what happens','Try the knee check, Forget 2, Hold at 92.5 kg. Never OK, never Submit.'],['Done folds into a receipt','One line with Undo. Erasing memory is the one thing that can’t be undone, so it waits 5 seconds.'],['Typing is the fallback','Anything typed comes back as a card to check. Genome keeps the facts, not the text.']];
+ const C1=[
+ {id:'first',l:'First run',d:'Consent comes before anything leaves the phone. Then four questions, asked one at a time, and the first genome is built from the answers.',s:[
+  P('consent','Consent','What stays, what is sent and how to take it back, before the first question.',()=>`<div class="onb">${ptop()}<div class="mid"><h1 class="h1 vh">Your training stays yours</h1>${st(...[['<rect x="6.5" y="2.75" width="11" height="18.5" rx="3"/><path d="M10.5 18h3"/>','Stays on this phone','Every set, weight, note and answer.'],['<rect x="4.75" y="10.5" width="14.5" height="10.25" rx="2.75"/><path d="M8.25 10.5V7.75a3.75 3.75 0 0 1 7.5 0v2.75"/>','Sent, encrypted','A weekly summary. Never your name.'],['<path d="M9 13.5 4.75 9.25 9 5"/><path d="M4.75 9.25h9.5a5 5 0 0 1 0 10H10.5"/>','Yours to take back','Erase it all, any time.']].map(([g,t,d])=>`<div class="prom"><span class="glw">${SVGI(g)}</span><div><h3 class="h3">${t}</h3><p class="p">${d}</p></div></div>`))}</div><div class="acts"><div class="btns"><button class="btn">Phone only</button><button class="btn pri">Allow</button></div></div></div>`,{v:null}),
+  P('q2','Question 2 of 4','One question per screen, answer chips for speed, your own words when the chips are wrong.',()=>`<div class="onb">${ptop(`<div style="width:104px">${fdots([{l:'1',on:1},{l:'2',on:1},{l:'3'},{l:'4'}],{r:11,gap:6})}</div>`)}<div class="mid"><h1 class="h1 vh">What has gone wrong before?</h1>${st(`<div class="chips menu">${['Knee','Lower back','Shoulder','Ran out of time','Lost interest','Nothing yet'].map((c,i)=>`<button class="chip"${i?'':' aria-pressed="true"'}>${c}</button>`).join('')}</div><div class="typd">left knee aches after deep squats, the day after mostly</div>`)}</div><div class="acts"><div class="btns"><button class="btn">Skip</button><button class="btn pri">Next</button></div></div></div>`,{v:null}),
+  P('built','Your first genome','The answers come back as the app’s first parts, each one something Sam can read and change.',()=>`<div class="onb">${ptop()}<div class="mid"><h1 class="h1 vh">All set</h1>${st(...[['<path d="M4 9.5v5M7.5 6.5v11M16.5 6.5v11M20 9.5v5M7.5 12h9"/>','Squat 100 kg by June','Goal'],['<path d="M3 12h4l2.2-5 4.6 10 2.2-5H21"/>','Left knee, after deep squats','Aches'],['<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v3.5M15.5 3.5v3.5"/>','Tue and Sat, before work','About 50 minutes']].map(([g,t,d])=>`<div class="prom"><span class="glw">${SVGI(g)}</span><div><h3 class="h3">${t}</h3><p class="p">${d}</p></div></div>`))}</div><div class="acts"><div class="btns"><button class="btn">Edit answers</button><button class="btn pri">Go to Today</button></div></div></div>`,{v:null})]},
+ {id:'input',l:'Input without a chat',d:'Genome does not wait for you to type. It says one sentence, shows a card already filled in with its best guess, and you fix what is wrong with a tap. Each answer reaches the agent as a few facts or a patch, never a transcript, so it can be checked, shown and undone.',w:'<b>Build A, B and the receipt first.</b> The sentence is the session note and the pick is the weekly proposal: the two inputs the loops need from day one. C and E reuse their parts. D ships with consent, since it is how you see and erase what Genome remembers. F ships last, because it only works once there are sentences and picks to answer with.',s:[
+  C('rules','Five rules for input','Every screen in this flow follows them. The phones after this one work: tap them, or press Watch.',()=>`<div class="mic"><i></i>Five rules for input</div><div class="rules">${RULES.map(([t,d],i)=>`<div><span>0${i+1}</span><b>${t}</b><p>${d}</p></div>`).join('')}</div>`),
+  I('a','A · The sentence','After a session. The note is already written; tap a word to change it.',1),
+  I('b','B · The pick','The weekly proposal. Three ways, one picked, and the button names what will happen.',1),
+  I('c','C · The evidence','When Genome wants to change the plan, the reason is a chart you can tap, not a paragraph.'),
+  I('d','D · The checklist','Memory review. Genome ticks what looks stale; the count and the button follow your taps.'),
+  I('e','E · The plan','The next session as facts. Tap a line to open it in place; edits turn the button into Save.'),
+  I('f','F · Typed, then structured','The fallback. Type anything, or tap a suggestion; the answer is a card to check, not a reply.')]},
+ {id:'after',l:'After a session',d:'The loops after training: a check-in while the session is fresh, and once a week, the week read back with at most one change for the next.',s:[
+  P('checkin','Check-in, in the summary','Two questions in the finish sheet. Answers feed tonight’s read, never a change mid-session.',()=>ptop()+st(ins('Leg day fits best today.')),{over:()=>sheetIn(`<div class="mic"><i></i>Leg day · done</div><h2 class="h2" style="margin-top:10px">Two quick ones</h2><div class="wkst" style="margin:16px 0 18px">${stat('48 min','Time')}${stat('5.2 t','Volume')}${stat('14','Sets')}</div><p class="lbl">How did the knee feel?</p>${pain(2,'')}<p class="lbl" style="margin-top:12px">Anything else?</p><div class="chips menu" style="margin-top:8px">${['Felt strong','Short on time','Too easy','Too hard'].map((c,i)=>`<button class="chip"${i?'':' aria-pressed="true"'}>${c}</button>`).join('')}</div><button class="btn pri wide" style="margin-top:18px">Done</button>`)}),
+  P('week','Your week, read','Sunday night the week comes back as one reading, and at most one proposal for the week ahead.',()=>ptop()+st(kick(ICON.ins,'Your week, read')+`<p class="p" style="margin-top:12px">Three sessions and 41 working sets. Squat went from 92.5 to 95 kg with the knee at 2 or under. Tuesday: 97.5 kg, if the knee check stays under 4.</p>`,`<div class="wkst">${stat('3','Workouts')}${stat('41','Sets')}${stat('2','Knee, at most')}</div>`,`<a class="scr"><span><b>One change for next week</b><span class="sm">Readiness first on Today</span></span><span class="arrow" aria-hidden="true">→</span></a>`)+st(sess('Leg day','Squat 97.5 kg','',120)))]},
+ {id:'change',l:'A change arrives',d:'Genome may change one visible thing a week, and each change carries its reason and a way back. Here are three ways for Sam’s knee check to arrive.',w:'<b>Pick A.</b> It shows the change before it happens, in the place Sam already reads each morning. B is the detail behind A’s “Try it” for anything that adds a field. C is for later: once someone has said yes to a few changes, small moves can land in place.',s:[
+  P('card','A · A card on Today','It comes in where the daily insight lives, draws the change as a wireframe, and costs one tap either way.',()=>ptop()+st(kick(ICON.gene,'A change for you')+`<p class="p" style="margin-top:12px">Your knee came up in 3 of your last 5 session notes. A knee check after each squat set would let the weight hold when it flares.</p>`,`${wf}<p class="sm" style="margin-top:10px">After each set of back squat.</p>${btns('Not now','Try it')}<p class="sm center" style="margin-top:12px">1 of 1 changes this week · undo any time</p>`)+st(sess('Leg day','Back squat first','')),{pick:true}),
+  P('ba','B · Before and after','A sheet with the change drawn in full and the evidence under it. Clearest, but it takes the screen.',()=>ptop()+st(ins('Leg day fits best today.'),sess('Leg day','Back squat first','')),{over:()=>sheetIn(`<h2 class="h2">Add a knee check?</h2><div style="margin-top:14px">${seg(['Before','After'],1)}</div><div class="ba">${row('1','90 × 5','92.5','5')}${pain(2,'Knee',1)}</div><div class="mic" style="margin-top:16px"><i></i>Why · last 5 sessions</div><div style="margin-top:10px;max-width:230px">${fdots([{l:'18'},{l:'21',on:1},{l:'25',on:1},{l:'28'},{l:'2',on:1}],{r:15})}</div><p class="sm" style="margin-top:8px">Lit days are the notes that named your knee.</p>${btns('Not now','Add it')}`)}),
+  P('inplace','C · In place, with undo','It simply appears, marked New, with Undo in reach. Fast, but a first change should never be a surprise.',()=>ptop('<span class="sm num">Started 6:32</span>')+sqTrain(pain(2,'Knee',1)),{v:'',live:'12:40',over:()=>toast('Added a knee check','Undo')})]},
+ {id:'why',l:'Why is this here?',d:'Anything Genome added can be asked about, undone or pinned. Pins are how a person says: leave this alone.',w:'<b>Build all three.</b> They are one promise from three sides: a reason on every part, one list of every change, and a pin that holds.',s:[
+  P('hold','Press and hold','Hold any part Genome added. The sheet says where it came from and what it has done, then offers Remove or Pin.',()=>sqTrain(pain(2)),{v:'',live:'18:40',over:()=>sheetIn(`${kick(ICON.gene,'Knee check')}<p class="p" style="margin:10px 0 14px">Added on 3 Dec, when you said yes to it on Today.</p>${say([['From your notes','Knee named in 3 of 5 sessions'],['What it has done','Held squat at 92.5 kg on 8 Dec'],['What it changed','Schema, a screen and a rule']])}${btns('Remove it','Pin it')}<p class="sm center" style="margin-top:12px">Pinned parts stay as they are until you unpin them.</p>`)}),
+  P('log','History · App changes','Every change in one list, newest first: what changed, which layer, and what you did with it. This week’s budget sits on top.',()=>ptop('<span class="sm">6 changes</span>')+`<h1 class="h1 vh">History</h1><div style="margin:2px 4px 16px">${seg(['Workouts','App changes'],1)}</div>`+st(`<div class="row-sb" style="align-items:flex-start"><div><div class="mic"><i></i>Budget · this week</div><div class="fig-n">1 of 1</div></div><span class="tag xs">Next on Mon</span></div><p class="sm" style="margin-top:10px">One visible change a week, at most.</p>`,`<div class="clg">${CL.map(([t,ls,s,sl,d])=>`<div><b>${t}</b><span class="tag xs ${s}">${sl}</span><small>${ls.map(l=>`<span>${l}</span>`).join('')}${d}</small></div>`).join('')}</div>`),{v:'history'}),
+  P('pinned','Pinned','A pinned card wears a small pin. Genome will not move, change or remove it, and says so once.',()=>ptop()+st(rdy(true),sess('Leg day','Squat 95 kg','',120)),{over:()=>toast('Pinned. It stays as it is.','Undo')})]},
+ {id:'genome',l:'Your genome',d:'The page behind the Turn mark: what Genome knows about Sam and what it has built. Two ways to draw it.',w:'<b>Pick B, with A’s strand as its header.</b> People correct a list; the strand is what tells them this app is theirs. Export and Erase everything sit at the foot of the page.',s:[
+  P('strand','A · The strand','The app drawn as its four layers, with what Genome added lit coral. Tap a gene to see why it is there.',()=>ptop('<span class="sm">31 days</span>')+`<h1 class="h1 vh">Your genome</h1>`+st(`<div class="mic"><i></i>Training for · back squat</div><div class="fig-n">100 kg</div><p class="sm" style="margin:8px 0 12px">By June. 95 kg now, from 85 in November.</p>${meter(17)}`,gn(G.sam)),{v:''}),
+  P('list','B · A plain list','The same genome as rows to read and correct. Nothing to learn.',()=>ptop()+`<h1 class="h1 vh">Your genome</h1><p class="p lede" style="margin-bottom:16px">What Genome knows and has built for you.</p>`+st(`<div class="rws">${[['Training for','Squat 100 kg by June'],['What has gone wrong','Left knee, after deep squats'],['When you train','Tue and Sat, before work'],['Equipment','Full gym'],['Rules','1 of yours, 2 for safety'],['Pinned','Ready today?']].map(([t,d])=>`<a class="scr"><span><b>${t}</b><span class="sm">${d}</span></span><span class="arrow" aria-hidden="true">→</span></a>`).join('')}</div>`),{v:'',pick:true})]}];
+ const C2=[
+ {id:'live',l:'The runtime, live',d:'One renderer, any genome. Pick a person, then edit the genome beside the phone: every edit is a patch, every patch runs the five checks, and the phone rebuilds from the registry.',s:[
+  {id:'live',t:'One phone, any genome',n:'A real phone screen, not a picture: its nav, knee scales and Exit all work. Tap the knee scales to run Sam’s rules.',works:1,wide:1,dev:()=>`<figure class="pf"><div class="pfw"><div class="pfs${LAB.scr==='train'&&LAB.g.has('glance')?' bare':''}" id="rtph">${rtShell(liveO())}</div></div></figure>`,side:()=>`<div class="rtbar" id="rtbar">${rtBar()}</div><div id="rtpan">${rtPanel()}</div>`}]},
+ {id:'month',l:'A month of Sam',d:'Thirty-one days, four loops. Rules fire on the phone mid-set, a small model reads each session, a larger one reads each week, and the largest restructures once a month. Sam decides every visible change.',s:[
+  {id:'month',t:'Sam’s phone, day by day',n:'Drag along the month, or play it. The phone is drawn by the same runtime, from the genome as it stood that day.',works:1,wide:1,dev:()=>`<figure class="pf"><div class="pfw"><div class="pfs" id="mph" inert>${rtShell(mState(LABM.day).o)}</div></div></figure>`,side:()=>`<section class="stack"><div class="card"><div class="row-sb" style="align-items:flex-start"><div><div class="mic"><i></i>Sam · 10 Nov to 10 Dec</div><div class="fig-n" id="mfig">Day ${LABM.day}</div><p class="sm" id="msub" style="margin-top:8px">&nbsp;</p></div><button class="btn sm" id="mplay" data-act="mplay">Play the month</button></div>
+<div style="margin-top:14px">${(()=>{const h=ch('month','month',{},252,`A month of Sam's app: ${MEV.length} events across four loops and Sam's own choices, from first run on 10 Nov to 10 Dec`);CH.month.def=LABM.day-1;CH.month.cb=monthShow;return h})()}</div>
+<div class="lg" style="margin-top:12px">${LOOPS.map(([k,l,m,col])=>`<span><i style="border-radius:50%;${k==='you'?'background:var(--card);box-shadow:inset 0 0 0 1.6px var(--ink)':`background:${col}`}"></i>${l} · ${m}</span>`).join('')}<span><i style="width:2px;height:12px;border-radius:1px;background:color-mix(in srgb,var(--ink) 40%,transparent)"></i>Trained</span></div></div></section><div id="mside"></div>`}]},
+ {id:'two',l:'Same runtime, three apps',d:'Base is what everyone opens on day one. Sam and Jo are the same app a month later. Beside each phone is its genome, with what Genome added for that person rimmed in coral.',s:[
+  P('base','Base · Today','The insight, the orb and the week. Nothing about the person yet.',()=>ptop()+st(ins('Your back hasn’t been trained in 5 days. Pull day fits best today.'),sess('Pull day','Back, biceps · about 50 min',btns('Other routine','Start pull',22),150))+st(`<div class="row-sb"><h2 class="h3">This week</h2><span class="sm">4 week streak</span></div><div style="margin-top:14px">${fdots('MTWTFSS'.split('').map((l,i)=>({l,on:i===0||i===2,ring:i===3,fut:i>3})))}</div>`),{side:()=>strand(G.base)}),
+  P('sam','Sam · Today','A sore left knee and a squat goal for June. The knee check comes first, before the session.',()=>ptop('<span class="sm">Squat 100 kg by June</span>')+st(rdy(),sess('Leg day','Squat 95 kg, up 2.5 · knee check after each set',btns('Other routine','Start legs'),120)),{side:()=>strand(G.sam)}),
+  P('jo','Jo · Today','Twenty minutes, three kids. One button, and the body map is gone: Jo never opened it.',()=>ptop('<span class="sm">20 min</span>')+st(ins('Two of three sessions done. Today is full body, 20 minutes.'),sess('Full body','3 exercises · 20 min','<button class="btn pri wide" style="margin-top:22px">Start 20 min</button>',150))+st(`<div class="row-sb"><h2 class="h3">This week</h2><span class="sm">2 of 3</span></div><div style="margin-top:14px">${fdots([{l:'1',on:1},{l:'2',on:1},{l:'3',ring:1}])}</div>`),{side:()=>strand(G.jo)})]},
+ {id:'renders',l:'One change, three renders',d:'The agent never draws pixels. It writes intent, the checks pass a wireframe, and the runtime renders the finished part from the registry.',s:[
+  C('intent','Intent','What the agent writes: a short patch with its reason and its cost against the week.',()=>`<div class="mic"><i></i>Patch 14 · proposed</div><pre class="code"><b>add_field</b>     Set.knee_pain 0..10
+<b>add_component</b> PainScale after SetRow
+<b>add_rule</b>      knee ≥ 4: hold squat
+<b>reason</b>        knee in 3 of 5 notes
+<b>budget</b>        1 of 1 this week</pre>`),
+  C('wire','Wireframe','What the five checks pass, and what a proposal shows: structure only, the change dashed in coral.',()=>`<div class="mic"><i></i>Checks · 5 of 5</div><div style="margin-top:12px">${wf}</div><ul class="ck"><li>Fits the schema</li><li>Uses a registry part</li><li>Keeps the safety rules</li><li>Within this week’s budget</li><li>Leaves pinned parts alone</li></ul>`),
+  C('done','Finished','What Sam sees: the runtime’s own PainScale, in the app’s colours and type.',()=>`<div class="mic"><i></i>Rendered</div><div style="margin-top:12px">${shd}${row('1','90 × 5','92.5','5')}${pain(2)}${row('2','90 × 5','92.5','5',0)}</div>`)]},
+ {id:'parts',l:'New parts',d:'The agent can only build from parts the runtime knows. These are the first ones a genome asks for.',w:'<b>Pick PainScale A</b> for its first weeks: big targets, and it reads as part of the set. Once Sam logs it without thinking, the change log can offer B as a smaller version.',s:[
+  C('psa','PainScale A · a strip under the set','Eleven big targets on the effort ramp. One tap after the set; skip it and it stays empty.',()=>`${shd}${row('1','90 × 5','92.5','5')}${pain(3)}${row('2','90 × 5','92.5','5',0)}`,{pick:true}),
+  C('psb','PainScale B · a column in the row','Compact, and it sits where the eye already is. But a 0 to 10 number is fiddly with chalk on your hands.',()=>`<div class="srow k6 hd"><span class="c">Set</span><span>Previous</span><span class="c">kg</span><span class="c">Reps</span><span class="c">Knee</span><span></span></div>${rowB('1','90 × 5','92.5','5',2)}${rowB('2','90 × 5','92.5','5',5)}${rowB('3','90 × 5','92.5','5','',0)}`),
+  C('ready','ReadinessCard','Two or three taps before the session. It changes the plan only through rules you can see.',()=>`${rdy()}<p class="sm" style="margin:12px 4px 0">Good to go. Squat as planned, 95 kg.</p>`),
+  P('fires','Sam · a rule fires','The rule speaks once, in the card where it fired, and says what happens next.',()=>sqTrain(pain(5),[kick(ICON.gene,'Knee 5 on set 2')+`<p class="p" style="margin-top:10px">Squat stays at 92.5 kg next session. Set 3 is yours to skip.</p>`+btns('Skip set 3','Keep going',16)]),{v:'',live:'31:05'}),
+  P('glance','Jo · GlanceTimer','One exercise, one number, one button, readable from a mat across the room.',()=>`<div class="glance"><div class="row-sb"><span class="mic"><i></i>14 min left of 20</span><span class="sm">Exit</span></div><div style="margin:36px 0 30px">${orb(170,'',.3)}</div><div class="h1 center">Goblet squat</div><p class="p center" style="margin-top:8px">Set 2 of 3 · 12 reps · 16 kg</p><button class="btn pri wide xl" style="margin-top:28px">Done</button><p class="sm center" style="margin-top:14px">Next: push-up. Lunges drop if time runs short.</p></div>`,{v:null})]}];
+ const L=[{k:'use',l:'Journeys',d:'What Sam sees and does',ic:LPV.br,fl:C1},{k:'how',l:'How it works',d:'The runtime behind every screen',ic:LPV.ly,fl:C2}];
+ L.forEach(c=>c.fl.forEach(f=>f.c=c));return L}
+let LPF=null;
+const lpAll=()=>LPF||(LPF=lpFlows()),lpFl=()=>lpAll().flatMap(c=>c.fl);
+function lpCur(){const L=lpFl(),f=L.find(x=>x.id===LP.f)||L[0];LP.f=f.id;LP.i=Math.max(0,Math.min(f.s.length-1,LP.i|0));return {L,f,s:f.s[LP.i],k:L.indexOf(f)}}
+function lpNb(d){const {L,f,k}=lpCur(),i=LP.i+d;if(i>=0&&i<f.s.length)return {f:f.id,i,t:f.s[i].t};const g=L[k+d];return g?{f:g.id,i:d>0?0:g.s.length-1,t:g.l,flow:1}:null}
+const lpSeg=()=>{const {f}=lpCur();return lpAll().map(c=>`<button data-act="lch" data-c="${c.k}" data-lk="c:${c.k}" aria-pressed="${c===f.c}">${c.l}</button>`).join('')};
+function lpSide(){const {f:cf}=lpCur(),c=cf.c;
+ return `<div class="lpsh"><span class="lpgi">${c.ic}</span><div><b>${c.l}</b><small>${c.fl.length} flows · ${c.d}</small></div></div>
+<nav class="lpfl" aria-label="${c.l}">${c.fl.map(f=>{const on=f===cf,o=on&&!LP.shut,n=f.s.length;return `<div class="lpg${on?' on':''}"><button class="lpgh" data-act="lfold" data-f="${f.id}" data-lk="g:${f.id}"${on?` aria-expanded="${o}"`:''}><span class="lpgi">${LPV.br}</span><span class="lpgt"><b>${f.l}</b><small>${n} ${n>1?'screens':'screen'}</small></span>${LPV.cv}</button>${o?`<ol class="lpst">${f.s.map((s,i)=>`<li><button data-act="lgo" data-f="${f.id}" data-i="${i}" data-lk="s:${f.id}:${i}"${i<LP.i?' class="dn"':''}${i===LP.i?' aria-current="step"':''}><i></i><span>${s.t}</span>${s.pick?'<small class="pk">Pick</small>':s.inp||s.works?'<small>Works</small>':''}</button></li>`).join('')}</ol>`:''}</div>`}).join('')}</nav>
+<div class="lpleg"><div class="mic">Legend</div><div class="lpl"><span><i class="lpd"></i>The screen you are on</span><span><small class="pk">Pick</small>The one to build</span><span><small>Works</small>Try it on the phone</span><span><i class="lpr"></i>Added for this person</span></div></div>`}
+const lpCls=()=>{const {s}=lpCur();return s.wide?' wide':s.card?' card':''};
+const lpCrumb=()=>{const {f,s}=lpCur();return `<span>${f.c.l}</span>${LPV.cv}<span>${f.l}</span>${LPV.cv}<b>${s.t}</b>${s.inp||s.works?'<span class="tag xs">Works · try it</span>':''}`};
+function lpStage(){const {f,s}=lpCur(),n=f.s.length;
+ return `<div class="lpdev">${s.dev()}</div><div class="lpn"><div class="mic"><i></i>${f.l} · ${LP.i+1} of ${n}</div><h2 class="lpt">${s.t}${s.pick?' <span class="tag xs pk">Pick</span>':''}</h2><p class="lpnt">${s.n}</p>${s.inp?`<button class="wbtn" data-act="inw" data-k="${s.inp}" data-l="Watch ${s.t}" aria-label="Watch ${s.t}">${WB(0)}</button>`:''}${s.side()}${(()=>{const a=LP.i===0,z=LP.i===n-1&&f.w;return a||z?`<div class="lpi">${a?`<div><div class="mic">The idea</div><p>${f.d}</p></div>`:''}${z?`<div><div class="mic">What to build</div><p>${f.w}</p></div>`:''}</div>`:''})()}</div>`}
+function lpCtl(){const {f}=lpCur(),b=(o,d)=>o?`<button class="btn sm${d>0?' pri':''}" data-act="lgo" data-f="${o.f}" data-i="${o.i}" data-lk="${d>0?'nx':'pv'}" aria-label="${d>0?(o.flow?'Next idea':'Next'):(o.flow?'Previous idea':'Previous')}: ${o.t}">${d<0?LPV.l:''}<span class="lpw">${d>0?(o.flow?'Next idea':'Next'):(o.flow?'Previous idea':'Prev')}: ${o.t}</span><span class="lpy">${d>0?'Next':'Back'}</span>${d>0?LPV.r:''}</button>`:`<button class="btn sm" disabled data-lk="${d>0?'nx':'pv'}">${d>0?'End of the lab':'Start of the lab'}</button>`;
+ return b(lpNb(-1),-1)+`<div class="lpdots">${f.s.length>1?f.s.map((s,i)=>`<button data-act="lgo" data-f="${f.id}" data-i="${i}" data-lk="d:${i}"${i<LP.i?' class="dn"':''} aria-label="${s.t}"${i===LP.i?' aria-current="step"':''}></button>`).join(''):''}</div>`+b(lpNb(1),1)}
+const lpOpen=()=>innerWidth<900?LP.alt:!LP.alt;
+function lpTog(){const b=$('#lpto');if(!b)return;const o=lpOpen();b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Hide flows':'Show flows')}
+/* the device keeps its true size while it fits, and scales down on a short window rather than scroll */
+function lpFit(){const g=$('#lpstg'),d=g&&g.querySelector('.lpdev'),f=d&&d.firstElementChild;if(!f)return;f.style.transform='';d.style.width=d.style.height='';if(f.classList.contains('lpc'))return;
+ const m=innerWidth<900,cs=getComputedStyle(g),W=f.offsetWidth,H=f.offsetHeight,aw=g.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ah=g.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),s=m?Math.min(1,aw/W):Math.max(.6,Math.min(1,ah/H));
+ if(s<.995){f.style.transform=`scale(${s})`;f.style.transformOrigin='0 0'}d.style.width=W*s+'px';d.style.height=H*s+'px'}
+function lpPaint(mv){const app=$('#app');if(!app||!app.classList.contains('lab'))return;
+ const ae=document.activeElement,lk=ae&&ae.dataset?ae.dataset.lk:null;
+ for(const k in IW)IW[k].end();if(LABM.play){clearTimeout(LABM.play);LABM.play=0}
+ gro.disconnect();cho.disconnect();app.classList.toggle('alt',LP.alt);
+ $('#lps').innerHTML=lpSide();$('#lpseg').innerHTML=lpSeg();$('#lpcr').innerHTML=lpCrumb();const g=$('#lpstg');g.className='lpstg'+lpCls();g.innerHTML=lpStage();$('#lpctl').innerHTML=lpCtl();
+ mount(app);g.scrollTop=0;if(innerWidth<900)window.scrollTo({top:0,behavior:'auto'});lpFit();lpTog();lpSave();
+ if(lk){const t=$(`[data-lk="${CSS.escape(lk)}"]`);if(t&&!t.disabled)t.focus({preventScroll:true})}
+ const cur=innerWidth>=900&&$('#lps [aria-current]');if(cur)cur.scrollIntoView({block:'nearest'});
+ if(mv&&!RM.matches)[g.querySelector('.lpdev'),g.querySelector('.lpn')].forEach((e,j)=>e&&e.animate([{opacity:0,transform:`translateX(${mv*16}px)`,filter:'blur(6px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:480,delay:j*70,easing:'cubic-bezier(.25,1,.35,1)',fill:'backwards'}))}
+function lpSave(){try{sessionStorage.setItem('orbit-lab-at',JSON.stringify({f:LP.f,i:LP.i}))}catch(e){}}
+function lpTo(f,i){const {L,f:cf}=lpCur(),F=L.find(x=>x.id===f);if(!F)return;let n=typeof i==='string'?F.s.findIndex(s=>s.id===i):+i;n=Math.max(0,Math.min(F.s.length-1,n||0));
+ if(F===cf&&n===LP.i){if(innerWidth<900&&LP.alt){LP.alt=false;lpPaint(0)}return}
+ const a=L.indexOf(cf),b=L.indexOf(F),mv=b>a||b===a&&n>LP.i?1:-1;LP.f=F.id;LP.i=n;LP.shut=false;if(innerWidth<900)LP.alt=false;lpPaint(mv)}
+function vLab(){lpCur();setTimeout(()=>{lpFit();lpTog();const c=innerWidth>=900&&$('#lps [aria-current]');if(c)c.scrollIntoView({block:'nearest'})});
+ return `<header class="lph"><a class="logo" href="#today" aria-label="Back to Genome">${ICON.logo}</a><div class="lphn"><b>Genome lab</b><small>Ideas for the app that rebuilds itself, as user flows</small></div><span class="sp"></span><div class="seg lpseg" id="lpseg" role="group" aria-label="Chapters">${lpSeg()}</div><a class="lpsy" href="#system">UI system</a><button class="lpto" id="lpto" data-act="lside" aria-expanded="true" aria-label="Hide flows">${LPV.sb}</button></header>
+<aside class="lps" id="lps" aria-label="Flows">${lpSide()}</aside><div class="lpsc" data-act="lside" aria-hidden="true"></div>
+<main class="lpcv"><div class="lpcr" id="lpcr" aria-live="polite">${lpCrumb()}</div><div class="lpstg${lpCls()}" id="lpstg">${lpStage()}</div><nav class="lpctl" id="lpctl" aria-label="Screens in this flow">${lpCtl()}</nav></main>`}
+addEventListener('resize',()=>{if(ui.view==='lab'){lpFit();lpTog()}});
+document.addEventListener('keydown',e=>{if(ui.view!=='lab'||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+ if(e.key==='Escape'&&LP.alt&&innerWidth<900){LP.alt=false;$('#app').classList.remove('alt');lpTog();return}
+ if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const t=e.target;if(t.closest&&t.closest('input,textarea,select,[contenteditable],.pfs,[role=radiogroup],.bars,[data-ch],#sheet'))return;
+ const o=lpNb(e.key==='ArrowRight'?1:-1);if(!o)return;e.preventDefault();lpTo(o.f,o.i)});
 
 /* ---------- render ---------- */
 const gro=new ResizeObserver(es=>{for(const e of es)drawGoo(e.target)});
@@ -1651,7 +2479,7 @@ function mount(root=document){
   for(const el of crs){const [f,b,nd]=el.dataset.cr.split('|'),r=['light','dark'].map(cs=>ratio(f,b,cs)),lo=Math.min(...r),need=+nd,g=lo<need?`Below ${need}:1`:need<4.5?`Meets ${need}:1`:lo>=7?'AAA':'AA';
    el.querySelector('dd').innerHTML=`<em>${r[0].toFixed(1)}</em><em>${r[1].toFixed(1)}</em><small${lo<need?' class="lo"':''}>${g}</small>`}
   pr.remove()}
- motion(root);sidx(root);restDemo(root)}
+ motion(root);sidx(root);restDemo(root);labMount(root)}
 let sidxOff=null,moR=0;
 /* the rest ring on the system page counts down for real, then starts again */
 function restDemo(root){const el=$('.rdemo',root);if(!el)return;clearInterval(moR);const T=90,t0=Date.now(),draw=()=>{if(!el.isConnected){clearInterval(moR);return}const e=((Date.now()-t0)/1000+26)%(T+6);el.innerHTML=rring(Math.max(0,T-e),T)};draw();if(!RM.matches)moR=setInterval(draw,1000)}
@@ -1661,12 +2489,12 @@ function sidx(root){const nv=$('.sidx',root);if(!nv)return;if(sidxOff)sidxOff();
   for(const b of bs){if(b.dataset.s===k){b.setAttribute('aria-current','location');nv.scrollTo({left:b.offsetLeft-(nv.clientWidth-b.offsetWidth)/2,behavior:RM.matches?'auto':'smooth'})}else b.removeAttribute('aria-current')}};
  let raf=0;const on=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(nv.isConnected)mark()})};addEventListener('scroll',on,{passive:true});addEventListener('resize',on);sidxOff=()=>{removeEventListener('scroll',on);removeEventListener('resize',on);sidxOff=null};mark()}
 function render(){HC=null;S.sample=!S.workouts.length;clearInterval(moT);clearInterval(moR);if(sidxOff)sidxOff();gro.disconnect();cho.disconnect();io.disconnect();
- const v=ui.view,app=$('#app');app.className='col'+(v==='system'?' wide':'');
- app.innerHTML=v==='workout'?vWorkout():v==='progress'?vProgress():v==='history'?vHistory():v==='system'?vSystem():vToday();
+ const v=ui.view,app=$('#app');document.documentElement.dataset.view=v;app.className=v==='lab'?'lab'+(LP.alt?' alt':''):'col'+(v==='system'?' wide':'');
+ app.innerHTML=v==='workout'?vWorkout():v==='progress'?vProgress():v==='history'?vHistory():v==='system'?vSystem():v==='lab'?vLab():vToday();
  $$('#tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});moveInd();
  updFab();
  mount(app);const o=$('#orbmain');if(o)io.observe(o);else ui.orbVis=false;tick()}
-function route(){const h=location.hash.slice(1);ui.view=['today','workout','progress','history','system'].includes(h)?h:'today';ui.menu=null;
+function route(){const h=location.hash.slice(1);ui.view=['today','workout','progress','history','system','lab'].includes(h)?h:'today';ui.menu=null;
  if(ui.view!=='system'&&ui.theme0!==undefined){const r=document.documentElement,t=ui.theme0;ui.theme0=undefined;if(t===null)r.removeAttribute('data-theme');else r.setAttribute('data-theme',t)}
  render();window.scrollTo(0,0)}
 function updRestPill(){} /* the Train button carries the rest countdown now */
@@ -1746,6 +2574,20 @@ document.addEventListener('click',e=>{
  case'theme':{const r=document.documentElement,t=el.dataset.t;if(ui.theme0===undefined)ui.theme0=r.getAttribute('data-theme');if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);return}
  case'demoask':ask('Discard this workout?','Logged sets in this session will be lost.','Discard',null);return;
  case'demoping':audio();ping();return;
+ case'in':inAct(el);return;case'inw':inWatch(el.dataset.k,el);return;
+ case'rtwho':labWho(el.dataset.w);return;
+ case'rtscr':if(LAB.scr!==el.dataset.s){LAB.scr=el.dataset.s;rtLive()}return;
+ case'rtgene':labGene(el.dataset.g);return;
+ case'rtmode':LAB.mode=el.dataset.m;labPanel();return;
+ case'rtundo':labUndo();return;
+ case'rtreset':labWho(LAB.who);return;
+ case'rtkn':LAB.kn=+el.dataset.v;rtLive();return;
+ case'rtks':LAB.ks=+el.dataset.v;rtLive();return;
+ case'mplay':monthPlay();return;
+ case'lgo':lpTo(el.dataset.f,+el.dataset.i);return;
+ case'lch':{const c=lpAll().find(x=>x.k===el.dataset.c);if(c&&c!==lpCur().f.c)lpTo(c.fl[0].id,0);return}
+ case'lfold':{const f=el.dataset.f;if(f===LP.f){LP.shut=!LP.shut;lpPaint(0)}else lpTo(f,0);return}
+ case'lside':{LP.alt=!LP.alt;$('#app').classList.toggle('alt',LP.alt);lpTog();if(innerWidth>=900)setTimeout(lpFit,460);return}
  case'sjump':{const h=document.getElementById('s-'+el.dataset.s);if(h)h.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'start'});return}
  case'a2hs':try{localStorage.setItem('orbit-a2hs','1')}catch(e){}render();return;
  case'backup':backup();return;

@@ -155,6 +155,7 @@ button:disabled{opacity:.4;cursor:default}
 .lift{margin-top:4px;margin-bottom:2px;pointer-events:none}
 .lift canvas{display:block;width:100%;height:clamp(250px,72vw,300px);opacity:0;transition:opacity var(--t-light);-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 97%);mask-image:linear-gradient(180deg,#000 62%,transparent 97%)}
 .lift canvas.on{opacity:1}
+.lift.tall canvas{height:clamp(300px,86vw,360px);-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent 99%);mask-image:linear-gradient(180deg,#000 80%,transparent 99%)}
 .bm{max-width:300px;margin:0 auto;-webkit-user-select:none;user-select:none}
 .bm canvas{width:100%;aspect-ratio:3/4;display:block;cursor:grab;touch-action:pan-y;-webkit-tap-highlight-color:transparent;border-radius:24px}
 .bm canvas.turn{cursor:grabbing}
@@ -835,7 +836,7 @@ if(uMode<.5){if(g<14)sz=mix(3.,6.4,smoothstep(.05,.6,nz));e=7.;}
 else if(uMode<1.5){if(gg.y>0.&&aM.y<=.5&&g<14&&wt>.6)sz=8.;c=vec4(uC[g].rgb,gg.y);}
 else if(uMode<2.5){float l=smoothstep(0.,.9,lt),sh=mix(1.-l,l,uV.z);sz=uV.w*(.75+.5*aM.y)*gg.x*(1.3+.5*sh);c.rgb=min(c.rgb*mix(mix(mix(1.04,.6,sh),mix(.66,1.15,sh),uV.z),1.,wt),1.);c.a*=mix(.7,1.,smoothstep(0.,.5,nz));}
 else{if(g<14)sz=uV.w*(.7+.6*aM.y)*1.4;c=vec4(uC[0].rgb,uC[0].a*uV.y);}
-vec2 s=vec2(x,y)*k*uV.x+uF.xy;gl_PointSize=sz*k*uV.x;vS=gl_PointSize;vC=c;gl_Position=sz>0.&&z2<uF.z*.8?vec4(s.x/uS.x*2.-1.,1.-s.y/uS.y*2.,-(z2-e)/400.,1.):vec4(2.,2.,2.,1.);}`;
+vec2 s=vec2(x,y)*k*uV.x+uF.xy;gl_PointSize=sz*k*uV.x;vS=gl_PointSize;vC=c;gl_Position=sz>0.&&z2<uF.z*.8?vec4(s.x/uS.x*2.-1.,1.-s.y/uS.y*2.,-clamp((z2-e)/400.,-.999,.999),1.):vec4(2.,2.,2.,1.);}`;
 const BFS=`precision mediump float;varying vec4 vC;varying float vS;uniform float uK;void main(){vec2 q=gl_PointCoord*2.-1.;float d=dot(q,q);if(d>1.)discard;
 float a=uK>0.?vC.a*exp(-d*uK):vC.a*(1.-smoothstep(1.-min(1.,2.4/vS),1.,sqrt(d)));gl_FragColor=vec4(vC.rgb*a,a);}`;
 /* one hidden WebGL canvas draws every body, then each body's own canvas copies it: no context per card, nothing lost on re-render.
@@ -891,66 +892,138 @@ function bindBody(cv){const st=bst(cv.dataset.map),now=()=>performance.now();BMS
  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('mousedown',e=>e.preventDefault());
  cv.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();if(MAPS[cv.dataset.map]&&MAPS[cv.dataset.map].tour){const T=tInit(st);tGo(st,T.i+(e.key==='ArrowRight'?1:-1));bKick();return}st.tgt=(st.tgt??st.a)+(e.key==='ArrowRight'?1:-1)*Math.PI/6;st.v=st.spd=0;st.last=now();bKick()})}
 (window.requestIdleCallback||setTimeout)(()=>body3Ready());
-/* ---------- the pull-up: on Pull day the cloud hangs from a bar of dots and does reps ----------
-   The bar is fixed and the body moves. Each arm is two bones, shoulder to elbow and elbow to the palm, solved every frame so the palms
-   stay on the bar while the body rises, leans back a little and lets the bar pass in front of the face. Points near the shoulder and the
-   elbow turn only part of the way, so the joints bend instead of tearing. Only the arms are posed: the fade hides the legs */
-const LJ={S:[47,104,-4],E:[25,170,-4],G:[-2,240,22]},LP0=[100,104,-4],LGW=78,LRW=6.5,LCYC=4400,LMS=new Set(),LIFTS={};let LIFT=null;
+/* ---------- lifts: on Pull, Push and Leg day the cloud lifts a bar of dots ----------
+   One rig for all three. A limb is two bones solved every frame: shoulder, elbow and palm for an arm, hip, knee and ankle for a leg.
+   The palms stay on the bar and past the knuckles the fingers wrap round it; in the squat the feet stay on the floor. Points near a joint
+   turn only part of the way, so joints bend instead of tearing. Pull: the bar stays put and the body rises, leaning back so the bar passes
+   in front of the face. Press: the body stands and drives the bar from the collarbones to overhead, leaning back a touch as it passes the
+   face. Squat: the bar rides the upper back while the hips sink back and down and the chest tips forward */
+const LJ={S:[47,104,-4],E:[25,170,-4],G:[-2,240,22],H:[78,252,-2],K:[63,330,-9],A:[56,420,-16]},LP0=[100,104,-4],LRW=6.5,LO=[0,0,0],LKA=[-.31,0,.95],LMS=new Set(),LIFTS={},
+ LKIND={pull:'pull',push:'press',legs:'squat'},LKS={pull:{cyc:4400,fin:.44,rm:.86,gw:78,pole:[-1,.5,.35]},press:{cyc:4200,fin:.4,rm:.7,gw:62,pole:[-.35,.9,.35]},squat:{cyc:4600,fin:.84,rm:.8,gw:95,pole:[-.1,.95,-.35]}},
+ LLAB={pull:'A figure made of dots doing pull-ups on a bar',press:'A figure made of dots pressing a bar overhead',squat:'A figure made of dots squatting with a bar across its back'};let LIFT=null;
 const lsm=(a,b,x)=>{const t=cl01((x-a)/(b-a));return t*t*(3-2*t)},vsub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],vadd=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],vmul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],
- vdot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],vcrs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],vlen=a=>Math.hypot(a[0],a[1],a[2]),vnrm=a=>vmul(a,1/(vlen(a)||1));
-/* where the bar sits on the body as the rep goes: above the head, then past the face with room to spare, then under the chin */
-const lzb=y=>6+38*lsm(-25,18,y)-16*lsm(68,88,y);
-function liftRig(){if(LIFT&&LIFT.src===B3.data)return LIFT;const D=B3.data,n=B3.n,{S,E,G}=LJ,u0=vnrm(vsub(E,S)),f0=vnrm(vsub(G,E)),h0=vnrm(vcrs(u0,f0)),nb=vnrm(vadd(u0,f0)),
- L1=vlen(vsub(E,S)),L2=vlen(vsub(G,E)),sd=new Int8Array(n),w1=new Float32Array(n),w2=new Float32Array(n);
- for(let i=0;i<n;i++){const o=i*9,y=D[o+1],xm=D[o]<100?D[o]:200-D[o],xb=53-(y-148)*.29,a=Math.min(1-lsm(xb-3,xb+3,xm),lsm(-6,14,((58-xm)+(y-112)*.55)/1.141));
-  if(a>.001){sd[i]=D[o]<100?-1:1;w1[i]=a;w2[i]=a>.5?lsm(-6,6,vdot(vsub([xm,y,D[o+2]],E),nb)):0}}
- /* the bar: rings of dots along x, a little jitter so it reads as the same material as the body */
- let sd2=7;const rnd=()=>(sd2=sd2*16807%2147483647)/2147483647,bar=[],BR=4.2,NA=13;
- for(let x=-170,r=0;x<=370;x+=1.9,r++)for(let k=0;k<NA;k++){const t=(k+(r%2)*.5)/NA*Math.PI*2+(rnd()-.5)*.25,cx=x+(rnd()-.5)*.8;bar.push(cx,BR*Math.cos(t),BR*Math.sin(t),0,Math.cos(t),Math.sin(t),0,rnd(),0)}
- const N=n+bar.length/9,data=new Float32Array(N*9);data.set(D);data.set(bar,n*9);
- const dx=100-LGW-S[0],dz=lzb(-40)-S[2],B0y=S[1]-Math.sqrt(Math.pow(.975*(L1+L2),2)-dx*dx-dz*dz);
- return LIFT={src:D,n,S,E,G,u0,f0,h0,L1,L2,sd,w1,w2,B0y,B1y:86,ph0:Math.atan2(vlen(vcrs(u0,f0)),vdot(u0,f0)),P:{data,n:N}}}
+ vdot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],vcrs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],vlen=a=>Math.hypot(a[0],a[1],a[2]),vnrm=a=>vmul(a,1/(vlen(a)||1)),
+ mv=(M,v)=>[M[0][0]*v[0]+M[0][1]*v[1]+M[0][2]*v[2],M[1][0]*v[0]+M[1][1]*v[1]+M[1][2]*v[2],M[2][0]*v[0]+M[2][1]*v[1]+M[2][2]*v[2]],
+ mT=M=>[0,1,2].map(r=>[0,1,2].map(c=>M[c][r])),mmul=(A,B)=>[0,1,2].map(r=>[0,1,2].map(c=>A[r][0]*B[0][c]+A[r][1]*B[1][c]+A[r][2]*B[2][c])),
+ mapF=(a0,h0,a1,h1)=>{const b0=vcrs(a0,h0),b1=vcrs(a1,h1);return[0,1,2].map(r=>[0,1,2].map(c=>a1[r]*a0[c]+h1[r]*h0[c]+b1[r]*b0[c]))};
 /* rotate (x,y,z) about the unit axis k through c by angle a */
 const lrot=(x,y,z,c,k,a)=>{const cs=Math.cos(a),sn=Math.sin(a),vx=x-c[0],vy=y-c[1],vz=z-c[2],d=(k[0]*vx+k[1]*vy+k[2]*vz)*(1-cs);
  return[c[0]+vx*cs+(k[1]*vz-k[2]*vy)*sn+k[0]*d,c[1]+vy*cs+(k[2]*vx-k[0]*vz)*sn+k[1]*d,c[2]+vz*cs+(k[0]*vy-k[1]*vx)*sn+k[2]*d]};
-const LO=[0,0,0];
-/* h runs 0 (dead hang) to 1 (chin over the bar) */
-function liftPose(R,h){const {S,E,u0,h0,L1,L2,sd,w1,w2,n}=R,D=B3.data,O=R.P.data,yb=R.B0y+(R.B1y-R.B0y)*h,zb=lzb(yb),lam=.15*h,cl=Math.cos(lam),sl=Math.sin(lam);
- /* solve the right arm in the body's own frame; the left is its mirror */
- const g0=vsub([100-LGW,yb,zb-LRW],S),d=Math.min(vlen(g0),.995*(L1+L2)),dir=vnrm(g0),a=(L1*L1-L2*L2+d*d)/(2*d),b=Math.sqrt(Math.max(0,L1*L1-a*a)),
-  pole=[-1,.5,.35],pd=vnrm(vsub(pole,vmul(dir,vdot(pole,dir)))),E1=vadd(S,vadd(vmul(dir,a),vmul(pd,b))),u1=vnrm(vsub(E1,S)),f1=vnrm(vsub(vadd(S,vmul(dir,d)),E1)),h1=vnrm(vcrs(pd,dir)),
-  ph1=Math.atan2(vdot(vcrs(u1,f1),h1),vdot(u1,f1)),dfl=ph1-R.ph0,b0=vcrs(u0,h0),b1=vcrs(u1,h1),
-  M=[0,1,2].map(r=>[0,1,2].map(c=>u1[r]*u0[c]+h1[r]*h0[c]+b1[r]*b0[c]));
- /* the same turn as an axis and an angle, for points that take only part of it */
- const tr=M[0][0]+M[1][1]+M[2][2];let qw,qx,qy,qz;
- if(tr>0){const s=Math.sqrt(tr+1)*2;qw=.25*s;qx=(M[2][1]-M[1][2])/s;qy=(M[0][2]-M[2][0])/s;qz=(M[1][0]-M[0][1])/s}
- else if(M[0][0]>M[1][1]&&M[0][0]>M[2][2]){const s=Math.sqrt(1+M[0][0]-M[1][1]-M[2][2])*2;qw=(M[2][1]-M[1][2])/s;qx=.25*s;qy=(M[0][1]+M[1][0])/s;qz=(M[0][2]+M[2][0])/s}
- else if(M[1][1]>M[2][2]){const s=Math.sqrt(1+M[1][1]-M[0][0]-M[2][2])*2;qw=(M[0][2]-M[2][0])/s;qx=(M[0][1]+M[1][0])/s;qy=.25*s;qz=(M[1][2]+M[2][1])/s}
- else{const s=Math.sqrt(1+M[2][2]-M[0][0]-M[1][1])*2;qw=(M[1][0]-M[0][1])/s;qx=(M[0][2]+M[2][0])/s;qy=(M[1][2]+M[2][1])/s;qz=.25*s}
- if(qw<0){qw=-qw;qx=-qx;qy=-qy;qz=-qz}const th=2*Math.acos(Math.min(1,qw)),kq=vnrm([qx,qy,qz]);
+/* a turn as an axis and an angle, so points near a joint can take part of it */
+function maa(M){const tr=M[0][0]+M[1][1]+M[2][2];let w,x,y,z;
+ if(tr>0){const s=Math.sqrt(tr+1)*2;w=.25*s;x=(M[2][1]-M[1][2])/s;y=(M[0][2]-M[2][0])/s;z=(M[1][0]-M[0][1])/s}
+ else if(M[0][0]>M[1][1]&&M[0][0]>M[2][2]){const s=Math.sqrt(1+M[0][0]-M[1][1]-M[2][2])*2;w=(M[2][1]-M[1][2])/s;x=.25*s;y=(M[0][1]+M[1][0])/s;z=(M[0][2]+M[2][0])/s}
+ else if(M[1][1]>M[2][2]){const s=Math.sqrt(1+M[1][1]-M[0][0]-M[2][2])*2;w=(M[0][2]-M[2][0])/s;x=(M[0][1]+M[1][0])/s;y=.25*s;z=(M[1][2]+M[2][1])/s}
+ else{const s=Math.sqrt(1+M[2][2]-M[0][0]-M[1][1])*2;w=(M[1][0]-M[0][1])/s;x=(M[0][2]+M[2][0])/s;y=(M[1][2]+M[2][1])/s;z=.25*s}
+ if(w<0){w=-w;x=-x;y=-y;z=-z}return[vnrm([x,y,z]),2*Math.acos(Math.min(1,w))]}
+/* a limb at rest: root R, joint J, end T, and the hinge from the bend. A leg stands nearly straight, so its bend is set instead: the knee
+   goes b in front of the hip to ankle line, toward aim, the way it will travel. Standing is then the solver's own answer and nothing twists */
+function limbRest(R,J,T,aim,b){if(aim){const d=vnrm(vsub(T,R)),p=vnrm(vsub(aim,vmul(d,vdot(aim,d))));J=vadd(vadd(R,vmul(d,vdot(vsub(J,R),d))),vmul(p,b))}
+ const u0=vnrm(vsub(J,R)),f0=vnrm(vsub(T,J)),h0=vnrm(vcrs(u0,f0));
+ return{R,J,u0,f0,h0,L1:vlen(vsub(J,R)),L2:vlen(vsub(T,J)),nb:vnrm(vadd(u0,f0))}}
+/* reach for T: the joint goes toward the pole. Returns the root bone's turn and the end bone's turn relative to it, whole and as axis and angle */
+function limbSolve(L,T,pole,cap){const R=L.R,g0=vsub(T,R),d=Math.min(vlen(g0),cap*(L.L1+L.L2)),dir=vnrm(g0),a=(L.L1*L.L1-L.L2*L.L2+d*d)/(2*d),b=Math.sqrt(Math.max(0,L.L1*L.L1-a*a)),
+ pd=vnrm(vsub(pole,vmul(dir,vdot(pole,dir)))),J1=vadd(R,vadd(vmul(dir,a),vmul(pd,b))),u1=vnrm(vsub(J1,R)),Te=vadd(R,vmul(dir,d)),f1=vnrm(vsub(Te,J1)),h1=vnrm(vcrs(pd,dir)),
+ M1=mapF(L.u0,L.h0,u1,h1),Mr=mmul(mT(M1),mapF(L.f0,vnrm(vsub(L.h0,vmul(L.f0,vdot(L.h0,L.f0)))),f1,h1)),q1=maa(M1),qr=maa(Mr);
+ return{M1,Mr,k1:q1[0],t1:q1[1],kr:qr[0],tr:qr[1],Te,f1}}
+/* where the bar sits on the body during a pull-up: above the head, then past the face with room to spare, then under the chin */
+const lzb=y=>6+38*lsm(-25,18,y)-16*lsm(68,88,y);
+function liftRig(){if(LIFT&&LIFT.src===B3.data)return LIFT;const D=B3.data,n=B3.n,{S,E,G,H,K,A}=LJ,arm=limbRest(S,E,G),leg=limbRest(H,K,A,LKA,2),
+ sd=new Int8Array(n),w1=new Float32Array(n),w2=new Float32Array(n),sl=new Int8Array(n),wt=new Float32Array(n),ws=new Float32Array(n),wf=new Float32Array(n),wl=new Float32Array(n);
+ for(let i=0;i<n;i++){const o=i*9,y=D[o+1],z=D[o+2],xm=D[o]<100?D[o]:200-D[o],xb=53-(y-148)*.29,a=Math.min(1-lsm(xb-3,xb+3,xm),lsm(-6,14,((58-xm)+(y-112)*.55)/1.141));
+  if(a>.001){sd[i]=D[o]<100?-1:1;w1[i]=a;w2[i]=a>.5?lsm(-6,6,vdot(vsub([xm,y,z],E),arm.nb)):0}
+  else if(y>224){const fr=lsm(0,12,z),wb=lsm(244,278,y),yc=Math.max(229,Math.min(259,247-.55*(78-xm)));sl[i]=D[o]<100?-1:1;wt[i]=wb+(lsm(yc-3,yc+3,y)-wb)*fr;ws[i]=lsm(-7,7,vdot(vsub([xm,y,z],leg.J),leg.nb));wf[i]=lsm(414,428,y)}}
+ /* the lats. At rest they sit behind the hanging arm, so with the arm overhead the side of the torso flares out to a lat line that runs from
+    under the armpit, curving, down to the waist. Where the side is at each height comes from the dots themselves, smoothed; each dot near
+    the side goes out by the gap at its height, less the further in it is and a little less at the front than at the back */
+ const NB=108,sb=new Float32Array(NB).fill(1e9),lt=y=>44+18*Math.pow(cl01((y-116)/62),1.5);
+ for(let i=0;i<n;i++){const o=i*9,y=D[o+1];if(sd[i]||y<92||y>=200)continue;const k=(y-92)|0,xm=D[o]<100?D[o]:200-D[o];if(xm<sb[k])sb[k]=xm}
+ for(let k=0;k<NB;k++)if(sb[k]>1e8)sb[k]=sb[k-1]||70;
+ let sm=sb.map((v,k)=>Math.min(...sb.slice(Math.max(0,k-2),k+3)));
+ for(let r=0;r<2;r++)sm=sm.map((v,k)=>{let a=0,c=0;for(let j=k-2;j<=k+2;j++)if(j>=0&&j<NB){a+=sm[j];c++}return a/c});
+ for(let i=0;i<n;i++){const o=i*9,y=D[o+1];if(sd[i]||sl[i]||y<96||y>=198)continue;const xm=D[o]<100?D[o]:200-D[o],kf=Math.min(NB-1.001,Math.max(0,y-92.5)),k=kf|0,
+  side=sm[k]+(sm[k+1]-sm[k])*(kf-k),f=Math.max(0,side-lt(y))*lsm(98,114,y)*(1-lsm(0,22,xm-side))*(.7+.3*lsm(12,-12,D[o+2]));if(f>.01)wl[i]=(D[o]<100?-1:1)*f}
+ /* the bar: rings of dots along x round its own centre, a little jitter so it reads as the same material as the body. Both ends run long, so the
+    bar leaves the card whichever way the camera turns; the far end's rings spread out, so seen from the side perspective keeps it looking even */
+ let sd2=7;const rnd=()=>(sd2=sd2*16807%2147483647)/2147483647,bar=[],BR=4.2,NA=13;
+ for(let x=-560,r=0;x<=2500;x+=1.9*(1+Math.max(0,x-420)/300),r++)for(let k=0;k<NA;k++){const t=(k+(r%2)*.5)/NA*Math.PI*2+(rnd()-.5)*.25,cx=x+(rnd()-.5)*.8;bar.push(cx,BR*Math.cos(t),BR*Math.sin(t),0,Math.cos(t),Math.sin(t),0,rnd(),0)}
+ const nb=bar.length/9,data=new Float32Array((n+nb)*9);data.set(D);data.set(bar,n*9);
+ /* how high the bar is when the arms are all but straight, for a grip gw out from the middle and the bar at depth z */
+ const reach=(gw,z)=>{const dx=100-gw-S[0],dz=z-LRW-S[2];return S[1]-Math.sqrt(Math.pow(.975*(arm.L1+arm.L2),2)-dx*dx-dz*dz)};
+ return LIFT={src:D,n,arm,leg,sd,w1,w2,sl,wt,ws,wf,wl,bar:new Float32Array(bar),B0y:reach(78,lzb(-40)),B1y:86,Ply:reach(62,0),P:{data,n:n+nb}}}
+/* the lift at h, 0 at the start of a rep and 1 at its far end: where the bar sits on the body, and how the body turns about piv by lam
+   (positive leans back) and shifts by T into the world */
+function liftSpec(R,kind,h){
+ if(kind==='press'){const yb=96+(R.Ply-96)*h,up=lsm(R.Ply,10,yb),dn=lsm(78,96,yb);return{piv:[100,430,0],lam:.09*up*(1-dn),T:[0,0,0],bar:[100,yb,44*up-20*dn]}}
+ if(kind==='squat')return{piv:[100,252,-2],lam:-.5*h,T:[0,95*h,-35*h],bar:[100,98,-32]};
+ const yb=R.B0y+(R.B1y-R.B0y)*h,zb=lzb(yb),lam=.15*h,piv=LP0,by=yb-piv[1],bz=zb-piv[2],c=Math.cos(lam),s=Math.sin(lam);
+ return{piv,lam,T:[0,-piv[1]-(by*c-bz*s),-piv[2]-(by*s+bz*c)],bar:[100,yb,zb]}}
+const lW=(sp,p)=>{const c=Math.cos(sp.lam),s=Math.sin(sp.lam),yy=p[1]-sp.piv[1],zz=p[2]-sp.piv[2];return[p[0]+sp.T[0],sp.piv[1]+yy*c-zz*s+sp.T[1],sp.piv[2]+yy*s+zz*c+sp.T[2]]},
+ lWi=(sp,p)=>{const c=Math.cos(sp.lam),s=Math.sin(sp.lam),yy=p[1]-sp.T[1]-sp.piv[1],zz=p[2]-sp.T[2]-sp.piv[2];return[p[0]-sp.T[0],sp.piv[1]+yy*c+zz*s,sp.piv[2]-yy*s+zz*c]};
+/* the right palm at rest faces the thigh, as measured from the scan. Bending the elbow leaves it facing wherever the elbow's hinge points, which for the
+   squat is out to the side; so each frame the forearm also turns about its own length, nothing at the elbow and all of it by the wrist, as the radius
+   rolls over the ulna, until the palm faces into the bar and the fingers close round it the way a hand does */
+const LPN=[.862,.501,-.08];
+function liftPose(R,kind,h){const D=B3.data,O=R.P.data,n=R.n,Kc=LKS[kind],sp=liftSpec(R,kind,h),c=Math.cos(sp.lam),s=Math.sin(sp.lam),piv=sp.piv,T=sp.T,bar=sp.bar,
+ /* solve the right side in the body's own frame; the left is its mirror. The ankle's target is wherever the floor holds the foot */
+ Bc=[100-Kc.gw,bar[1],bar[2]],ar=limbSolve(R.arm,vsub(Bc,[0,0,LRW]),Kc.pole,.995),lg=kind==='squat'?limbSolve(R.leg,lWi(sp,LJ.A),[LKA[0],LKA[2]*s,LKA[2]*c],.9998):null,
  /* the palm sits just behind the bar and the fingers wrap over it: past the knuckles each point bends round the bar's axis by its distance */
- const Gt=vadd(S,vmul(dir,d)),e=vnrm(vcrs(f1,[1,0,0])),t0=vdot(vsub([100-LGW,yb,zb],Gt),f1),Cb=vadd(vadd(Gt,vmul(f1,t0)),vmul(e,LRW)),kc=vcrs(f1,e),AM=2.5;
- /* the body's place in the world: the bar point on the body lands on the world bar at the origin */
- const P0=LP0,by=yb-P0[1],bz=zb-P0[2],Ty=-P0[1]-(by*cl-bz*sl),Tz=-P0[2]-(by*sl+bz*cl);
- for(let i=0;i<n;i++){const o=i*9;let x=D[o],y=D[o+1],z=D[o+2],nx=D[o+3],ny=D[o+4],nz=D[o+5];const s=sd[i];
-  if(s){if(s>0){x=200-x;nx=-nx}const v2=w2[i],v1=w1[i];let q;
-   if(v2>0){q=lrot(x,y,z,E,h0,v2*dfl);x=q[0];y=q[1];z=q[2];q=lrot(nx,ny,nz,LO,h0,v2*dfl);nx=q[0];ny=q[1];nz=q[2]}
-   if(v1>.999){const vx=x-S[0],vy=y-S[1],vz=z-S[2];x=S[0]+M[0][0]*vx+M[0][1]*vy+M[0][2]*vz;y=S[1]+M[1][0]*vx+M[1][1]*vy+M[1][2]*vz;z=S[2]+M[2][0]*vx+M[2][1]*vy+M[2][2]*vz;
-    const mx=nx,my=ny,mz=nz;nx=M[0][0]*mx+M[0][1]*my+M[0][2]*mz;ny=M[1][0]*mx+M[1][1]*my+M[1][2]*mz;nz=M[2][0]*mx+M[2][1]*my+M[2][2]*mz}
-   else{q=lrot(x,y,z,S,kq,v1*th);x=q[0];y=q[1];z=q[2];q=lrot(nx,ny,nz,LO,kq,v1*th);nx=q[0];ny=q[1];nz=q[2]}
-   if(v2>.99){const px=x-Gt[0],py=y-Gt[1],pz=z-Gt[2],t=px*f1[0]+py*f1[1]+pz*f1[2];if(t>t0){const sl0=(t-t0)/LRW,al=Math.min(AM,sl0),ex=(sl0-al)*LRW,qe=px*e[0]+py*e[1]+pz*e[2],rr=LRW-qe,ca=Math.cos(al),sa=Math.sin(al);
-    for(let j=0;j<3;j++)O[o+j]=Cb[j]+(j===0?px:j===1?py:pz)-t*f1[j]-qe*e[j]+rr*(sa*f1[j]-ca*e[j])+ex*(sa*e[j]+ca*f1[j]);x=O[o];y=O[o+1];z=O[o+2];q=lrot(nx,ny,nz,LO,kc,al);nx=q[0];ny=q[1];nz=q[2]}}
-   if(s>0){x=200-x;nx=-nx}}
-  const yy=y-P0[1],zz=z-P0[2],my=ny,mz=nz;O[o]=x;O[o+1]=P0[1]+yy*cl-zz*sl+Ty;O[o+2]=P0[2]+yy*sl+zz*cl+Tz;O[o+3]=nx;O[o+4]=my*cl-mz*sl;O[o+5]=my*sl+mz*cl}
+ f1=ar.f1,Gt=ar.Te,e=vnrm(vcrs(f1,[1,0,0])),t0=vdot(vsub(Bc,Gt),f1),Cb=vadd(vadd(Gt,vmul(f1,t0)),vmul(e,LRW)),kc=vcrs(f1,e),pa=mv(ar.M1,mv(ar.Mr,LPN)),pp=vnrm(vsub(pa,vmul(f1,vdot(pa,f1)))),tw=Math.atan2(vdot(vcrs(pp,e),f1),vdot(pp,e)),AM=2.5,AB=.7,lfa=lsm(.9,2.9,Math.acos(Math.max(-1,Math.min(1,mv(ar.M1,R.arm.u0)[1]))));
+ for(let i=0;i<n;i++){const o=i*9,sa=R.sd[i],sb=lg?R.sl[i]:0;let x=D[o],y=D[o+1],z=D[o+2],nx=D[o+3],ny=D[o+4],nz=D[o+5],q;
+  if(sa||sb){const L=sa?ar:lg,Lr=sa?R.arm:R.leg,J=Lr.J,Rt=Lr.R,v2=sa?R.w2[i]:R.ws[i],v1=sa?R.w1[i]:R.wt[i],m=(sa||sb)>0;if(m){x=200-x;nx=-nx}
+   if(sa&&v2>0){const g=tw*lsm(.1,.95,((x-J[0])*Lr.f0[0]+(y-J[1])*Lr.f0[1]+(z-J[2])*Lr.f0[2])/Lr.L2);if(g){q=lrot(x,y,z,J,Lr.f0,g);x=q[0];y=q[1];z=q[2];q=lrot(nx,ny,nz,LO,Lr.f0,g);nx=q[0];ny=q[1];nz=q[2]}}
+   if(v2>0){if(v2>.999){const p=mv(L.Mr,[x-J[0],y-J[1],z-J[2]]);x=J[0]+p[0];y=J[1]+p[1];z=J[2]+p[2];q=mv(L.Mr,[nx,ny,nz])}
+    else{q=lrot(x,y,z,J,L.kr,v2*L.tr);x=q[0];y=q[1];z=q[2];q=lrot(nx,ny,nz,LO,L.kr,v2*L.tr)}nx=q[0];ny=q[1];nz=q[2]}
+   if(v1>.999){const p=mv(L.M1,[x-Rt[0],y-Rt[1],z-Rt[2]]);x=Rt[0]+p[0];y=Rt[1]+p[1];z=Rt[2]+p[2];q=mv(L.M1,[nx,ny,nz])}
+   else{q=lrot(x,y,z,Rt,L.k1,v1*L.t1);if(sa){const f=mv(L.M1,[x-Rt[0],y-Rt[1],z-Rt[2]]);q[0]+=AB*(x+v1*(Rt[0]+f[0]-x)-q[0]);q[1]+=AB*(y+v1*(Rt[1]+f[1]-y)-q[1]);q[2]+=AB*(z+v1*(Rt[2]+f[2]-z)-q[2])}x=q[0];y=q[1];z=q[2];q=lrot(nx,ny,nz,LO,L.k1,v1*L.t1)}nx=q[0];ny=q[1];nz=q[2];
+   if(sa&&v2>.99){const px=x-Gt[0],py=y-Gt[1],pz=z-Gt[2],t=px*f1[0]+py*f1[1]+pz*f1[2];if(t>t0){const s0=(t-t0)/LRW,al=Math.min(AM,s0),ex=(s0-al)*LRW,qe=px*e[0]+py*e[1]+pz*e[2],rr=LRW-qe,ca=Math.cos(al),sn=Math.sin(al),P=[px,py,pz];
+    q=[0,1,2].map(k=>Cb[k]+P[k]-t*f1[k]-qe*e[k]+rr*(sn*f1[k]-ca*e[k])+ex*(sn*e[k]+ca*f1[k]));x=q[0];y=q[1];z=q[2];q=lrot(nx,ny,nz,LO,kc,al);nx=q[0];ny=q[1];nz=q[2]}}
+   if(m){x=200-x;nx=-nx}}
+  else if(lfa&&R.wl[i]){const f=R.wl[i]*lfa;x+=f;y-=Math.abs(f)*.25}
+  const yy=y-piv[1],zz=z-piv[2],my=ny,mz=nz;x+=T[0];y=piv[1]+yy*c-zz*s+T[1];z=piv[2]+yy*s+zz*c+T[2];ny=my*c-mz*s;nz=my*s+mz*c;
+  /* the feet stay where they stand */
+  if(sb&&R.wf[i]>0){const f=R.wf[i];x+=(D[o]-x)*f;y+=(D[o+1]-y)*f;z+=(D[o+2]-z)*f;nx+=(D[o+3]-nx)*f;ny+=(D[o+4]-ny)*f;nz+=(D[o+5]-nz)*f}
+  O[o]=x;O[o+1]=y;O[o+2]=z;O[o+3]=nx;O[o+4]=ny;O[o+5]=nz}
+ const bw=lW(sp,bar),B=R.bar;for(let i=0,j=n*9;i<B.length;i+=9,j+=9){O[j]=B[i];O[j+1]=bw[1]+B[i+1];O[j+2]=bw[2]+B[i+2]}
  return R.P}
-/* a rep: hang, pull, a beat at the top, a slower way down */
-const liftH=u=>u<.12?0:u<.42?mj((u-.12)/.3):u<.52?1:u<.9?1-mj((u-.52)/.38):0;
-function liftScene(key,r){const c={};r.ex.forEach(k=>exi(k).pri.forEach(g=>c[g]=(c[g]||0)+1));const mx=Math.max(1,...Object.values(c)),vals={};for(const g in c)vals[g]=.35+.6*c[g]/mx;LIFTS[key]={vals};
- return `<div class="lift bleed"><canvas data-lift="${key}"${B3?' class="on"':''} role="img" aria-label="A figure made of dots doing pull-ups on a bar, the muscles this session works lit up"></canvas></div>`}
+/* a rep, timed the way people lift. Each stroke leaves rest, peaks early and eases a long way into its finish, so the bar or the body arrives rather than stops,
+   and it slows through a sticking point: the press as the bar passes the face, the pull-up near the top, the squat just above parallel. Before the press a breath
+   and a brace lift the bar a hair, the pull-up sets its shoulders before it pulls, the squat turns at the bottom without a pause, and at each finish the lifter
+   settles a touch. Time is warped a little differently every rep, so no two run quite alike. t counts reps */
+const lStroke=(a,b,ts,d)=>{const N=96,T=new Float32Array(N+1);for(let i=1;i<=N;i++){const t=(i-.5)/N;T[i]=T[i-1]+Math.pow(t,a)*Math.pow(1-t,b)*(1-d*Math.exp(-Math.pow((t-ts)/.11,2)))}
+ for(let i=1;i<=N;i++)T[i]/=T[N];return t=>{const f=Math.min(1,Math.max(0,t))*N,i=Math.min(N-1,f|0);return T[i]+(T[i+1]-T[i])*(f-i)}},
+ LST={press:[lStroke(1.6,2.4,.55,.35),lStroke(1.9,2.5,0,0)],pull:[lStroke(1.5,2.5,.62,.25),lStroke(2.1,2.1,0,0)],squat:[lStroke(1.4,2.3,.33,.4),lStroke(1.9,1.5,0,0)]},
+ lSet=x=>Math.pow(Math.sin(Math.PI*Math.min(1,Math.max(0,x))),2);
+const liftH=(k,t)=>{const i=Math.floor(t),r=Math.sin(i*12.9898+4.1)*43758.5453,e=.6*(r-Math.floor(r)-.5),u0=t-i,u=u0+e*Math.sin(2*Math.PI*u0)/(2*Math.PI),S=LST[k];
+ if(k==='press')return u<.1?.016*mj(u/.1):u<.4?.016+.984*S[0]((u-.1)/.3):u<.52?1-.008*lSet((u-.4)/.12):u<.88?1-S[1]((u-.52)/.36):0;
+ if(k==='squat')return u<.1?0:u<.5?S[1]((u-.1)/.4):u<.84?1-S[0]((u-.5)/.34):.012*lSet((u-.84)/.16);
+ return u<.08?0:u<.16?.045*mj((u-.08)/.08):u<.44?.045+.955*S[0]((u-.16)/.28):u<.54?1-.012*lSet((u-.44)/.1):u<.92?1-S[1]((u-.54)/.38):0};
+/* the camera works through a few shots for each lift, two or three reps on each. It moves while the bar travels and lands as a rep finishes, on a minimum-jerk
+   curve that pulls back and rises a little through long moves; on a shot it keeps creeping, and it rises with the bar a beat behind. The pull-up goes round behind to watch
+   the lats. The squat keeps to one side: nearer the front, a knee coming forward reads as a knee going sideways. A shot is [turn, tilt, zoom, reps on it, reps the
+   move away takes]. With reduced motion the camera holds on the first */
+const LSHOT={pull:[[.22,.04,1,2,.9],[-.52,-.07,1.08,2,1],[.08,.15,.95,2,.9],[.72,.02,1.06,2,1.5],[2.5,.08,1.04,3,1.8]],
+ press:[[.2,.04,1,2,.9],[-.55,-.08,1.07,2,1],[.05,.14,.94,2,.9],[.66,-.02,1.04,2,1]],
+ squat:[[.95,.1,1,2,1],[.66,-.02,1.05,2,1],[1.2,.15,.97,2,1],[2.2,.08,1.03,2,1.3]]};
+function liftShot(k,t){const L=LSHOT[k],P=L.reduce((s,x)=>s+x[3],0);let T=(t%P+P)%P,j=0;while(j<L.length-1&&T>=L[j][3]){T-=L[j][3];j++}
+ const A=L[j],B=L[(j+1)%L.length],h0=A[3]-A[4];if(T<h0)return{a:A[0],p:A[1],z:A[2]};
+ const u=(T-h0)/A[4],e=mj(u),da=Math.abs(B[0]-A[0]),sw=Math.pow(Math.sin(Math.PI*u),2);
+ return{a:A[0]+(B[0]-A[0])*e,p:A[1]+(B[1]-A[1])*e+.14*Math.min(1,da/1.6)*sw,z:Math.exp(Math.log(A[2])+(Math.log(B[2])-Math.log(A[2]))*e)*(1-(.04+.04*Math.min(2,da))*sw)}}
+function liftCam(R,k,hc,W,H,now,rm){const ps=s=>Math.pow(s/.9,-.35),Kc=LKS[k],F=LSHOT[k][0],C=rm?{a:F[0],p:F[1],z:1}:liftShot(k,now/Kc.cyc+1-Kc.fin),m=rm?0:1,
+  a=C.a+.045*m*Math.sin(now/5300),p=C.p+.012*m*Math.sin(now/4100),dl=C.z*(1+.025*m*Math.sin(now/3900));
+ if(k==='squat'){const s=Math.min(W/260,H/420)*dl,b=lW(liftSpec(R,k,hc),[100,98,-32]);return{a,p,s,o:[100,215+.3*(b[1]-98),-10],fx:W/2,fy:H*.5,D:1100,ps:ps(s)}}
+ if(k==='press'){const s=Math.min(W/260,H/250)*dl,yb=96+(R.Ply-96)*hc;return{a,p,s,o:[100,28+.2*(yb-28),0],fx:W/2,fy:H*.33,D:1100,ps:ps(s)}}
+ const s=Math.min(W/260,H/215)*dl;return{a,p,s,o:[100,-.45*(R.B1y-R.B0y)*hc,0],fx:W/2,fy:H*.18,D:1100,ps:ps(s)}}
+/* the bar thins out as it comes at the camera, and sooner the more nearly the camera looks down its length,
+   so a turn past its end shows a short stub that dissolves rather than a tunnel of rings */
+function liftNear(R,P,cm){const O=P.data,ca=Math.cos(cm.a),sa=Math.sin(cm.a),cp=Math.cos(cm.p),sp=Math.sin(cm.p),o=cm.o,f=lsm(.9,.99,Math.abs(sa)),z1=520-430*f;
+ for(let j=R.n*9;j<O.length;j+=9){const x=O[j]-o[0],y=O[j+1]-o[1],z=O[j+2]-o[2],z2=(z*ca-x*sa)*cp-y*sp;if(z2>z1&&O[j+7]<(z2-z1)/300)O[j+1]=1e5}}
+function liftScene(key,r){const kind=LKIND[r.id],c={};r.ex.forEach(k=>exi(k).pri.forEach(g=>c[g]=(c[g]||0)+1));const mx=Math.max(1,...Object.values(c)),vals={};for(const g in c)vals[g]=.35+.6*c[g]/mx;LIFTS[key]={vals,kind};
+ return `<div class="lift bleed${kind==='squat'?' tall':''}"><canvas data-lift="${key}"${B3?' class="on"':''} role="img" aria-label="${LLAB[kind]}, the muscles this session works lit up"></canvas></div>`}
 function paintLift(cv,now){const L=LIFTS[cv.dataset.lift],W=cv.clientWidth,H=cv.clientHeight;if(!L||!W||!H)return;if(!B3){body3Ready();return}
- const dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(W*dpr),h=Math.round(H*dpr),R=liftRig(),rm=RM.matches,P=liftPose(R,rm?.86:liftH(now%LCYC/LCYC)),
-  hc=rm?.86:liftH((now%LCYC/LCYC+.97)%1),s=Math.min(W/260,H/215)*(rm?1:1+.03*Math.sin(now/3900)),cam={a:rm?.2:.24*Math.sin(now/2600),p:.04,s,o:[100,-.45*(R.B1y-R.B0y)*hc,0],fx:W/2,fy:H*.18,D:1100,ps:Math.pow(s/.9,-.35)},dc={...cam,s:s*dpr,fx:cam.fx*dpr,fy:cam.fy*dpr};
- if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}cv._dirty=false;const c=cv.getContext('2d'),G=glBody();c.clearRect(0,0,w,h);
+ const k=L.kind,Kc=LKS[k],dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(W*dpr),h=Math.round(H*dpr),R=liftRig(),rm=RM.matches,t=now/Kc.cyc,
+  hh=rm?Kc.rm:liftH(k,t),hc=rm?Kc.rm:liftH(k,t-.03),P=liftPose(R,k,hh),cam=liftCam(R,k,hc,W,H,now,rm),dc={...cam,s:cam.s*dpr,fx:cam.fx*dpr,fy:cam.fy*dpr};
+ liftNear(R,P,cam);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}cv._dirty=false;const c=cv.getContext('2d'),G=glBody();c.clearRect(0,0,w,h);
  if(G){G.draw(w,h,dc,L.vals,null,null,0,P);c.drawImage(G.c,0,G.c.height-h,w,h,0,0,w,h)}else flatBody(c,w,h,dc,L.vals,null,null,0,P);cv.classList.add('on')}
 function bindLift(cv){LMS.add(cv);cv._vis=false;cv._dirty=true;bio.observe(cv);bro.observe(cv);paintLift(cv,performance.now())}
 /* ---------- the body tour: a camera on an arm visits this week's muscles ----------
@@ -1270,7 +1343,7 @@ function vToday(){const a=S.active,ins=insight(),go=ins.go,now=Date.now(),m7=mus
  return `${top('')}
 ${a2hs()}<section class="stack">
 <div class="card"><div class="kick">${ICON.ins}<span>Your daily insight</span></div><p class="p" style="margin-top:14px">${esc(ins.text)}</p></div>
-<div class="card center"><p class="p">${a?'Workout in progress':'Today’s session'}</p>${!a&&go.id==='pull'?liftScene('today',go):`<div style="margin:30px 0 26px">${orb(196,'breathe')}</div>`}<div class="h2">${esc(a?a.name:go.title)}</div><p class="p num"${a?' data-tick="elapsed"':''}>${a?'&nbsp;':sub}</p>
+<div class="card center"><p class="p">${a?'Workout in progress':'Today’s session'}</p>${!a&&LKIND[go.id]?liftScene('today',go):`<div style="margin:30px 0 26px">${orb(196,'breathe')}</div>`}<div class="h2">${esc(a?a.name:go.title)}</div><p class="p num"${a?' data-tick="elapsed"':''}>${a?'&nbsp;':sub}</p>
 <div class="btns" style="margin-top:26px">${a?`<button class="btn" data-act="discard">Discard</button><a class="btn pri" href="#workout">Resume</a>`:`<a class="btn" href="#workout">Other routine</a><button class="btn pri" data-act="start" data-r="${go.id}">Start ${esc(go.short)}</button>`}</div></div>
 </section>
 <section class="stack">
@@ -1482,7 +1555,9 @@ ${comp('Rest ends','When a rest runs out the phone buzzes twice and two soft ton
 ${comp('Fused dots','Consecutive days merge into one shape, so a streak reads at a glance.',`${fdots('MTWTFSS'.split('').map((l,i)=>({l,on:[0,1,3,4,5].includes(i),ring:i===6})))}<div style="margin-top:14px">${fdots([{l:'2',on:true},{l:'5',on:true},{l:'',on:false}],{r:20,gap:8})}</div>`)}
 ${comp('Body cloud','One anatomical figure in the round, built from particles. Drag to turn it; left alone on screen, it turns slowly by itself. Each muscle’s particles heat and grow with sets; tap one to isolate it.',`${bodyMap('sysv',vv,ui.sel)}<div class="legend" style="margin-top:10px"><span>0 sets</span><i></i><span>20+ a week</span></div>`)}
 ${comp('Body tour','On Progress the cloud is a camera on an arm. It opens on the whole body, then visits the muscles you trained this week, most sets first, up to six: each shot faces the muscle a little off axis and closes in until it fills about half the frame, while the other muscles settle toward bare body. Moves start and land without a jolt, lift back on long sweeps, and creep while they hold. The caption gives two facts, sets this week and the change on the week before. Drag to take the camera; tap a muscle or a step to hold on it.',`${tourMap('systour',vv,ui.sel,tourData())}<div class="legend"><span>0 sets</span><i></i><span>20+ a week</span></div>`)}
-${comp('Pull-up','On Today, when Pull day is the session, the orb gives way to the body doing pull-ups on a bar of dots that runs from edge to edge of the card. The bar stays put and the body moves. Each arm is two bones solved every frame, so the palms stay on the bar and the fingers wrap over it, the body leans back a little and the bar passes in front of the face on the way up. The camera faces the front, sways a few degrees and rises with the body a beat behind it. A fade below the chest keeps the eye on the head and shoulders, and the muscles the session works are lit. With reduced motion it holds near the top of the rep.',liftScene('syslift',ROUTINES.find(r=>r.id==='pull')))}
+${comp('Pull-up','On Today, when Pull day is the session, the orb gives way to the body doing pull-ups on a bar of dots that runs from edge to edge of the card. The bar stays put and the body moves. Each arm is two bones solved every frame, so the palms stay on the bar and the fingers wrap over it, and the forearm turns along its length so the palm faces into the bar, as a grip does. The body leans back a little and the bar passes in front of the face on the way up. Each pull sets the shoulders first, eases into the top rather than stopping there and settles a touch, and no two reps run quite alike. The camera works through a few shots, two or three reps on each, and goes round behind to watch the lats spread. It moves while the body travels, lands as the chin clears the bar and rises with the body a beat behind it. A fade below the chest keeps the eye on the head and shoulders, and the muscles the session works are lit. With reduced motion it holds near the top of the rep.',liftScene('syslift',ROUTINES.find(r=>r.id==='pull')))}
+${comp('Overhead press','On Push day the same figure stands under the bar and presses it, from the collarbones to straight arms overhead and back down. The bar moves and the body stays, leaning back a touch as the bar passes the face. It is the pull-up rig: the palms stay on the bar and the fingers wrap over it. A breath and a brace lift the bar a hair before the drive, which slows as the bar passes the face and eases into lockout. The camera changes shot as the arms lock, from the front to low on the left, high and wide, and round to the right, and rises a little with the bar.',liftScene('syspress',ROUTINES.find(r=>r.id==='push')))}
+${comp('Back squat','On Leg day the bar rides the upper back and the figure squats: hips back and down until the thighs pass level, the chest tipping forward, then up. Each leg is two bones like an arm, hip to knee and knee to ankle, with the feet held to the floor and the knees tracking out over the toes. The way down is steady, the bottom turns without a pause and the way up slows just above parallel. The hands grip well outside the shoulders with the elbows down and a little back, so from behind the arms make a W. The camera stays round to the side so the hips going back and the knees coming forward both read, and moves between a low three-quarter view, a high profile and a view from behind, landing as the lifter stands. It follows the bar down a little, and the fade sits low, at the shins.',liftScene('syssquat',ROUTINES.find(r=>r.id==='legs')))}
 ${comp('Thumbnails','The same cloud at 34 px marks which muscles an exercise works, primary bright and secondary soft.',`<div class="row-sb" style="justify-content:flex-start;gap:18px">${['bench','pullup','squat','rdl','ohp','curl'].map(k=>{const x=exi(k);return mini(x.pri,x.sec)}).join('')}</div>`)}
 ${comp('Stats','Ink figure over a grey label, two columns on a phone.',`<div class="stats">${stat('4','Workouts')}${stat('18.2 t','Volume')}${stat('62','Working sets')}${stat('3h 50m','Time lifting')}</div>`)}
 ${comp('Navigation','One dark body: the three places you look in a pill, fused by a pinched neck to the Train pill, each with a hairline just inside its edge. Train sits in a dark glass ring. One white-hot light sways along its top and splits into a prism spectrum at both ends, with small glints elsewhere on the ring. It moves only as you scroll: the light slides along the top, swells into a long bright arc and fades, blooming softly past the edge, and rests when the page does. The star carries the same spectrum inside it: the arm facing the light is white-hot, the others split warm and cool, and the colours slide from arm to arm as the light moves. Its word is chrome. One white pill marks the current place and flows to the next on a tap; press and drag across the bar and it follows your finger, opening whatever it is over when you let go. While a workout runs Train shows the session clock and its hairline fills coral with sets done; while you rest it drains and the orb’s glow wakes behind it.',`<nav class="nav static" inert>${$('#tabs').innerHTML.replace(/ id="[^"]*"/g,'')}</nav><p class="sm" style="margin-top:14px;text-align:center">Live and resting states appear on the real bar during a workout.</p>`)}

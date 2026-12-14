@@ -21,7 +21,8 @@ const source = [
   section('function monthSummary(', 'function vProgress('),
   section('const topSet=e=>', 'function exDelta('),
   section('function workoutMonths(', 'function workoutRow('),
-  '({S, EX, poseSheets, poseArt, ROUTINES, EQUIP, BUDGETS, hist, planFor, planOptions, buildSession, available, timeFit, pendingSet, curSet, setDef, logCurrent, lastLogged, undoLogged, readAmount, sessionComparison, completedToday, recapData, highlights, monthSummary, workoutMonths, loggedGroups, workoutDetails, prs, usual, adaptation, adopt, declineAdaptation, revert, chooseUsual, chooseRoutine, learned, adaptationText, learnState, changeLog, changeState, changeActions, changeOp, LEARN, usualRows, learnCard})'
+  section('/* What Genome knows.', 'function firstRunView('),
+  '({S, EX, poseSheets, poseArt, ROUTINES, EQUIP, BUDGETS, hist, planFor, planOptions, buildSession, available, timeFit, pendingSet, curSet, setDef, logCurrent, lastLogged, undoLogged, readAmount, sessionComparison, completedToday, recapData, highlights, monthSummary, workoutMonths, loggedGroups, workoutDetails, prs, usual, adaptation, adopt, declineAdaptation, revert, chooseUsual, chooseRoutine, learned, adaptationText, learnState, changeLog, changeState, changeActions, changeOp, LEARN, usualRows, learnCard, firstRunDue, cleanMemory, frDraft, saveFirstRun, skipFirstRun, dayList, acheText, whenText, trainedPattern, knownItems, setKnown, clearKnown, canNote, noteWorkout})'
 ].join('\n');
 const app = () => runInNewContext(source);
 const plain = value => JSON.parse(JSON.stringify(value));
@@ -494,4 +495,168 @@ test('Prefs saved before the change log still load, with old declines shown as N
   a.changeOp('again', log[1].id);
   assert.equal(a.S.prefs.learn.declined['minutes:30'], undefined);
   assert.equal(a.adaptation(T0+9*DAY).key, 'minutes:30');
+});
+
+/* What Genome knows: first run, the memory sheet and the check-in. */
+const at = (day, h, m=0) => +new Date(2026,0,5+day,h,m); // day 0 is Monday 5 Jan
+const trained = (n, day, h, m=0) => ({id:'t'+n, rid:'pull', start:at(day,h,m), end:at(day,h,m)+45*60000, plan:{gear:'gym',minutes:45}, ex:[]});
+
+test('First run shows only on a new phone, and never again once answered or skipped', () => {
+  const a = app();
+  a.S.workouts = []; a.S.active = null; a.S.prefs = {units:'kg', upd:0};
+  assert.equal(a.firstRunDue(), true);
+  // Existing users: saved workouts, a running workout or a usual session chosen by hand.
+  a.S.workouts = [trained(1,0,7)];
+  assert.equal(a.firstRunDue(), false);
+  a.S.workouts = []; a.S.active = {id:'x'};
+  assert.equal(a.firstRunDue(), false);
+  a.S.active = null; a.S.prefs.defaults = {gear:'db', minutes:30};
+  assert.equal(a.firstRunDue(), false);
+  delete a.S.prefs.defaults;
+  a.skipFirstRun(T0);
+  assert.deepEqual(plain(a.S.prefs.memory), {goal:'', ache:null, days:[], time:null, at:T0});
+  assert.equal(a.firstRunDue(), false);
+  // Restoring an older backup with no memory and no workouts asks again; with workouts it does not.
+  a.S.prefs = {units:'kg', upd:0};
+  assert.equal(a.firstRunDue(), true);
+  a.S.workouts = [trained(1,0,7)];
+  assert.equal(a.firstRunDue(), false);
+});
+
+test('First run stores each answer in the shared memory shape, and skipped questions as empty', () => {
+  const a = app();
+  a.S.prefs = {units:'kg', upd:0};
+  const d = {...a.frDraft(), goal:'  Squat 100 kg by June ', ache:{part:'knee', side:'left'}, days:[6,2], time:'am', minutes:30, gear:'db'};
+  a.saveFirstRun(d, ['set','set','set','set'], T0);
+  assert.deepEqual(plain(a.S.prefs.memory), {goal:'Squat 100 kg by June', ache:{part:'knee', side:'left'}, days:[2,6], time:'am', at:T0});
+  assert.deepEqual(plain(a.usual()), {gear:'db', minutes:30});
+  assert.equal(a.learned().length, 0);
+  // A lower back has no side; skipped questions keep nothing and leave the usual session alone.
+  const b = app();
+  b.S.prefs = {units:'kg', upd:0};
+  b.saveFirstRun({...b.frDraft(), goal:'Run a 10k', ache:{part:'lowerback', side:'left'}, days:[1], time:'pm', minutes:15, gear:'floor'}, ['skip','set','skip','skip'], T0);
+  assert.deepEqual(plain(b.S.prefs.memory), {goal:'', ache:{part:'lowerback', side:null}, days:[], time:null, at:T0});
+  assert.equal(b.S.prefs.defaults, undefined);
+  assert.deepEqual(plain(b.usual()), {gear:'gym', minutes:45});
+  // Junk never reaches memory.
+  assert.deepEqual(plain(b.cleanMemory({goal:7, ache:{part:'neck'}, days:[1,1,9,-1,2.5], time:'night'}, 5)), {goal:'7', ache:null, days:[1], time:null, at:5});
+});
+
+test('Answers read as plain text', () => {
+  const a = app();
+  assert.equal(a.dayList([6,2]), 'Tue and Sat');
+  assert.equal(a.dayList([1,3,5]), 'Mon, Wed and Fri');
+  assert.equal(a.dayList([1,2,3,4,5]), 'Weekdays');
+  assert.equal(a.dayList([0,1,2,3,4,5,6]), 'Every day');
+  assert.equal(a.acheText({part:'knee', side:'left'}), 'Left knee');
+  assert.equal(a.acheText({part:'shoulder', side:'both'}), 'Both shoulders');
+  assert.equal(a.acheText({part:'lowerback', side:'right'}), 'Lower back');
+  assert.equal(a.whenText([2,6], 'am'), 'Tue and Sat, morning');
+  assert.equal(a.whenText([], 'pm'), 'Evening');
+  assert.equal(a.whenText([], null), '');
+});
+
+test('The usual days and time come from the last workouts once there are four', () => {
+  const a = app();
+  const tueSat = [trained(1,1,7), trained(2,5,7,30), trained(3,8,6,45), trained(4,12,8,10), trained(5,15,7), trained(6,19,6,30)];
+  assert.equal(a.trainedPattern(tueSat.slice(0,3)), null);
+  const p = a.trainedPattern(tueSat);
+  assert.deepEqual(plain(p.days), [2,6]);
+  assert.equal(p.daysText, 'Tue and Sat');
+  assert.equal(p.time, 'am');
+  assert.equal(p.timeText, 'Trains before 9 am');
+  assert.equal(p.from, 'From your last 6 workouts');
+  // Evenings, on scattered days: a time but no days.
+  const p2 = a.trainedPattern([trained(1,0,18), trained(2,2,19), trained(3,4,18,30), trained(4,6,17,15)]);
+  assert.equal(p2.daysText, '');
+  assert.equal(p2.timeText, 'Trains after 5 pm');
+  // No clear time of day.
+  assert.equal(a.trainedPattern([trained(1,1,7), trained(2,5,12), trained(3,8,18), trained(4,12,7)]).timeText, '');
+  // Only the last twelve count.
+  const many = Array.from({length:14}, (_,i)=>trained(i, i*7+1, 7));
+  assert.equal(a.trainedPattern(many).n, 12);
+});
+
+test('The memory sheet lists what is kept, edits and clears it, and shows learned reasons', () => {
+  const a = app();
+  a.S.prefs = {units:'kg', upd:0};
+  a.S.workouts = [];
+  assert.deepEqual(plain(a.knownItems().map(i=>i.id)), ['minutes','gear']);
+  assert.equal(a.knownItems()[0].from, 'Starting setting');
+  a.saveFirstRun({...a.frDraft(), goal:'Squat 100 kg by June', ache:{part:'knee', side:'left'}, days:[2,6], time:'am', minutes:60, gear:'gym'}, ['set','set','set','set'], T0);
+  let items = Object.fromEntries(a.knownItems().map(i=>[i.id,i]));
+  assert.equal(items.goal.title, 'Squat 100 kg by June');
+  assert.equal(items.goal.from, 'From first run');
+  assert.equal(items.ache.title, 'Left knee');
+  assert.equal(items.when.title, 'Tue and Sat, morning');
+  assert.equal(items.minutes.title, '60 min a session');
+  assert.equal(items.minutes.from, 'From first run');
+  assert.equal(items.gear.from, 'From first run');
+  // Edit and clear.
+  assert.equal(a.setKnown('ache', {part:'hip', side:'right'}, T0+DAY), true);
+  assert.deepEqual(plain(a.S.prefs.memory.ache), {part:'hip', side:'right'});
+  assert.equal(a.S.prefs.memory.at, T0+DAY);
+  assert.equal(a.knownItems().find(i=>i.id==='ache').from, 'Changed by you');
+  assert.equal(a.knownItems().find(i=>i.id==='goal').from, 'From first run');
+  a.setKnown('when', {days:[1,3], time:null}, T0+DAY);
+  assert.equal(a.knownItems().find(i=>i.id==='when').title, 'Mon and Wed');
+  a.clearKnown('goal', T0+2*DAY);
+  a.clearKnown('ache', T0+2*DAY);
+  a.clearKnown('when', T0+2*DAY);
+  assert.deepEqual(plain(a.S.prefs.memory), {goal:'', ache:null, days:[], time:null, at:T0+2*DAY});
+  assert.equal(a.setKnown('minutes', 30), false);
+  // Learned values carry the change's reason; derived days and time appear with theirs.
+  a.S.workouts = [1,2,3].map(n=>({...trained(n,n*3+1,7), plan:{gear:'gym', minutes:30}}));
+  a.adopt(a.adaptation(at(12,9)), at(12,9));
+  a.S.workouts.push(trained(4,15,7));
+  items = Object.fromEntries(a.knownItems().map(i=>[i.id,i]));
+  assert.equal(items.minutes.title, '30 min a session');
+  assert.equal(items.minutes.from, 'Your last three workouts were 30 minutes.');
+  assert.equal(items.ltime.title, 'Trains before 8 am');
+  assert.equal(items.ltime.from, 'From your last 4 workouts');
+  // A setting chosen by hand.
+  a.chooseUsual('gear', 'db', at(13,9));
+  assert.equal(a.knownItems().find(i=>i.id==='gear').from, 'Chosen in Training settings');
+});
+
+test('The check-in writes the shared note shape and is editable only on the day', () => {
+  const a = app();
+  const end = at(2,8), w = {...trained(1,2,7), end};
+  a.S.workouts = [w];
+  a.S.prefs = {units:'kg', upd:0};
+  assert.equal(a.canNote(w, at(2,23,59)), true);
+  assert.equal(a.canNote(w, at(3,0)), false);
+  assert.equal(a.noteWorkout('t1', 'effort', 'hard', at(2,9)), w);
+  assert.deepEqual(plain(w.note), {effort:'hard', ache:null});
+  // No ache in memory, so no reading.
+  assert.equal(a.noteWorkout('t1', 'ache', '3', at(2,9)), null);
+  a.S.prefs.memory = {goal:'', ache:{part:'knee', side:'left'}, days:[], time:null, at:T0};
+  a.noteWorkout('t1', 'ache', '3', at(2,9));
+  assert.deepEqual(plain(w.note), {effort:'hard', ache:{part:'knee', side:'left', level:3}});
+  a.noteWorkout('t1', 'effort', 'right', at(2,10));
+  assert.equal(w.note.effort, 'right');
+  assert.equal(a.noteWorkout('t1', 'ache', '11', at(2,10)), null);
+  assert.equal(a.noteWorkout('t1', 'effort', 'great', at(2,10)), null);
+  // The same tap again clears it, and an empty note goes away.
+  a.noteWorkout('t1', 'effort', 'right', at(2,11));
+  a.noteWorkout('t1', 'ache', '3', at(2,11));
+  assert.equal(w.note, undefined);
+  // After midnight nothing changes.
+  assert.equal(a.noteWorkout('t1', 'effort', 'easy', at(3,7)), null);
+  assert.equal(w.note, undefined);
+});
+
+test('Prefs and workouts saved before memory existed still load', () => {
+  const a = app();
+  a.S.prefs = {units:'kg', upd:0, defaults:{gear:'gym', minutes:60}};
+  a.S.workouts = [{id:'old', rid:'pull', start:at(1,7), end:at(1,8), ex:[]}];
+  assert.equal(a.firstRunDue(), false);
+  const items = a.knownItems();
+  assert.deepEqual(plain(items.map(i=>i.id)), ['minutes','gear']);
+  assert.equal(items[0].from, 'Chosen in Training settings');
+  assert.equal(a.noteWorkout('old', 'effort', 'easy', at(5,9)), null);
+  assert.equal(a.S.workouts[0].note, undefined);
+  // Editing from the sheet creates memory for someone who never saw first run.
+  a.setKnown('goal', 'Ten pull-ups', at(5,9));
+  assert.deepEqual(plain(a.S.prefs.memory), {goal:'Ten pull-ups', ache:null, days:[], time:null, at:at(5,9)});
 });

@@ -35,6 +35,12 @@ The app follows your device’s reduced motion preference. The timer and set pro
 - **Progress** shows recent records or top sets for the selected period. The strength chart tracks one exercise across all sessions.
 - **History** lists workouts by month, newest first. Tap a workout to see its exercises or repeat the session. Each rep count is one set. Consecutive sets at the same weight share a line, with warm-ups listed separately.
 
+## First run and what Genome knows
+
+- On a phone with no saved workouts, Genome opens with four questions on one page: what you are training for, anything that aches, which days and time of day you train and for how long, and your equipment. Each answer folds into a card and the next question opens under it. **Skip** passes one question, and **Skip setup** passes them all. Session length and equipment become your usual session. Anyone with saved workouts goes straight to **Today**.
+- **Training settings → What Genome knows** lists what is kept and where each item came from. Your goal, aches and training days can be edited or cleared there. Session length and equipment show whether they came from first run, from **Training settings** or from a change you approved on **Today**. Once you have saved four workouts, it also shows the days and time of day you usually train, read from your last twelve. These only display and never change the plan.
+- After **Finish**, the recap on **Today** asks how hard the workout felt and, if you noted an ache, how it reads from 0 to 10. One tap each, both optional. Tap a choice again to clear it. The check-in can be changed until midnight and is saved with the workout.
+
 ## Your data
 
 On the installed app and GitHub Pages, workouts and preferences stay in browser storage on this device. Charts show labeled sample history until your first workout. Only your own sets supply previous weights and reps. Use **Training settings → Back up** to save a copy as a file, and **Restore** to load it on another phone.

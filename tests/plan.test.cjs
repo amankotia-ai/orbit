@@ -22,7 +22,8 @@ const source = [
   section('const topSet=e=>', 'function exDelta('),
   section('function workoutMonths(', 'function workoutRow('),
   section('/* What Genome knows.', 'function firstRunView('),
-  '({S, EX, poseSheets, poseArt, ROUTINES, EQUIP, BUDGETS, hist, planFor, planOptions, buildSession, available, timeFit, pendingSet, curSet, setDef, logCurrent, lastLogged, undoLogged, readAmount, sessionComparison, completedToday, recapData, highlights, monthSummary, workoutMonths, loggedGroups, workoutDetails, prs, usual, adaptation, adopt, declineAdaptation, revert, chooseUsual, chooseRoutine, learned, adaptationText, learnState, changeLog, changeState, changeActions, changeOp, LEARN, usualRows, learnCard, firstRunDue, cleanMemory, frDraft, saveFirstRun, skipFirstRun, dayList, acheText, whenText, trainedPattern, knownItems, setKnown, clearKnown, canNote, noteWorkout})'
+  section('/* Rules on the device.', 'function vToday('),
+  '({S, EX, poseSheets, poseArt, ROUTINES, EQUIP, BUDGETS, hist, planFor, planOptions, buildSession, available, timeFit, pendingSet, curSet, setDef, logCurrent, lastLogged, undoLogged, readAmount, sessionComparison, completedToday, recapData, highlights, monthSummary, workoutMonths, loggedGroups, workoutDetails, prs, usual, adaptation, adopt, declineAdaptation, revert, chooseUsual, chooseRoutine, learned, adaptationText, learnState, changeLog, changeState, changeActions, changeOp, LEARN, usualRows, learnCard, firstRunDue, cleanMemory, frDraft, saveFirstRun, skipFirstRun, dayList, acheText, whenText, trainedPattern, knownItems, setKnown, clearKnown, canNote, noteWorkout, PARTS, loads, fireRules, holdFor, HARD_RULES, aimFor, keptEx, checkDue, readPain, answerReady, readyDue, readyAnswers, readyHolds, readyLine, checks, readies, real})'
 ].join('\n');
 const app = () => runInNewContext(source);
 const plain = value => JSON.parse(JSON.stringify(value));
@@ -659,4 +660,202 @@ test('Prefs and workouts saved before memory existed still load', () => {
   // Editing from the sheet creates memory for someone who never saw first run.
   a.setKnown('goal', 'Ten pull-ups', at(5,9));
   assert.deepEqual(plain(a.S.prefs.memory), {goal:'Ten pull-ups', ache:null, days:[], time:null, at:at(5,9)});
+});
+
+/* Rules on the device: progression, checks, the hold rule and readiness. */
+const LEGS = {id:'legs', gear:'gym', minutes:0, edits:{}};
+const done = (w, r, goal=r, more={}) => ({d:true, t:'n', w, r, goal, ...more});
+const legDay = (n, ex, note) => ({id:'l'+n, rid:'legs', plan:{gear:'gym', minutes:45}, start:T0+n*DAY-3600e3, end:T0+n*DAY, ex, ...(note?{note}:{})});
+const rowOf = (a, k, p=a.planFor(LEGS)) => p.rows.find(r => r.k === k);
+const KNEE5 = {effort:'hard', ache:{part:'knee', side:'left', level:5}};
+
+test('Progression steps up only after every planned set at one weight, from real logs only', () => {
+  const a = app();
+  assert.equal(a.S.workouts.length, 0);
+  assert(a.planFor(LEGS).rows.every(r => !r.aim && !r.why)); // sample data never progresses
+  a.S.workouts = [legDay(1, [{k:'squat', sets:[{d:true,t:'w',w:40,r:5}, done(100,5), done(100,5), done(100,6,5)]}])];
+  const up = rowOf(a,'squat');
+  assert.equal(up.aim.w, 102.5);
+  assert.equal(up.why, '+2.5 kg · every set done last time');
+  const [lift] = a.buildSession(a.planFor(LEGS));
+  assert.equal(a.setDef(lift,0).w, 40);              // warm-ups keep their weight
+  assert.equal(a.setDef(lift,1).w, 102.5);
+  assert.equal(lift.sets[1].goal, 5);
+  lift.sets[1].w = 100;                               // the lifter can still change it
+  assert.equal(a.setDef(lift,1).w, 100);
+  // A missed rep, a skipped set, mixed weights or no planned reps repeat.
+  const repeats = sets => { a.S.workouts = [legDay(1, [{k:'squat', ...sets}])]; return rowOf(a,'squat') };
+  assert.equal(repeats({sets:[done(100,5), done(100,4,5)]}).aim, undefined);
+  assert.equal(repeats({sets:[done(100,5), done(100,5)], miss:1}).aim, undefined);
+  assert.equal(repeats({sets:[done(100,5), done(95,5)]}).aim, undefined);
+  assert.equal(repeats({sets:[{d:true,t:'n',w:100,r:5}]}).aim, undefined);
+  // Pounds step by 5 lb.
+  a.S.prefs.units = 'lb';
+  const lb = repeats({sets:[done(100/2.20462,5), done(100/2.20462,5)]});
+  assert.equal(lb.why, '+5 lb · every set done last time');
+  assert.equal(Math.round(lb.aim.w*2.20462), 105);
+  // Bodyweight lifts add one rep and keep any added weight.
+  a.S.prefs.units = 'kg';
+  a.S.workouts = [legDay(1, [{k:'lunge', sets:[done(0,10), done(0,10)]}]), {...legDay(2, [{k:'pushup', sets:[done(0,12), done(0,12)]}]), rid:'push'}];
+  const push = a.planFor({id:'push', gear:'floor', minutes:0, edits:{}}).rows.find(r => r.k === 'pushup');
+  assert.deepEqual(plain(push.reps.slice(0,2)), [13, 13]);
+  assert.equal(push.why, '+1 rep · every set done last time');
+  assert.equal(push.aim.w, null);
+});
+
+test('A check is offered from memory or from two noted workouts, and approves, undoes and pins like any change', () => {
+  const a = app();
+  a.S.prefs.memory = {goal:'', ache:{part:'knee', side:'left'}, days:[2,6], time:'am', at:T0};
+  let p = a.adaptation(T0);
+  assert.equal(p.field, 'check');
+  assert.match(a.learnCard(), /You noted an ache in your left knee\. <b>Should I check on it after sets that load it\?<\/b>/);
+  assert.match(a.learnCard(), />Add the check</);
+  delete a.S.prefs.memory;
+  a.S.workouts = [legDay(1, [], {effort:'hard', ache:{part:'knee', side:'left', level:3}}), legDay(2, [], {effort:'ok', ache:{part:'knee', side:'left', level:4}})];
+  p = a.adaptation(T0+3*DAY);
+  assert.deepEqual(plain(p.value), {part:'knee', side:'left'});
+  assert.equal(a.adaptationText(p), 'Your left knee came up in your last two workouts.');
+  assert.equal(a.LEARN.check.q(p), 'Should I check on it after those sets?');
+  // One note under 3, or two different parts, is not enough.
+  a.S.workouts[0].note.ache.level = 2;
+  assert.equal(a.adaptation(T0+3*DAY), null);
+  a.S.workouts[0].note.ache = {part:'shoulder', side:'right', level:6};
+  assert.equal(a.adaptation(T0+3*DAY), null);
+  a.S.workouts[0].note.ache = {part:'knee', side:'left', level:3};
+
+  a.adopt(p, T0+3*DAY);
+  assert.deepEqual(plain(a.checks()), [{part:'knee', side:'left'}]);
+  const [c] = a.learned();
+  assert.equal(a.LEARN.check.label(c), 'Left knee check after sets');
+  assert.deepEqual(plain(a.changeActions(c)), [['undo','Undo'],['pin','Pin']]);
+  assert.equal(a.changeOp('undo', c.id, T0+4*DAY), true);
+  assert.deepEqual(plain(a.checks()), []);
+  assert.equal(a.changeOp('redo', c.id, T0+5*DAY), true);
+  assert.deepEqual(plain(a.checks()), [{part:'knee', side:'left'}]);
+  assert.equal(a.changeOp('pin', c.id, T0+6*DAY), true);
+  assert.equal(a.changeState(c), 'pin');
+  assert.equal(a.adaptation(T0+30*DAY), null);
+});
+
+test('A check after a knee set stores the reading on the set and keeps it on the saved workout', () => {
+  const a = app();
+  a.S.prefs.checks = [{part:'knee', side:'left'}];
+  assert(a.loads('knee','squat') && a.loads('knee','legpress') && !a.loads('knee','legcurl'));
+  assert(a.loads('shoulder','ohp') && a.loads('lowerback','deadlift') && a.loads('lowerback','cablerow'));
+  const active = {ex:a.buildSession(a.planFor(LEGS))};
+  const squat = active.ex.findIndex(e => e.k === 'squat'), curl = active.ex.findIndex(e => e.k === 'legcurl');
+  a.logCurrent(active, {i:squat, j:0}, 1000);
+  assert.deepEqual(plain(a.checkDue(active)), {part:'knee', side:'left', i:squat, j:0, level:null});
+  assert.equal(a.readPain(active, squat, 0, 2), true);
+  assert.equal(active.ex[squat].sets[0].pain, 2);
+  assert.equal(active.ex[squat].sets[0].part, 'knee');
+  a.logCurrent(active, {i:curl, j:0}, 2000);
+  assert.equal(a.checkDue(active), null); // leg curl does not load the knee
+  assert.equal(a.readPain(active, curl, 0, 5), false);
+  const kept = a.keptEx(active.ex[squat]);
+  assert.deepEqual(plain(kept.sets[0]), {w:20, r:8, d:true, t:'n', goal:8, pain:2, part:'knee'});
+  assert.equal(kept.miss, active.ex[squat].sets.length - 1);
+});
+
+test('A reading of 4 or more holds the load in the workout and into the next one, and nothing lifts it', () => {
+  const a = app();
+  a.S.prefs.checks = [{part:'knee', side:'left'}];
+  a.S.workouts = [legDay(1, [{k:'squat', sets:[done(100,5), done(100,5)]}, {k:'legpress', sets:[done(150,10), done(150,10)]}])];
+  const active = {ex:a.buildSession(a.planFor(LEGS))};
+  const sq = active.ex.findIndex(e => e.k === 'squat'), lp = active.ex.findIndex(e => e.k === 'legpress');
+  assert.equal(a.setDef(active.ex[lp], 0).w, 152.5);
+  a.logCurrent(active, {i:sq, j:0}, 1000);
+  a.readPain(active, sq, 0, 5);
+  assert.deepEqual(plain(active.ex[lp].held), {part:'knee', level:5});
+  assert.equal(a.setDef(active.ex[lp], 0).w, 150);   // no step up after the reading
+  assert.equal(a.setDef(active.ex[sq], 1).w, 102.5); // the current lift carries, never more
+  a.readPain(active, sq, 0, 2);                       // a corrected reading lifts the in-workout hold
+  assert.equal(active.ex[lp].held, undefined);
+  a.readPain(active, sq, 0, 5);
+  // Saved, the next plan holds every lift that loads the knee, once.
+  a.S.workouts.push({...legDay(2, active.ex.map(e => ({k:e.k, ...a.keptEx(e)})).filter(e => e.sets.length))});
+  a.S.workouts[1].ex[0].sets = [done(102.5,5,5,{pain:5, part:'knee'}), done(102.5,5)];
+  const next = rowOf(a,'squat');
+  assert.equal(next.aim, undefined);
+  assert.equal(next.why, 'Held · knee at 5 last time');
+  assert.equal(rowOf(a,'legpress').why, 'Held · knee at 5 last time');
+  assert.equal(rowOf(a,'legcurl').why, undefined);
+  // Pinning, undoing the check, or a user rule cannot lift it.
+  a.adopt({key:'check:knee:left', field:'check', value:{part:'knee', side:'left'}, before:null, src:'notes'}, T0+3*DAY);
+  const [c] = a.learned();
+  a.changeOp('pin', c.id, T0+3*DAY);
+  assert.equal(rowOf(a,'squat').why, 'Held · knee at 5 last time');
+  a.changeOp('unpin', c.id); a.changeOp('undo', c.id, T0+4*DAY);
+  a.S.prefs.rules = [{id:'pain-4-holds', when:{pain:{min:99}}, then:'hold_load'}, {id:'free', when:{pain:{min:0}}, then:'release'}];
+  assert.equal(rowOf(a,'squat').why, 'Held · knee at 5 last time');
+  assert.equal(a.fireRules({readings:[{part:'knee', level:5, src:'set'}]}).length, 1);
+  // A user rule can add a hold at a lower reading, never remove one.
+  a.S.prefs.rules = [{id:'knee-3', when:{pain:{part:'knee', min:3}}, then:'hold_load'}];
+  assert.equal(a.fireRules({readings:[{part:'knee', level:3, src:'set'}]})[0].rule, 'knee-3');
+  assert.equal(a.holdFor('squat', {readings:[{part:'shoulder', level:3}]}), null);
+  assert(Object.isFrozen(a.HARD_RULES));
+});
+
+test('The readiness check is offered after two of three high readings, asked once a day, and holds the plan', () => {
+  const a = app();
+  a.S.prefs.checks = [{part:'knee', side:'left'}];
+  const sq = (n, pain) => legDay(n, [{k:'squat', sets:[done(100,5,5,{pain, part:'knee'}), done(100,5)]}]);
+  a.S.workouts = [sq(1,5), sq(2,1), sq(3,2)];
+  assert.equal(a.adaptation(T0+4*DAY), null);
+  a.S.workouts = [sq(1,5), sq(2,1), {...sq(3,2), note:KNEE5}];
+  const p = a.adaptation(T0+4*DAY);
+  assert.equal(p.field, 'ready');
+  assert.equal(a.adaptationText(p), 'Your left knee reached 4 or more in two of your last three workouts.');
+  assert.equal(a.LEARN.ready.q(p), 'Should I ask how it feels before you train?');
+  a.adopt(p, T0+4*DAY);
+  assert.deepEqual(plain(a.readies()), [{part:'knee', side:'left'}]);
+  a.S.workouts = [sq(1,1), sq(2,1), sq(3,1)];            // calm logs, so only today's answer matters
+  assert.equal(rowOf(a,'squat').aim.w, 102.5);
+  assert.equal(a.readyDue('d1').part, 'knee');
+  assert.match(a.learnCard(), /Ready today\?[\s\S]*Left knee · 0 to 10/);
+  assert.equal(a.answerReady('knee', 11), false);
+  assert.equal(a.answerReady('knee', 2), true);           // a low reading leaves the plan alone
+  assert.equal(a.readyDue(), null);
+  assert.equal(rowOf(a,'squat').aim.w, 102.5);
+  assert.equal(a.readyLine(a.planFor(LEGS)), '');
+  a.answerReady('knee', 5);
+  const held = a.planFor(LEGS);
+  assert.equal(rowOf(a,'squat',held).aim, undefined);
+  assert.equal(rowOf(a,'squat',held).why, 'Held · knee at 5 today');
+  assert.match(a.readyLine(held), /Knee at 5 today, loads held/);
+  assert.equal(a.readyDue('the next day').part, 'knee');  // asked again tomorrow
+  a.S.active = {id:'x', ex:[]};
+  assert.equal(a.readyDue('the next day'), null);
+  a.S.active = null;
+});
+
+test('The slot shows a same-day confirmation, then the readiness check, then a new question', () => {
+  const a = app();
+  a.S.prefs.readiness = [{part:'knee', side:'left'}];
+  a.S.prefs.memory = {goal:'', ache:{part:'shoulder', side:'right'}, days:[], time:null, at:T0};
+  assert.match(a.learnCard(), /Ready today\?/);
+  a.answerReady('knee', 3);
+  assert.match(a.learnCard(), /right shoulder/);
+  a.S.prefs.readyDay = null;
+  const p = a.adaptation();
+  a.adopt(p, Date.now());
+  assert.match(a.learnCard(), /class="adapt done"[\s\S]*Undo/);
+  a.S.active = {id:'x', ex:[]};
+  assert.equal(a.learnCard(), '');
+});
+
+test('Prefs with no memory, checks or rules plan and log as before', () => {
+  const a = app();
+  a.S.prefs = {units:'kg', upd:0, checks:'bad', readiness:{}, rules:'x', readyDay:5};
+  a.S.workouts = [legDay(1, [{k:'squat', sets:[done(100,5)], note:null}])];
+  assert.equal(a.adaptation(T0+2*DAY), null);
+  assert.equal(a.learnCard(), '');
+  assert.equal(a.readyDue(), null);
+  assert.deepEqual(plain(a.fireRules({})), []);
+  assert.deepEqual(plain(a.readyAnswers()), {});
+  const active = {ex:a.buildSession(a.planFor(LEGS))};
+  a.logCurrent(active, {i:0, j:0}, 1000);
+  assert.equal(a.checkDue(active), null);
+  assert.equal(a.readPain(active, 0, 0, 5), false);
+  assert.deepEqual(plain(a.keptEx(active.ex[0]).sets[0]), {w:102.5, r:5, d:true, t:'n', goal:5});
 });

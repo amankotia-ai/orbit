@@ -41,7 +41,7 @@
 --mono:"Geist Mono",ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
 --r-card:34px;--r-in:18px;--r-tile:14px;--pill:999px;--seam:10px;--bridge:30px;--pinch:9px;
 --sh:drop-shadow(0 18px 26px rgb(96 58 84 / .09)) drop-shadow(0 1px 1px rgb(40 24 40 / .05));--sh-float:drop-shadow(0 12px 18px rgb(25 12 30 / .24));--scrim:rgb(20 16 24 / .34);
-/* motion: flow is for things moving to a place (fast start, long settle), rise is for things arriving; only the orb and the next set loop */
+/* motion: flow is for things moving to a place (fast start, long settle), rise is for things arriving */
 --ease-flow:cubic-bezier(.25,1,.35,1);--ease-rise:cubic-bezier(.2,.8,.2,1);--ease-outgoing:cubic-bezier(.38,0,.64,.42);
 --t-press:.12s;--t-fade:.16s;--t-tick:.25s;--t-rise:.28s;--t-flow:.3s;--t-lead:.24s;--t-trail:.42s;--t-light:.5s;--t-blink:1.6s;--t-breathe:4.4s}
 :root[data-theme=light]{color-scheme:light}
@@ -1121,7 +1121,7 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
 .daystamp>.si{width:17px;height:17px}
 .planboard,.detailboard,.logboard,.analysisboard,.snapshots{display:grid;gap:20px;align-items:start}
 .planboard{grid-template-columns:minmax(0,1.34fr) minmax(360px,1fr);align-items:stretch}
-.stage,.reading,.liveback{background:var(--card);border:1px solid var(--edge);border-radius:var(--r-card);box-shadow:0 12px 34px rgb(68 53 83 / .065),0 1px 2px rgb(68 53 83 / .04)}
+.stage,.reading{background:var(--card);border:1px solid var(--edge);border-radius:var(--r-card);box-shadow:0 12px 34px rgb(68 53 83 / .065),0 1px 2px rgb(68 53 83 / .04)}
 .stage{display:flex;flex-direction:column;position:relative;overflow:hidden;isolation:isolate;padding:25px 30px 30px;min-height:550px}
 .sthead,.routinebar,.planrow,.optrow{justify-content:space-between}
 .sthead{gap:5px 12px;flex-wrap:wrap;margin-bottom:5px}
@@ -1206,11 +1206,7 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
 .splitread b{margin-left:auto;color:var(--ink);font:500 14px var(--mono)}
 .detailboard,.analysisboard{grid-template-columns:repeat(2,minmax(0,1fr))}
 .detailboard .bm{max-width:280px}
-.liveback{display:flex;align-items:center;gap:36px;padding:42px}
-.liveback .orb{margin:0}
 .liveback .h1{overflow-wrap:anywhere}
-.liveback .sthead{justify-content:flex-start;column-gap:16px}
-.liveback .btn{margin-left:auto;flex:none}
 .logboard{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
 .logboard>section{position:sticky;top:18px}
 .logboard .fxf{margin-block:32px}
@@ -1289,9 +1285,6 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
  .logboard>section{position:relative;top:auto;margin-bottom:0}
  .routinebar{flex-wrap:wrap;gap:12px}
  .routinebar .planpick{width:100%}
- .liveback{display:grid;text-align:center;justify-items:center;gap:20px;padding:28px 16px}
- .liveback .btn{width:100%}
- .liveback .sthead{justify-content:center}
  .logboard .fxf{margin-block:20px}
 }
 @media(max-width:380px){
@@ -1638,9 +1631,13 @@ body:has(.workoutfocus) :is(#tabs,.navfade){display:none}
 body:has(#sheet dialog[open]) #app .orb.breathe :is(.ball,.halo,.cloud),
 body:has(#sheet dialog[open]) #tabs .fab::before{animation-play-state:paused}
 
-dialog.sheet{background:transparent;isolation:isolate;overflow:hidden}
+/* WebKit can scroll an overflow:hidden dialog to follow focus while
+   the panel slides in. Only the panel should ever scroll. */
+dialog.sheet{background:transparent;isolation:isolate;overflow:clip}
 dialog.sheet::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--scrim);pointer-events:none}
 dialog.sheet .panel{animation:none;overflow-anchor:none}
+/* Keep the search field anchored as results load or filter down to zero. */
+dialog.sheet .panel:has(.search){height:88svh}
 dialog.sheet.leaving{display:flex;pointer-events:none}
 @media(max-width:599px){
  dialog.sheet .grab{touch-action:none;cursor:grab;position:relative}
@@ -1699,9 +1696,9 @@ dialog.sheet.leaving{display:flex;pointer-events:none}
  /* The plan expands into the logger. The dark action and the lit orb
     travel independently of the white shell. Crop the text as it changes
     so its letterforms never stretch with the container. */
- :root[data-travel=session] :is(.stage,.liveback,.setfocus){view-transition-name:session}
- :root[data-travel=session] :is(.startbtn,.liveback .btn,.setfocus .btn.pri){view-transition-name:action}
- :root[data-travel=session] :is(.liveback,.setfocus) .orb:not([aria-hidden]){view-transition-name:heart}
+ :root[data-travel=session] :is(.stage,.setfocus){view-transition-name:session}
+ :root[data-travel=session] :is(.startbtn,.setfocus .btn.pri){view-transition-name:action}
+ :root[data-travel=session] .setfocus .orb:not([aria-hidden]){view-transition-name:heart}
  ::view-transition-group(session),::view-transition-group(action){
   z-index:1;isolation:isolate;overflow:clip;border-radius:var(--r-card);background:var(--card);box-shadow:0 10px 32px rgb(68 53 83 / .05)}
  ::view-transition-group(action){z-index:2;border-radius:var(--pill);background:var(--btn);box-shadow:none}
@@ -2031,19 +2028,14 @@ function bStep(st,dt,now){if(st.drag)return;if(st.tgt!==null){if(RM.matches){st.
 function bKick(){if(!bRaf)bRaf=requestAnimationFrame(bLoop)}
 function bLoop(now){bRaf=0;const modal=$('#sheet dialog[open]');const dt=Math.min(50,bT?now-bT:16),seen=new Set();bT=now;let live=false;
  for(const cv of BMS){if(!cv.isConnected){BMS.delete(cv);bio.unobserve(cv);bro.unobserve(cv);continue}if(!cv._vis||modal&&!modal.contains(cv))continue;const k=cv.dataset.map,st=bst(k);
-  const tr=MAPS[k]&&MAPS[k].tour;if(k==='preview'&&cv.closest('[inert]')){if(cv._dirty)paintBody(cv);continue}if(!seen.has(k)){seen.add(k);if(tr)tStep(st,dt,now,MAPS[k]);else bStep(st,dt,now)}if(cv._dirty||cv._a!==st.a||cv._v!==st.ver)paintBody(cv);if(tr?!RM.matches||st.drag||st.v||st.T&&st.T.ph==='move':!RM.matches||st.drag||st.tgt!==null)live=true}
+  const tr=MAPS[k]&&MAPS[k].tour;if(!seen.has(k)){seen.add(k);if(tr)tStep(st,dt,now,MAPS[k]);else bStep(st,dt,now)}if(cv._dirty||cv._a!==st.a||cv._v!==st.ver)paintBody(cv);if(tr?!RM.matches||st.drag||st.v||st.T&&st.T.ph==='move':!RM.matches||st.drag||st.tgt!==null)live=true}
  for(const cv of LMS){if(!cv.isConnected){LMS.delete(cv);bio.unobserve(cv);bro.unobserve(cv);continue}if(!cv._vis||modal&&!modal.contains(cv)){cv._liftLast=0;continue}
   const lift=LIFTS[cv.dataset.lift];
-  // Today demonstrates a single repetition. Interactive playback lives on Train.
-  const moving=!RM.matches&&!(cv.dataset.lift==='session'&&ui.paused)&&lift.time<(lift.stop??Infinity);
+  const moving=!RM.matches&&!(cv.dataset.lift==='session'&&ui.paused);
   if(moving){
-   // Ease the last few degrees of camera travel into the held pose.
-   const left=(lift.stop??Infinity)-lift.time;
-   const elapsed=cv._liftLast?Math.min(80,now-cv._liftLast):0;
-   lift.time+=Math.min(left,elapsed*Math.min(1,Math.sqrt(left/120)));
+   if(cv._liftLast)lift.time+=Math.min(80,now-cv._liftLast);
    cv._liftLast=now;live=true
-  }
-  if(!moving)cv._liftLast=0;
+  }else cv._liftLast=0;
   if(lift.spin&&!RM.matches){
    const decay=Math.exp(-dt/235);
    lift.angle+=lift.spin*235*(1-decay);
@@ -2310,10 +2302,7 @@ function liftScene(key,r){
  const last=plan&&LIFTS[$('.theater .lift:not(.outgoing) [data-lift]')?.dataset.lift];
  const same=last?.kind===kind?last:prev?.kind===kind?prev:null;
  const time=same?.time??(key==='today'?0.46:K.start)*K.cyc;
- // Let Today come to rest at the top of this repetition.
- const nextPeak=(Math.floor(time/K.cyc-.46)+1.46)*K.cyc;
- const stop=key==='today'?(same===prev&&prev?prev.stop:nextPeak):null;
- LIFTS[key]={vals,kind,day:r.day||r.id,time,stop,angle:same?.angle||0,spin:same?.spin||0};
+ LIFTS[key]={vals,kind,day:r.day||r.id,time,angle:same?.angle||0,spin:same?.spin||0};
  return `<div class="lift bleed${kind==='squat'?' tall':''}"><canvas data-lift="${key}"${B3?' class="on"':''} role="img" aria-label="${LLAB[kind]}"></canvas></div>`
 }
 function paintLift(cv,now){
@@ -2960,20 +2949,24 @@ function planNote(p){
  return p.gear==='floor'?'Each movement uses only your body weight. Your rest timer and rep targets are included.':
  ({pull:'Start with two back exercises, then focus on your shoulders and biceps.',push:'Start with presses, then finish with focused shoulder and triceps work.',legs:'Squats come first, followed by work for your glutes, hamstrings and calves.',full:'Move from legs to upper body and finish with core work.',upper:'Alternate pressing and pulling, then finish with arm work.'})[p.id]
 }
-function sessionStage(p,train){
- const day=LKIND[p.id]?p.id:'mix',keys=p.rows.map(r=>r.k);
+function sessionTheater(id,keys,train=false){
+ const day=LKIND[id]?id:'mix';
  const scene=keys.includes('pullup')?'pull':keys.includes('squat')?'legs':keys.includes('ohp')?'push':null;
- const vals=muscleSets([{ex:keys.map(k=>({k,sets:[{d:true,t:'n'}]}))}]);
+ const art=scene?liftScene(train?'session':'today',{id:scene,ex:keys,day}):
+  bodyMap('preview',muscleSets([{ex:keys.map(k=>({k,sets:[{d:true,t:'n'}]}))}]),null,day);
+ return `<div class="theater"${train?'':' inert'}>
+ <canvas data-field="${day}" aria-hidden="true"></canvas>${art}
+ ${train&&scene?iconBtn('pause',ui.paused?'play':'pause',ui.paused?'Play movement':'Pause movement'):''}
+ </div>`
+}
+function sessionStage(p,train){
+ const keys=p.rows.map(r=>r.k);
  const names=naturalList(planNames(keys));
  return `<section class="stage">
  <div class="sthead"><h1 class="h1">${p.title}</h1>
  ${p.count?`<span class="estimate num" aria-label="About ${p.est} minutes">${IC.clock} ~${p.est} min</span>`:''}</div>
  <p class="p">${names||'Choose a longer session to fit the first exercise.'}</p>
- <div class="theater"${train?'':' inert'}>
- ${p.count?`<canvas data-field="${day}" aria-hidden="true"></canvas>
- ${scene?liftScene(train?'session':'today',{id:scene,ex:keys,day}):bodyMap('preview',vals,null,day)}`:`<div class="emptyart">${orb(148)}</div>`}
- ${train&&scene?iconBtn('pause',ui.paused?'play':'pause',ui.paused?'Play movement':'Pause movement'):''}
- </div>
+ ${p.count?sessionTheater(p.id,keys,train):`<div class="theater" inert><div class="emptyart">${orb(148)}</div></div>`}
  <button class="btn pri startbtn" data-act="${p.count?'beginplan':'editplan'}">${p.count?'Start workout':'Adjust plan'}${mark('go')}</button>
  </section>`
 }
@@ -3004,11 +2997,12 @@ function planBoard(train=false){
 function vChoose(){return mast()+planBoard(true)+foot()}
 function liveToday(a){
  const c=curSet(a),n=a.ex.flatMap(e=>e.sets),done=n.filter(s=>s.d).length;
- return `<section class="liveback" aria-label="Workout in progress">${orb(110,'breathe')}<div>
+ return `<section class="stage liveback" aria-label="Workout in progress">
  <div class="sthead"><h1 class="h1">${esc(a.name)||'Workout'}</h1>
  <span class="estimate num" role="timer" aria-label="Elapsed time">${IC.clock}<span data-tick="elapsed"></span></span></div>
- <p class="p">${done} of ${n.length} sets${c?' · '+esc(exi(a.ex[c.i].k).name):''}</p></div>
- <a class="btn pri" href="#workout">Resume${mark('go')}</a></section>`
+ <p class="p">${done} of ${n.length} sets${c?' · '+esc(exi(a.ex[c.i].k).name):''}</p>
+ ${sessionTheater(a.rid,a.ex.map(e=>e.k))}
+ <a class="btn pri startbtn" href="#workout">Resume${mark('go')}</a></section>`
 }
 function snapshot(){
  const d=new Date();d.setHours(0,0,0,0);

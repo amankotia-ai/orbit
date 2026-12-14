@@ -1402,6 +1402,15 @@ dialog.sheet .panel{outline:0;overscroll-behavior:contain}
  .adapt.done{flex-wrap:nowrap;padding-left:20px}
  .adapt.done p{flex-basis:0}
 }
+/* Rules, checks and readiness. One 0 to 10 row, 44px tall, in the slot or the rest view. */
+.adapt.ready{display:block}
+.adapt.ready .pn{margin:10px 0 0}
+.adapt .pnr button,.restview .pnr button{height:44px;font-size:13px}
+.restview .pn.check{width:100%;margin:0 0 10px}
+.restview .pn.check .sm{color:var(--coral)}
+.planrow small.why{display:block;color:var(--ink-2)}
+.stage .held{color:var(--coral);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.pnr button{transition:none}.pnr button:active{transform:none}}
 /* The finished workout. Leave the weekly map and the session map independent. */
 .recap .h1{overflow-wrap:anywhere}
 .recap .h1:focus{outline:none}
@@ -2850,7 +2859,7 @@ function planFor(p=planOptions()){
  const raw=spec.map(({k,n})=>{
   const prev=prevFor(k)||[],warm=prev.filter(s=>s.t==='w').length;
   const work=prev.filter(s=>s.t!=='w'),reps=Array.from({length:n},(_,i)=>work[i]?.r??work.at(-1)?.r??8);
-  return {k,n:n+warm,warm,rest:exi(k).rest,prev,reps}
+  return {k,n:n+warm,warm,rest:exi(k).rest,prev,...aimFor(k,reps)}
  });
  const rows=fitRows(raw,p.minutes*60),count=setCount(rows);
  return {...p,rows,raw,count,saved,custom,cut:setCount(raw)-count,est:Math.ceil(planSeconds(rows)/60),title:getRoutine(p.id).title}
@@ -2898,7 +2907,7 @@ function buildSession(p){
  return p.rows.map(({k,rest,n,warm,prev,reps})=>{
   const warmups=prev.filter(s=>s.t==='w');
   return {k,rest,sets:Array.from({length:n},(_,i)=>({t:i<warm?'w':'n',d:false,w:null,r:i<warm?warmups[i].r:reps[i-warm],suggested:i>=warm}))}
- })
+ }).map((e,i)=>aimed(p.rows[i],e))
 }
 function beginPlan(){
  const p=ui.preview||planFor();if(!p.count||S.active)return;
@@ -3067,11 +3076,12 @@ function learnCard(){
  const done=learned().findLast(c=>!c.pin&&new Date(c.at).toDateString()===dateKey());
  if(done)return `<section class="adapt done" aria-label="Change to your usual session"><p role="status">${esc(LEARN[done.field].done(done))}</p>
   <div class="btns"><button class="btn sm" data-act="unlearn" data-id="${esc(done.id)}">Undo</button></div></section>`;
+ const rd=readyDue();if(rd)return readyCard(rd);
  const p=adaptation();
  if(!p)return '';
- return `<section class="adapt" aria-label="Suggested change to your usual session"><p>${esc(adaptationText(p))} <b>Should I plan around that?</b></p>
+ return `<section class="adapt" aria-label="Suggested change to your usual session"><p>${esc(adaptationText(p))} <b>${esc(LEARN[p.field].q?.(p)??'Should I plan around that?')}</b></p>
  <div class="btns"><button class="btn sm" data-act="adapt" data-val="no" data-key="${esc(p.key)}">No thanks</button>
- <button class="btn sm pri" data-act="adapt" data-val="yes" data-key="${esc(p.key)}">Make it my usual</button></div></section>`
+ <button class="btn sm pri" data-act="adapt" data-val="yes" data-key="${esc(p.key)}">${LEARN[p.field].yes||'Make it my usual'}</button></div></section>`
 }
 
 /* Small exercise drawings. One shared ImageGen sheet per family, in reading order.
@@ -3104,6 +3114,7 @@ function showPose(i){
  ${x.sec.length?`<div class="poserow"><span>Also works</span><b>${naturalList(x.sec.map(g=>MUS[g]))}</b></div>`:''}
  <div class="poserow"><span>Rest between sets</span><b class="num">${mmss(r.rest*1000)}</b></div>
  ${last?`<div class="poserow"><span>Last session’s top set</span><b class="num">${setResult(last)}</b></div>`:''}
+ ${r.why?`<div class="poserow"><span>This time</span><b>${esc(r.why)}</b></div>`:''}
  <div class="btns" style="margin-top:18px"><button class="btn" data-act="swaplift" data-i="${i}">${mark('swap')}Swap</button><button class="btn pri" data-act="editplan" data-i="${i}">Edit sets</button></div>`,x.name)
 }
 /* Both the still field and the movement into rest use the same points. */
@@ -3197,7 +3208,7 @@ function planRow(r,i,day){
  const range=reps.length===1?reps[0]:Math.min(...reps)+'–'+Math.max(...reps);
  const detail=`${r.n-r.warm} set${r.n-r.warm===1?'':'s'} × ${range} rep${range===1?'':'s'}${r.warm?' + '+r.warm+' warm-up'+(r.warm>1?'s':''):''}`;
  return `<button class="planrow rowmain" data-act="showpose" data-i="${i}" aria-haspopup="dialog">
- ${poseArt(r.k,day)}<span><b>${esc(exi(r.k).name)}</b><small>${detail}${top?.w?' · '+fmtW(top.w)+' '+S.prefs.units:''}</small></span></button>`
+ ${poseArt(r.k,day)}<span><b>${esc(exi(r.k).name)}</b><small>${detail}${(r.aim?.w||top?.w)?' · '+fmtW(r.aim?.w||top.w)+' '+S.prefs.units:''}</small>${r.why?`<small class="why">${esc(r.why)}</small>`:''}</span></button>`
 }
 function planNote(p){
  if(!p.count)return 'This time limit leaves no room for the first lift and its warm-ups. Choose more time to keep them together.';
@@ -3230,7 +3241,7 @@ function sessionStage(p,train){
  return `<section class="stage">
  <div class="sthead"><h1 class="h1">${p.title}</h1>
  ${p.count?`<span class="estimate num" aria-label="About ${p.est} minutes">${IC.clock} ~${p.est} min</span>`:''}</div>
- <p class="p">${names||'Choose a longer session to fit the first exercise.'}</p>
+ <p class="p">${names||'Choose a longer session to fit the first exercise.'}${readyLine(p)}</p>
  ${p.count?sessionTheater(p.id,keys,train):`<div class="theater" inert><div class="emptyart">${orb(148)}</div></div>`}
  <button class="btn pri startbtn" data-act="${p.count?'beginplan':'editplan'}">${p.count?'Start workout':'Adjust plan'}${mark('go')}</button>
  </section>`
@@ -3538,6 +3549,236 @@ function applyEdit(){
 }
 
 /* ---------- views ---------- */
+/* Rules on the device. Progression, checks after a set, rules and readiness,
+   all from the user's own logs. A rule is data: one condition from RULE_WHEN
+   and one action from RULE_DO, evaluated by fireRules. The hard rules belong
+   to the base app: no learned change, pin or user rule can lift them. */
+const PARTS={knee:'knee',shoulder:'shoulder',lowerback:'lower back',elbow:'elbow',wrist:'wrist',hip:'hip'};
+const isPart=p=>Object.hasOwn(PARTS,p);
+const SIDES=['left','right','both'];
+const ache=(part,side)=>({part,side:part!=='lowerback'&&SIDES.includes(side)?side:null});
+// Which exercises load a part, read from the muscle data.
+const PART_LOADS={
+ knee:x=>x.pri.includes('quads'),
+ shoulder:x=>[...x.pri,...x.sec].some(g=>g==='shoulders'||g==='chest'),
+ lowerback:x=>[...x.pri,...x.sec].includes('lowerback')||/\brow\b/i.test(x.name),
+ elbow:x=>x.pri.some(g=>g==='biceps'||g==='triceps'),
+ wrist:x=>x.pri.includes('forearms')||/push-up/i.test(x.name),
+ hip:x=>x.pri.some(g=>g==='glutes'||g==='hamstrings')
+};
+const loads=(part,k)=>isPart(part)&&PART_LOADS[part](exi(k));
+// Names for copy: "left knee", "knees", "lower back".
+function acheName(a){
+ const n=PARTS[a.part],both=a.side==='both';
+ return {n:both?n+'s':a.side?a.side+' '+n:n,it:both?'them':'it',has:both?'have':'has'}
+}
+const cap1=s=>s[0].toUpperCase()+s.slice(1);
+
+// Conditions read a context of readings ({part,level,src}) and return hits.
+const RULE_WHEN={
+ pain:(w,ctx)=>(ctx.readings||[]).filter(r=>isPart(r.part)&&r.level>=w.min&&(!w.part||r.part===w.part))
+};
+// Actions turn a hit into an output. cap_duration and drop_accessories would go here.
+const RULE_DO={
+ hold_load:(hit,rule)=>({act:'hold_load',rule:rule.id,part:hit.part,level:hit.level,src:hit.src})
+};
+const HARD_RULES=Object.freeze([Object.freeze({id:'pain-4-holds',hard:true,when:Object.freeze({pain:Object.freeze({min:4})}),then:'hold_load'})]);
+const validRule=r=>r&&typeof r==='object'&&typeof r.id==='string'&&!HARD_RULES.some(h=>h.id===r.id)&&Object.hasOwn(RULE_DO,r.then)&&
+ r.when&&Object.keys(r.when).length===1&&Object.hasOwn(RULE_WHEN,Object.keys(r.when)[0])&&Number.isFinite(Object.values(r.when)[0]?.min);
+// User rules can only add actions. Nothing in the vocabulary releases a hold.
+function fireRules(ctx,user=S.prefs.rules){
+ const rules=[...HARD_RULES,...(Array.isArray(user)?user.filter(validRule):[])],out=[];
+ for(const rule of rules){
+  const [cond,arg]=Object.entries(rule.when)[0];
+  for(const hit of RULE_WHEN[cond](arg,ctx))out.push(RULE_DO[rule.then](hit,rule))
+ }
+ return out
+}
+// The strongest hold on an exercise, if any.
+function holdFor(k,ctx){
+ return fireRules(ctx).filter(o=>o.act==='hold_load'&&loads(o.part,k)).sort((a,b)=>b.level-a.level)[0]||null
+}
+// Readings saved with a workout: per-set checks and the note's ache.
+function workoutReadings(w,src='last'){
+ const out=[];
+ for(const e of w?.ex||[])for(const s of e.sets||[])if(Number.isFinite(s.pain)&&isPart(s.part))out.push({part:s.part,level:s.pain,src});
+ const n=w?.note?.ache;
+ if(n&&isPart(n.part)&&Number.isFinite(n.level))out.push({part:n.part,level:n.level,src});
+ return out
+}
+
+/* Progression. Only real logs count: never the sample history. Every working
+   set of the last session done at one weight and at its planned reps earns the
+   smallest step; anything else repeats. A hold never steps up. */
+function lastSession(k){
+ const r=real();
+ for(let i=r.length-1;i>=0;i--){const e=r[i].ex.find(x=>x.k===k&&x.sets.some(s=>s.d));if(e)return {w:r[i],e}}
+ return null
+}
+const stepKg=()=>S.prefs.units==='lb'?5/LB:2.5;
+function earned(e){
+ const work=e.sets.filter(s=>s.d&&s.t!=='w'),aimed=work.filter(s=>s.goal!=null);
+ return aimed.length>0&&!e.miss&&aimed.every(s=>s.r>=s.goal)&&work.every(s=>(s.w||0)===(work[0].w||0))
+}
+const unitStep=()=>S.prefs.units==='lb'?'5 lb':'2.5 kg';
+function holdWhy(h){return `Held · ${PARTS[h.part]} at ${h.level} ${h.src==='today'?'today':'last time'}`}
+function aimFor(k,reps){
+ const last=lastSession(k);
+ if(!last)return {reps};
+ // The last workout and this lift's last session both count, so a reading
+ // holds every lift that loads the part, even after a day that did not.
+ const latest=real().sort((a,b)=>a.end-b.end).at(-1),h=holdFor(k,{readings:[...workoutReadings(latest),...workoutReadings(last.w),...readyReadings()]});
+ if(h)return {reps,held:{part:h.part,level:h.level},why:holdWhy(h)};
+ if(!earned(last.e))return {reps};
+ const x=exi(k),w=last.e.sets.find(s=>s.d&&s.t!=='w')?.w||0;
+ if(x.bw)return {reps:reps.map(r=>r+1),aim:{w:null,dr:1},why:'+1 rep · every set done last time'};
+ if(!w)return {reps};
+ return {reps,aim:{w:+(w+stepKg()).toFixed(3),dr:0},why:`+${unitStep()} · every set done last time`}
+}
+// The plan row becomes an exercise, its working sets carrying their planned reps.
+function aimed(row,e){
+ for(const s of e.sets)if(s.t!=='w')s.goal=s.r;
+ if(row.aim)e.aim=plainCopy(row.aim);
+ if(row.why)e.why=row.why;
+ if(row.held)e.held=plainCopy(row.held);
+ return e
+}
+const aimW=(e,s)=>s.t!=='w'&&!e.held&&e.aim?.w||null;
+const aimR=(e,s,r)=>e.held&&e.aim?.dr&&s.t!=='w'&&!s.d&&s.suggested!==false?r-e.aim.dr:r;
+// What a finished workout keeps of an exercise.
+function keptEx(e){
+ const sets=e.sets.filter(s=>s.d).map(s=>{
+  const o={w:s.w||0,r:s.r,d:true,t:s.t};
+  if(s.goal!=null)o.goal=s.goal;
+  if(Number.isFinite(s.pain)&&isPart(s.part))Object.assign(o,{pain:s.pain,part:s.part});
+  return o
+ }),miss=e.sets.filter(s=>!s.d&&s.t!=='w'&&s.goal!=null).length;
+ return miss?{sets,miss}:{sets}
+}
+
+/* The check after a set. Approved from the slot on Today, kept in prefs. */
+const checks=()=>(Array.isArray(S.prefs.checks)?S.prefs.checks:[]).filter(c=>isPart(c?.part));
+const checkFor=k=>checks().find(c=>loads(c.part,k))||null;
+// The set just logged gets a check when it is a working set that loads a checked part.
+function checkDue(a){
+ const r=a?.rest,e=r&&a.ex[r.i],s=e?.sets[r.j];
+ if(!s?.d||s.t==='w')return null;
+ const c=checkFor(e.k);
+ return c?{...c,i:r.i,j:r.j,level:Number.isFinite(s.pain)?s.pain:null}:null
+}
+// A reading is stored on the set. A reading of 4 or more holds every exercise
+// in this workout that loads the part; changing the reading recomputes it.
+function readPain(a,i,j,level){
+ const e=a.ex[i],s=e?.sets[j],c=e&&checkFor(e.k);
+ if(!s?.d||!c)return false;
+ if(level==null||s.pain===level){delete s.pain;delete s.part}
+ else Object.assign(s,{pain:level,part:c.part});
+ const ctx={readings:[...a.ex.flatMap(x=>x.sets).filter(z=>Number.isFinite(z.pain)).map(z=>({part:z.part,level:z.pain,src:'set'})),...readyReadings()]};
+ for(const x of a.ex){const h=holdFor(x.k,ctx);if(h)x.held={part:h.part,level:h.level};else if(!x.why?.startsWith('Held'))delete x.held}
+ return true
+}
+const notedAche=w=>{const n=w?.note?.ache;return n&&isPart(n.part)&&Number.isFinite(n.level)?n:null};
+function checksFound(){
+ const have=new Set(checks().map(c=>c.part)),out=[];
+ const last=real().sort((a,b)=>a.end-b.end).slice(-2).map(notedAche);
+ if(last.length===2&&last.every(n=>n&&n.level>=3&&n.part===last[0].part)){
+  const a=ache(last[1].part,last[1].side);
+  if(!have.has(a.part))out.push({...a,src:'notes'})
+ }
+ const m=S.prefs.memory?.ache;
+ if(m&&isPart(m.part)&&!have.has(m.part)&&!out.some(o=>o.part===m.part))out.push({...ache(m.part,m.side),src:'memory'});
+ return out.map(a=>({key:'check:'+a.part+':'+(a.side||''),field:'check',value:{part:a.part,side:a.side},before:null,src:a.src}))
+}
+const listSet=(name,part,v)=>{const l=(Array.isArray(S.prefs[name])?S.prefs[name]:[]).filter(x=>x?.part!==part);if(v)l.push(plainCopy(v));S.prefs[name]=l};
+const partOf=c=>(c.after||c.value)?.part;
+LEARN.check={
+ find:checksFound,scope:c=>'check:'+partOf(c),
+ current:c=>{const v=checks().find(x=>x.part===partOf(c));return v?{part:v.part,side:v.side??null}:null},
+ set:(v,c)=>listSet('checks',partOf(c),v),
+ ask:p=>{const n=acheName(p.value);return p.src==='memory'?`You noted an ache in your ${n.n}.`:`Your ${n.n} came up in your last two workouts.`},
+ q:p=>{const n=acheName(p.value);return p.src==='memory'?`Should I check on ${n.it} after sets that load ${n.it}?`:`Should I check on ${n.it} after those sets?`},
+ yes:'Add the check',
+ done:c=>{const n=acheName(c.after);return `After sets that load your ${n.n}, you’ll get a 0 to 10 check.`},
+ label:c=>cap1(acheName(c.after).n)+' check after sets',
+ why:c=>LEARN.check.ask({value:c.after,src:c.src})
+};
+
+/* The readiness check. Approved like a change; answered once a day on Today. */
+const readies=()=>(Array.isArray(S.prefs.readiness)?S.prefs.readiness:[]).filter(c=>isPart(c?.part));
+function readyFound(){
+ const have=new Set(readies().map(c=>c.part)),recent=real().sort((a,b)=>a.end-b.end).slice(-3),hits={};
+ for(const w of recent){
+  const top={};
+  for(const r of workoutReadings(w))top[r.part]=Math.max(top[r.part]??0,r.level);
+  for(const [p,v] of Object.entries(top))if(v>=4)hits[p]=(hits[p]||0)+1
+ }
+ return Object.keys(PARTS).filter(p=>hits[p]>=2&&!have.has(p)).map(p=>{
+  const side=recent.map(notedAche).findLast(n=>n?.part===p)?.side??checks().find(c=>c.part===p)?.side??(S.prefs.memory?.ache?.part===p?S.prefs.memory.ache.side:null);
+  const a=ache(p,side);
+  return {key:'ready:'+p+':'+(a.side||''),field:'ready',value:{part:p,side:a.side},before:null}
+ })
+}
+LEARN.ready={
+ find:readyFound,scope:c=>'ready:'+partOf(c),
+ current:c=>{const v=readies().find(x=>x.part===partOf(c));return v?{part:v.part,side:v.side??null}:null},
+ set:(v,c)=>listSet('readiness',partOf(c),v),
+ ask:p=>`Your ${acheName(p.value).n} reached 4 or more in two of your last three workouts.`,
+ q:p=>`Should I ask how ${acheName(p.value).it==='them'?'they feel':'it feels'} before you train?`,
+ yes:'Add the check',
+ done:c=>`Before you train, you’ll get a ${acheName(c.after).n} check.`,
+ label:c=>cap1(acheName(c.after).n)+' check before training',
+ why:c=>LEARN.ready.ask({value:c.after})
+};
+// Today's answers, one per part, kept for the day only.
+function readyAnswers(day=dateKey()){const d=S.prefs.readyDay;return d?.day===day&&d.v&&typeof d.v==='object'?d.v:{}}
+function readyReadings(day=dateKey()){
+ return Object.entries(readyAnswers(day)).filter(([p,v])=>isPart(p)&&Number.isFinite(v)).map(([part,level])=>({part,level,src:'today'}))
+}
+// Due when on, unanswered today, nothing running and nothing finished today.
+function readyDue(day=dateKey()){
+ if(S.active||completedToday())return null;
+ const done=readyAnswers(day);
+ return readies().find(c=>!Object.hasOwn(done,c.part))||null
+}
+function answerReady(part,level,now=Date.now(),day=dateKey()){
+ if(!readies().some(c=>c.part===part)||!Number.isInteger(level)||level<0||level>10)return false;
+ S.prefs.readyDay={day,v:{...readyAnswers(day),[part]:level},at:now};
+ return true
+}
+// What today's readiness holds in a plan, for the session line.
+function readyHolds(p){
+ const hs=p.rows.map(r=>r.held&&readyReadings().some(x=>x.part===r.held.part&&x.level===r.held.level)?r.held:null).filter(Boolean);
+ return hs.sort((a,b)=>b.level-a.level)[0]||null
+}
+const scale=(act,label,cur,attrs='')=>`<div class="pnr" role="group" aria-label="${esc(label)}">${Array.from({length:11},(_,i)=>`<button type="button" class="${i<4?'lo':i<7?'tz':'hi'}${i===cur?' on':''}" data-act="${act}" data-v="${i}"${attrs} aria-label="${esc(label)} ${i} of 10" aria-pressed="${i===cur}">${i}</button>`).join('')}</div>`;
+function readyCard(c){
+ const n=cap1(acheName(c).n);
+ return `<section class="adapt ready" aria-label="Readiness check"><p><b>Ready today?</b></p>
+ <div class="pn"><div class="row-sb"><span class="mic">${esc(n)} · 0 to 10</span></div>${scale('ready',n,null,` data-part="${c.part}"`)}</div></section>`
+}
+function checkStrip(a){
+ const c=checkDue(a);
+ if(!c)return '';
+ const n=cap1(acheName(c).n),k=a.ex[c.i].k;
+ return `<div class="pn check"><div class="row-sb"><span class="mic">${esc(n)} · 0 to 10</span>${c.level>=4?`<span class="sm" role="status">${esc(exi(k).name)} held</span>`:''}</div>${scale('pain',n,c.level,` data-i="${c.i}" data-j="${c.j}"`)}</div>`
+}
+function readyLine(p){
+ const h=readyHolds(p);
+ return h?` · <span class="held">${esc(PARTS[h.part])} at ${h.level} today, loads held</span>`:''
+}
+/* Taps. These touch the page. */
+function tapPain(el){
+ const a=S.active,i=+el.dataset.i,j=+el.dataset.j;
+ if(!a||!readPain(a,i,j,+el.dataset.v))return;
+ saveActive();
+ const old=$('.restview .pn.check');
+ if(old)old.outerHTML=checkStrip(a)||'';
+ $(`.restview .pn.check [data-v="${el.dataset.v}"]`)?.focus({preventScroll:true})
+}
+function tapReady(el){
+ if(!answerReady(el.dataset.part,+el.dataset.v))return;
+ lastPlan=null;updatePrefs();render()
+}
 function vToday(){const today=new Date();today.setHours(0,0,0,0);
  const recap=completedToday(+today);
  ui.todayUntil=shiftDays(+today,1);
@@ -3581,8 +3822,8 @@ function setDef(e,j){
  const repeat=last&&(!p||p.r===prior[index-1]?.r);
  // Older sessions stored default reps without a flag. Preserve explicit edits.
  const suggested=s.suggested??(s.r==null||s.w==null&&s.r===(p?.r??8));
- const reps=!s.d&&suggested&&repeat?last.r:s.r;
- return {w:s.w??last?.w??p?.w??(x.bw?0:fromU(S.prefs.units==='lb'?45:20)),r:reps??p?.r??last?.r??8,p}
+ const reps=!s.d&&suggested&&repeat?last.r:aimR(e,s,s.r);
+ return {w:s.w??last?.w??aimW(e,s)??p?.w??(x.bw?0:fromU(S.prefs.units==='lb'?45:20)),r:reps??p?.r??last?.r??8,p}
 }
 function logCurrent(a,c,now=Date.now()){
  const e=a.ex[c.i],s=e.sets[c.j];
@@ -3654,6 +3895,7 @@ function restView(a,current){
  return `<div class="restview">
  <div class="loggedline"><span role="status">${IC.chk} ${esc(result)} logged</span>
  ${s?`<button type="button" class="link" data-act="undoLast" data-i="${i}" data-j="${j}">Undo</button>`:''}</div>
+ ${checkStrip(a)}
  <div class="resttime">${orb(66,'',cl01((end-Date.now())/(total*1000)),'orbmain')}
  <div><span class="mic">Rest</span><b class="num" data-tick="rest"></b></div></div>
  <div class="resttools">
@@ -3685,7 +3927,7 @@ function setNumber(e,j){
 function fxCard(a,c){
  const e=a.ex[c.i],s=e.sets[c.j],x=exi(e.k),day=exerciseGroup(x.pri),unit=S.prefs.units;
  const d=setDef(e,c.j),bw=x.bw&&!d.w&&ui.extraWeight!==e.k;
- const detail=d.p?`Last time · ${esc(setResult(d.p))}`:`${mmss(e.rest*1000)} rest`;
+ const detail=e.why&&s.t!=='w'&&!e.sets.some(z=>z.d&&z.t!=='w')?esc(e.why):d.p?`Last time · ${esc(setResult(d.p))}`:`${mmss(e.rest*1000)} rest`;
  const at=`data-i="${c.i}" data-j="${c.j}"`;
  return `<section class="setfocus" id="fxc" data-exercise="${c.i}" style="--day:var(--c-${day})" aria-labelledby="liftname">
  <div class="lifthead">
@@ -5107,7 +5349,7 @@ function startWorkout(rid,keys,name,planned,plan=null){const R=ROUTINES.find(x=>
  ui.fx=null;ui.menu=null;ui.extraWeight=null;saveActive();if(location.hash==='#workout')route();else location.hash='#workout'}
 function finish(){const a=S.active,done=a.ex.reduce((n,e)=>n+e.sets.filter(s=>s.d).length,0);
  if(!done){ask('Nothing logged yet','Finishing without any logged sets discards this workout.','Discard',()=>{S.active=null;saveActive();render()});return}
- const w={id:a.id,name:a.name.trim()||'Workout',rid:a.rid,plan:a.plan,start:a.start,end:Date.now(),ex:a.ex.map(e=>({k:e.k,rest:e.rest,sets:e.sets.filter(s=>s.d).map(s=>({w:s.w||0,r:s.r,d:true,t:s.t}))})).filter(e=>e.sets.length),pend:true};
+ const w={id:a.id,name:a.name.trim()||'Workout',rid:a.rid,plan:a.plan,start:a.start,end:Date.now(),ex:a.ex.map(e=>({k:e.k,rest:e.rest,...keptEx(e)})).filter(e=>e.sets.length),pend:true};
  S.workouts.push(w);S.active=null;lastPlan=null;delete S.prefs.draft;updatePrefs();HC=null;saveLocal();put('w'+w.id,w);put('active',null);
  history.replaceState(null,'','#today');
  travel('today',()=>{
@@ -5203,6 +5445,7 @@ document.addEventListener('click',e=>{
   lastPlan=null;updatePrefs();render();return
  }
  case'changes':changesPanel();return;
+ case'ready':tapReady(el);return;
  case'change':{
   const id=el.dataset.id,op=el.dataset.op;
   if(!changeOp(op,id))return;
@@ -5274,6 +5517,7 @@ document.addEventListener('click',e=>{
   const c=curSet(a),s=a.ex[c.i].sets[c.j];
   s.t=s.t==='w'?'n':'w';touch();focusWorkout();return
  }
+ case'pain':tapPain(el);return;
  case'unlog':case'undoLast':{
   const c=act==='unlog'?curSet(a):{i,j};
   ui.fx=undoLogged(a,c.i,c.j);saveActive();focusWorkout('undo');return

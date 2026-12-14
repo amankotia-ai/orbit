@@ -1409,7 +1409,7 @@ dialog.sheet .panel{outline:0;overscroll-behavior:contain}
 .restview .pn.check{width:100%;margin:0 0 10px}
 .restview .pn.check .sm{color:var(--coral)}
 .planrow small.why{display:block;color:var(--ink-2)}
-.stage .held{color:var(--coral);white-space:nowrap}
+.stage .held{display:block;color:var(--coral)}
 @media(prefers-reduced-motion:reduce){.pnr button{transition:none}.pnr button:active{transform:none}}
 /* The finished workout. Leave the weekly map and the session map independent. */
 .recap .h1{overflow-wrap:anywhere}
@@ -3628,18 +3628,19 @@ function aimFor(k,reps){
  // The last workout and this lift's last session both count, so a reading
  // holds every lift that loads the part, even after a day that did not.
  const latest=real().sort((a,b)=>a.end-b.end).at(-1),h=holdFor(k,{readings:[...workoutReadings(latest),...workoutReadings(last.w),...readyReadings()]});
- if(h)return {reps,held:{part:h.part,level:h.level},why:holdWhy(h)};
+ if(h)return {reps,held:{part:h.part,level:h.level},why:holdWhy(h),short:`Held · ${PARTS[h.part]} at ${h.level}`};
  if(!earned(last.e))return {reps};
  const x=exi(k),w=last.e.sets.find(s=>s.d&&s.t!=='w')?.w||0;
- if(x.bw)return {reps:reps.map(r=>r+1),aim:{w:null,dr:1},why:'+1 rep · every set done last time'};
+ if(x.bw)return {reps:reps.map(r=>r+1),aim:{w:null,dr:1},why:'+1 rep · every set done last time',short:'+1 rep on last time'};
  if(!w)return {reps};
- return {reps,aim:{w:+(w+stepKg()).toFixed(3),dr:0},why:`+${unitStep()} · every set done last time`}
+ return {reps,aim:{w:+(w+stepKg()).toFixed(3),dr:0},why:`+${unitStep()} · every set done last time`,short:`+${unitStep()} on last time`}
 }
 // The plan row becomes an exercise, its working sets carrying their planned reps.
 function aimed(row,e){
  for(const s of e.sets)if(s.t!=='w')s.goal=s.r;
  if(row.aim)e.aim=plainCopy(row.aim);
- if(row.why)e.why=row.why;
+ // The set screen has room for the short form.
+ if(row.why)e.why=row.short||row.why;
  if(row.held)e.held=plainCopy(row.held);
  return e
 }
@@ -3764,7 +3765,7 @@ function checkStrip(a){
 }
 function readyLine(p){
  const h=readyHolds(p);
- return h?` · <span class="held">${esc(PARTS[h.part])} at ${h.level} today, loads held</span>`:''
+ return h?`<span class="held">${esc(cap1(PARTS[h.part]))} at ${h.level} today, loads held</span>`:''
 }
 /* Taps. These touch the page. */
 function tapPain(el){

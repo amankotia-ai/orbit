@@ -657,7 +657,7 @@ test('The readiness check is offered after two of three high readings, asked onc
   const held = a.planFor(LEGS);
   assert.equal(rowOf(a,'squat',held).aim, undefined);
   assert.equal(rowOf(a,'squat',held).why, 'Held · knee at 5 today');
-  assert.match(a.readyLine(held), /knee at 5 today, loads held/);
+  assert.match(a.readyLine(held), /Knee at 5 today, loads held/);
   assert.equal(a.readyDue('the next day').part, 'knee');  // asked again tomorrow
   a.S.active = {id:'x', ex:[]};
   assert.equal(a.readyDue('the next day'), null);

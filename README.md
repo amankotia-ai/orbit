@@ -28,6 +28,14 @@ Once installed it opens full screen and works offline.
 
 The app follows your device’s reduced motion preference. The timer and set progress stay visible with animations off.
 
+## Progress and checks
+
+- Each exercise starts from your own last session. When every planned set was done at one weight and reached its reps, the plan adds the smallest step: 2.5 kg, or 5 lb in pounds. Bodyweight exercises add one rep. Otherwise the plan repeats. The plan row and the exercise say why, and you can still change any number.
+- When an ache comes up in your notes or your first answers, **Today** offers a check. **Add the check** puts one 0 to 10 row on the rest screen after sets that load that part. A reading is optional and stays with the set.
+- A reading of 4 or more holds the load. The rest of that workout suggests no more weight for exercises that load the part, and the next plan keeps the last weight and says so once. This rule is part of the app: undoing, pinning or redoing a change does not lift it.
+- When a part reaches 4 or more in two of your last three workouts, **Today** offers a check before you train. Once added, it takes the slot over the session once a day. A reading of 4 or more holds today’s loads for that part. A lower one leaves the plan as it is.
+- Every check appears in **Training settings → Changes**, with **Undo**, **Pin** and **Redo**.
+
 ## Review training
 
 - After **Finish**, **Today** shows your latest workout until local midnight. Turn the body map or tap a muscle to see how many working sets used it. **View log** opens the full workout, including warm-ups. Use **Train** to start another session.

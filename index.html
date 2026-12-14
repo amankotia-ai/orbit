@@ -1795,7 +1795,32 @@ dialog.sheet.leaving{display:flex;pointer-events:none}
  .training .btn:active,#sheet .btn:active{transform:none}
 }
 
-
+/* First run and memory. First run is Today's page for a new phone: the logo, the
+   questions as cards, the buttons on the ground at the foot. No nav until it is done. */
+body:has(.onb.fr) :is(#tabs,#fab,.navfade){display:none}
+.col.training:has(>.onb.fr){max-width:520px;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left))}
+.onb.fr{height:auto;min-height:100dvh;padding:max(16px,calc(env(safe-area-inset-top) + 6px)) 0 0}
+.onb.fr .vh{margin:0 4px 16px}
+.onb.fr .vh:focus{outline:none}
+.onb.fr .stack{margin:0}
+.onb.fr>.acts{position:sticky;bottom:0;z-index:2;margin-top:auto;padding:24px 0 max(16px,env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--ground) 22px)}
+.onb.fr .h2:focus,.knownlist .h3:focus{outline:none}
+.frsr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.frsub{margin:18px 0 0}
+.ask .chip{height:44px}
+.ask .seg button,.checkin .seg button{height:44px}
+.frdays{display:flex;gap:4px}
+.frdays button{flex:1;min-width:0;height:44px;border-radius:var(--pill);border:1px solid var(--line);background:var(--card);font-size:15px;font-weight:500;color:var(--ink-2)}
+.frdays button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.knownlist .ask .h3{margin:0 0 14px}
+.knownlist .ask>.btns{margin-top:18px}
+.checkin{display:grid;gap:10px;margin-top:18px}
+.checkin .seg{display:flex}
+.checkin .seg{gap:0}
+.checkin .seg button{flex:1 1 auto;min-width:0;padding:0 6px}
+.checkin .pn{margin:6px 0 0}
+.checkin .pn .mic{margin-bottom:10px}
+.checkin .pnr button{height:44px;font-size:13px}
 </style>
 </head>
 <body>
@@ -3403,6 +3428,7 @@ function recapToday(w){
  <div class="theater"><canvas data-field="${day}" aria-hidden="true"></canvas>${map}</div>
  </div>
  <div class="recapnote">${orb(48)}<div><b>${esc(title)}</b><p class="sm">${esc(note)}</p></div></div>
+ ${checkInRow(w)}
  </section>
  <section class="stack planstack recaplifts"><div class="card listcard">
  <header class="row-sb"><h2 class="h2">${warm?'Warm-ups':'Top sets'}</h2>
@@ -3434,6 +3460,229 @@ function recentActivity(recap){
  ${!recap&&latest.length>0&&latest.length<3?lastLifts(latest[0]):''}</div></section>`
 }
 
+/* What Genome knows. First run asks four questions once, on a phone with no saved
+   workouts, and keeps the answers in S.prefs.memory as {goal, ache, days, time, at}.
+   Session length and equipment go to the usual session. The memory sheet lists
+   what is kept and where each item came from. After a workout an optional check-in
+   keeps effort and, when an ache is known, a reading for it, as w.note. The days
+   and time read from saved workouts only display: they never change the plan. */
+const ACHE={knee:'Knee',shoulder:'Shoulder',lowerback:'Lower back',elbow:'Elbow',wrist:'Wrist',hip:'Hip'};
+const SIDES={left:'Left',right:'Right',both:'Both'},TIMES={am:'Morning',mid:'Midday',pm:'Evening'};
+const EFFORT={easy:'Easy',right:'About right',hard:'Hard',toomuch:'Too much'};
+const WEEK=[1,2,3,4,5,6,0],WDAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],KNOW_MIN=4,KNOW_RUN=12;
+const FR_Q=['What are you training for?','Does anything ache?','When can you train?','What equipment do you have?'];
+const FR_L=['Goal','Aches','Days','Equipment'],FR_G=['goal','pulse','cal','kit'];
+// Anyone with a saved or running workout, a usual session chosen by hand, or a
+// first run already answered or skipped, goes straight to Today.
+const firstRunDue=()=>!S.workouts.length&&!S.active&&!S.prefs.memory&&!S.prefs.defaults;
+const cleanAche=a=>a&&Object.hasOwn(ACHE,a.part)?{part:a.part,side:a.part!=='lowerback'&&Object.hasOwn(SIDES,a.side)?a.side:null}:null;
+function cleanMemory(m,at){
+ const days=Array.isArray(m?.days)?m.days:[];
+ return {goal:String(m?.goal??'').trim().slice(0,80),ache:cleanAche(m?.ache),
+  days:[...new Set(days.filter(d=>Number.isInteger(d)&&d>=0&&d<7))].sort((a,b)=>a-b),
+  time:Object.hasOwn(TIMES,m?.time)?m.time:null,at}
+}
+const frDraft=()=>({goal:'',ache:null,none:false,days:[],time:null,minutes:usual().minutes,gear:usual().gear});
+// answers: a draft; done: 'set' or 'skip' per question, in order.
+function saveFirstRun(answers,done,now=Date.now()){
+ const on=i=>done[i]==='set',fr={at:now,edited:{}};
+ S.prefs.memory=cleanMemory({goal:on(0)?answers.goal:'',ache:on(1)?answers.ache:null,
+  days:on(2)?answers.days:[],time:on(2)?answers.time:null},now);
+ if(on(2)&&BUDGETS.includes(answers.minutes)){chooseUsual('minutes',answers.minutes,now);fr.minutes=answers.minutes}
+ if(on(3)&&Object.hasOwn(EQUIP,answers.gear)){chooseUsual('gear',answers.gear,now);fr.gear=answers.gear}
+ S.prefs.firstRun=fr;return S.prefs.memory
+}
+function skipFirstRun(now=Date.now()){
+ S.prefs.memory={goal:'',ache:null,days:[],time:null,at:now};S.prefs.firstRun={at:now,edited:{},skipped:true};
+ return S.prefs.memory
+}
+const lcFirst=s=>s&&s[0].toLowerCase()+s.slice(1);
+const listAnd=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+function dayList(days){
+ const d=WEEK.filter(x=>days.includes(x));
+ return d.length===7?'Every day':d.length===5&&d.every(x=>x>0&&x<6)?'Weekdays':listAnd(d.map(x=>WDAY[x]))
+}
+function acheText(a){
+ a=cleanAche(a);if(!a)return '';const p=ACHE[a.part];
+ return a.side==='both'?'Both '+lcFirst(p)+'s':a.side?SIDES[a.side]+' '+lcFirst(p):p
+}
+function whenText(days,time){
+ const d=days?.length?dayList(days):'',t=time?TIMES[time]:'';
+ return d&&t?d+', '+lcFirst(t):d||t
+}
+// The usual days and time of day, read from the last twelve saved workouts once
+// there are four. A day counts when it holds at least two and a quarter of them,
+// and the days must cover two thirds of the workouts. A time of day needs three
+// in four starts in the same part of the day.
+const hour12=h=>(h%12||12)+(h<12?' am':' pm');
+function trainedPattern(ws=S.workouts){
+ const L=ws.filter(w=>w&&w.start&&w.end).sort((a,b)=>b.end-a.end).slice(0,KNOW_RUN),n=L.length;
+ if(n<KNOW_MIN)return null;
+ const count=Array(7).fill(0);for(const w of L)count[new Date(w.start).getDay()]++;
+ let days=WEEK.filter(d=>count[d]>=2&&count[d]>=n/4);
+ if(days.length>4||days.reduce((a,d)=>a+count[d],0)<n*2/3)days=[];
+ const hrs=L.map(w=>{const t=new Date(w.start);return t.getHours()+t.getMinutes()/60}),part=h=>h<11?'am':h<15?'mid':'pm';
+ const parts={am:0,mid:0,pm:0};for(const h of hrs)parts[part(h)]++;
+ const top=Object.keys(parts).sort((a,b)=>parts[b]-parts[a])[0],at=hrs.filter(h=>part(h)===top);
+ const time=parts[top]>=n*3/4?top:null;
+ const timeText=!time?'':time==='am'?'Trains before '+hour12(Math.floor(Math.max(...at))+1):time==='mid'?'Trains around midday':'Trains after '+hour12(Math.floor(Math.min(...at)));
+ return {n,days,time,daysText:days.length?dayList(days):'',timeText,from:`From your last ${n} workouts`}
+}
+// What the memory sheet lists, in order. Items from first run can be edited or
+// cleared; learned items show their reason.
+function knownItems(ws=S.workouts){
+ const m=S.prefs.memory,fr=S.prefs.firstRun||{},u=usual(),d=S.prefs.defaults||{},L=learned();
+ const src=f=>fr.edited?.[f]?'Changed by you':'From first run';
+ const usualFrom=f=>{const c=L.findLast(c=>c.field===f);return c?c.why||kindOf(c)?.why(c)||'':fr[f]===u[f]&&d[f]===u[f]?'From first run':Object.hasOwn(d,f)?'Chosen in Training settings':'Starting setting'};
+ const out=[];
+ if(m){
+  const w=whenText(m.days,m.time);
+  out.push({id:'goal',label:'Goal',title:m.goal,from:m.goal?src('goal'):'',edit:1});
+  out.push({id:'ache',label:'Aches',title:acheText(m.ache),from:m.ache?src('ache'):'',edit:1});
+  out.push({id:'when',label:'Days',title:w,from:w?src('when'):'',edit:1});
+ }
+ const p=trainedPattern(ws);
+ if(p?.daysText)out.push({id:'ldays',label:'Usual days',title:p.daysText,from:p.from,learned:1});
+ if(p?.timeText)out.push({id:'ltime',label:'Usual time',title:p.timeText,from:p.from,learned:1});
+ const isL=f=>L.some(c=>c.field===f);
+ out.push({id:'minutes',label:'Session length',title:u.minutes?u.minutes+' min a session':'No time limit',from:usualFrom('minutes'),learned:isL('minutes')});
+ out.push({id:'gear',label:'Equipment',title:EQUIP[u.gear],from:usualFrom('gear'),learned:isL('gear')});
+ return out
+}
+// Edit or clear one first-run item. value: a goal string, an ache, or {days,time}.
+function setKnown(field,value,now=Date.now()){
+ if(!['goal','ache','when'].includes(field))return false;
+ const m={...(S.prefs.memory||{goal:'',ache:null,days:[],time:null})};
+ if(field==='goal')m.goal=value||'';
+ else if(field==='ache')m.ache=value||null;
+ else{m.days=value?.days||[];m.time=value?.time??null}
+ S.prefs.memory=cleanMemory(m,now);
+ const fr=S.prefs.firstRun||={at:now,edited:{}};(fr.edited||={})[field]=now;
+ return true
+}
+const clearKnown=(field,now=Date.now())=>setKnown(field,null,now);
+// The check-in after a workout: one tap for effort, one for the ache reading. A tap
+// on the chosen value clears it. Editable until local midnight of the finish day.
+const canNote=(w,now=Date.now())=>!!w&&new Date(w.end).toDateString()===new Date(now).toDateString();
+function noteWorkout(id,field,value,now=Date.now()){
+ const w=S.workouts.find(x=>x.id===id);
+ if(!canNote(w,now))return null;
+ const n={effort:w.note?.effort??null,ache:w.note?.ache??null};
+ if(field==='effort'){
+  if(!Object.hasOwn(EFFORT,value))return null;
+  n.effort=n.effort===value?null:value
+ }else if(field==='ache'){
+  const a=cleanAche(S.prefs.memory?.ache),v=+value;
+  if(!a||!Number.isInteger(v)||v<0||v>10)return null;
+  n.ache=n.ache?.level===v&&n.ache.part===a.part?null:{part:a.part,side:a.side,level:v}
+ }else return null;
+ if(!n.effort&&!n.ache)delete w.note;else w.note=n;
+ return w
+}
+function firstRunView(){
+ const f=ui.fr||=({open:0,a:frDraft(),done:[],moved:false}),a=f.a,end=f.open<0;
+ const cards=FR_Q.map((q,i)=>{
+  if(i===f.open)return `<div class="card ask" data-q="${i}"><h2 class="h2" id="frq${i}" tabindex="-1">${q}</h2>${frControls(i,a,'fr')}</div>`;
+  const t=f.done[i]==='set'?frAnswer(i,a):null;
+  if(!f.done[i])return `<div class="card"><div class="prom todo"><span class="glw">${SVGI(GL[FR_G[i]])}</span><div><h3 class="h3">${q}</h3></div></div></div>`;
+  return `<div class="card"><button class="pb prom${t?'':' todo'}" data-act="fr" data-op="edit" data-i="${i}" aria-label="${esc((t||'Skipped')+', '+FR_L[i]+'. Edit')}"><span class="glw">${SVGI(GL[FR_G[i]])}</span><span><b class="h3">${esc(t||FR_L[i])}</b><span class="p">${t?FR_L[i]:'Skipped'}</span></span></button></div>`
+ }).join('');
+ return `<div class="onb fr">
+ <header class="top"><span class="logo">${ICON.logo}</span><div class="meta">${end?'':'<button class="link mute" data-act="fr" data-op="skipall">Skip setup</button>'}</div></header>
+ ${end?'<h1 class="h1 vh" id="frdone" tabindex="-1">All set</h1>':'<h1 class="frsr">Set up Genome</h1>'}
+ <section class="stack">${cards}</section>
+ <div class="acts"><div class="btns">${end?'<button class="btn" data-act="fr" data-op="edit" data-i="0">Edit answers</button><button class="btn pri" data-act="fr" data-op="done">Go to Today</button>':'<button class="btn" data-act="fr" data-op="skip">Skip</button><button class="btn pri" data-act="fr" data-op="next">Next</button>'}</div></div>
+ </div>`
+}
+function frAnswer(i,a){
+ if(i===0)return a.goal.trim();
+ if(i===1)return a.ache?acheText(a.ache):a.none?'Nothing aches':'';
+ if(i===2){const w=whenText(a.days,a.time),m=a.minutes?a.minutes+' min':'no time limit';return w?w+', '+m:a.minutes?m+' a session':'No time limit'}
+ return EQUIP[a.gear]
+}
+// The answer controls for one question, shared by first run and the memory sheet.
+function frControls(i,a,act){
+ const b=(op,v,l,on,cls='chip')=>`<button class="${cls}" data-act="${act}" data-op="${op}" data-v="${v}" aria-pressed="${!!on}">${l}</button>`;
+ const group=(l,h,cls='chips menu')=>`<div class="${cls}" role="group" aria-label="${l}">${h}</div>`;
+ if(i===0)return `<input id="${act}goal" class="search" aria-labelledby="${act==='fr'?'frq0':'knq'}" data-act="${act}" data-op="goal" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Squat 100 kg by June" value="${esc(a.goal)}">`;
+ if(i===1){
+  const p=a.ache?.part;
+  return group('Where',b('part','none','Nothing',a.none&&!p)+Object.entries(ACHE).map(([k,l])=>b('part',k,l,p===k)).join(''))+
+   (p&&p!=='lowerback'?`<p class="sm frsub">Which side?</p>`+group('Side',Object.entries(SIDES).map(([k,l])=>b('side',k,l,a.ache.side===k)).join('')):'')
+ }
+ if(i===2)return group('Days',WEEK.map(d=>`<button class="frday" data-act="${act}" data-op="day" data-v="${d}" aria-pressed="${a.days.includes(d)}" aria-label="${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d]}">${WDAY[d][0]}</button>`).join(''),'frdays')+
+  group('Time of day',Object.entries(TIMES).map(([k,l])=>b('time',k,l,a.time===k,'')).join(''),'seg')+
+  (act==='fr'?`<p class="sm frsub">Session length</p>`+group('Session length',BUDGETS.map(m=>b('min',m,durationText(m),a.minutes===m)).join('')):'');
+ return group('Equipment',Object.entries(EQUIP).map(([k,l])=>b('gear',k,l,a.gear===k)).join(''))
+}
+// Change a draft from a tapped control. Returns false when nothing changed.
+function frPick(a,op,v){
+ if(op==='part'){if(v==='none'){a.ache=null;a.none=!a.none;return true}a.none=false;a.ache=a.ache?.part===v?null:{part:v,side:null};return true}
+ if(op==='side'&&a.ache){a.ache={...a.ache,side:a.ache.side===v?null:v};return true}
+ if(op==='day'){const d=+v;a.days=a.days.includes(d)?a.days.filter(x=>x!==d):[...a.days,d].sort((x,y)=>x-y);return true}
+ if(op==='time'){a.time=a.time===v?null:v;return true}
+ if(op==='min'){a.minutes=+v;return true}
+ if(op==='gear'){a.gear=v;return true}
+ return false
+}
+function frAct(el){
+ const f=ui.fr,op=el.dataset.op;if(!f)return;
+ const focusQ=()=>{const q=f.open<0?$('#frdone'):f.open===0?$('#frgoal'):$('#frq'+f.open);q?.focus({preventScroll:true});(f.open<0?q:q?.closest('.card'))?.scrollIntoView({block:'nearest',behavior:RM.matches?'auto':'smooth'})};
+ const advance=from=>{const n=[...FR_Q.keys()],nx=n.find(i=>i>from&&!f.done[i])??n.find(i=>!f.done[i]);f.open=nx??-1};
+ if(op==='skipall'){skipFirstRun();ui.fr=null;updatePrefs();render();window.scrollTo(0,0);$('.mast .wordmark')?.focus({preventScroll:true});return}
+ if(op==='done'){saveFirstRun(f.a,f.done);ui.fr=null;lastPlan=null;updatePrefs();render();window.scrollTo(0,0);$('.mast .wordmark')?.focus({preventScroll:true});return}
+ if(op==='edit'){f.open=+el.dataset.i;render();focusQ();return}
+ if(op==='next'||op==='skip'){
+  const i=f.open;if(i<0)return;
+  f.done[i]=op==='skip'?'skip':i===0?(f.a.goal.trim()?'set':'skip'):i===1?(f.a.ache||f.a.none?'set':'skip'):'set';
+  advance(i);render();focusQ();return
+ }
+ if(frPick(f.a,op,el.dataset.v)){render();$(`[data-act=fr][data-op="${op}"][data-v="${el.dataset.v}"]`)?.focus({preventScroll:true})}
+}
+// The memory sheet. Close returns to Training settings.
+function knownPanel(){
+ const e=ui.kn;
+ sheet(panelTitle('What Genome knows','settings')+`<div class="knownlist">${knownItems().map(it=>{
+  if(e?.edit===it.id)return `<div class="prefrow ask" data-k="${it.id}"><h3 class="h3" id="knq" tabindex="-1">${FR_Q[{goal:0,ache:1,when:2}[it.id]]}</h3>${frControls({goal:0,ache:1,when:2}[it.id],e.d,'known')}
+   <div class="btns"><button class="btn sm" data-act="known" data-op="cancel">Cancel</button><button class="btn sm pri" data-act="known" data-op="save">Save</button></div></div>`;
+  return `<div class="prefrow" data-k="${it.id}"><div class="row-sb"><b>${esc(it.title||it.label)}</b>${it.learned?'<span class="tag xs">Learned</span>':''}</div>
+  <p class="sm">${it.title?esc(it.label)+' · '+esc(it.from):'Not set'}</p>${it.edit?`<div class="btns"><button class="btn sm" data-act="known" data-op="edit" data-f="${it.id}">${it.title?'Edit':'Add'}</button>${it.title?`<button class="btn sm" data-act="known" data-op="clear" data-f="${it.id}">Clear</button>`:''}</div>`:''}</div>`
+ }).join('')}</div>`,'What Genome knows')
+}
+function knownAct(el){
+ const op=el.dataset.op,f=el.dataset.f,m=S.prefs.memory||{};
+ const again=sel=>{knownPanel();$(sel)?.focus({preventScroll:true})};
+ if(op==='edit'){ui.kn={edit:f,d:{...frDraft(),goal:m.goal||'',ache:m.ache?{...m.ache}:null,none:false,days:[...(m.days||[])],time:m.time??null}};again(f==='goal'?'#knowngoal':'#knq');return}
+ if(op==='cancel'){const k=ui.kn?.edit;ui.kn=null;again(`[data-act=known][data-f="${k}"]`);return}
+ if(op==='save'){const {edit:k,d}=ui.kn||{};if(!k)return;setKnown(k,k==='goal'?d.goal:k==='ache'?d.ache:{days:d.days,time:d.time});ui.kn=null;updatePrefs();again(`[data-act=known][data-f="${k}"]`);return}
+ if(op==='clear'){clearKnown(f);ui.kn=null;updatePrefs();again(`[data-act=known][data-f="${f}"]`);return}
+ if(ui.kn&&frPick(ui.kn.d,op,el.dataset.v))again(`[data-act=known][data-op="${op}"][data-v="${el.dataset.v}"]`)
+}
+const knownRow=()=>`<div class="prefrow"><button class="optrow changesrow" data-act="known"><span><b>What Genome knows</b></span><span class="sm num">${knownItems().filter(i=>i.title).length}</span>${mark('next')}</button></div>`;
+// One row inside the recap: effort, and a reading for the known ache.
+function checkInRow(w){
+ if(!canNote(w))return '';
+ const a=cleanAche(S.prefs.memory?.ache),n=w.note||{},l=a&&acheText(a);
+ return `<div class="checkin" data-id="${esc(w.id)}"><div class="mic" id="ckeff">Effort</div><div class="seg" role="group" aria-labelledby="ckeff">${Object.entries(EFFORT).map(([k,t])=>`<button data-act="note" data-f="effort" data-v="${k}" aria-pressed="${n.effort===k}">${t}</button>`).join('')}</div>
+ ${a?`<div class="pn"><div class="mic" id="ckache">${esc(l)} · 0 to 10</div><div class="pnr" role="group" aria-labelledby="ckache">${Array.from({length:11},(_,i)=>{const on=n.ache?.part===a.part&&n.ache.level===i;return `<button class="${i<4?'lo':i<7?'tz':'hi'}${on?' on':''}" data-act="note" data-f="ache" data-v="${i}" aria-pressed="${on}" aria-label="${esc(l)} ${i} of 10">${i}</button>`}).join('')}</div></div>`:''}</div>`
+}
+function noteAct(el){
+ const box=el.closest('.checkin'),w=box&&noteWorkout(box.dataset.id,el.dataset.f,el.dataset.v);
+ if(!w)return;
+ w.pend=true;saveLocal();put('w'+w.id,w);
+ const t=document.createElement('div');t.innerHTML=checkInRow(w);box.replaceWith(t.firstElementChild);
+ $(`.checkin [data-f="${el.dataset.f}"][data-v="${el.dataset.v}"]`)?.focus({preventScroll:true})
+}
+function knowAct(act,el){if(act==='fr')frAct(el);else if(act==='note')noteAct(el);else if(el.dataset.op)knownAct(el);else{ui.kn=null;knownPanel();$('#sheet .iconbtn')?.focus({preventScroll:true})}}
+document.addEventListener('input',e=>{
+ const t=e.target;if(!t.matches?.('input[data-op=goal]'))return;
+ const d=t.dataset.act==='fr'?ui.fr?.a:ui.kn?.d;if(d)d.goal=t.value
+});
+document.addEventListener('keydown',e=>{
+ const t=e.target;if(e.key!=='Enter'||!t.matches?.('input[data-op=goal]'))return;
+ e.preventDefault();$(t.dataset.act==='fr'?'[data-act=fr][data-op=next]':'[data-act=known][data-op=save]')?.click()
+});
+
 /* ---------- Plan controls ---------- */
 function panelTitle(title,action='close'){return `<div class="grab"></div><div class="row-sb"><h2 class="h2">${esc(title)}</h2>${iconBtn(action,'close','Close')}</div>`}
 function settingsPanel(){
@@ -3444,6 +3693,7 @@ function settingsPanel(){
  <div class="prefrow"><b>Usual session</b><p class="sm">These are the starting settings for each new plan. Changes on Today only apply to that session.</p>
  <div class="preferences">${select('minutes','Time limit',BUDGETS.map(m=>[m,durationText(m)]))}${select('gear','Equipment',Object.entries(EQUIP))}</div>
  ${log.length?`<button class="optrow changesrow" data-act="changes"><span><b>Changes</b></span><span class="sm num">${log.length}</span>${mark('next')}</button>`:''}</div>
+ ${knownRow()}
  <div class="prefrow"><b>Training data</b><p class="sm">${S.sample?'Charts show sample history until you finish a workout. Sample weights and reps never enter your log.':S.workouts.length+' saved workout'+(S.workouts.length===1?'':'s')+'.'} ${sync==='local'?'Back up your data before moving to another device.':''}</p>
  <div class="btns"><button class="btn sm" data-act="backup">Back up</button><button class="btn sm" data-act="restore">Restore</button></div></div>
  <div class="row-sb"><a class="link sm" href="#system">UI system ${mark('out')}</a><a class="link sm" href="#lab">Genome lab ${mark('out')}</a></div>`,'Training settings')
@@ -3539,6 +3789,7 @@ function applyEdit(){
 
 /* ---------- views ---------- */
 function vToday(){const today=new Date();today.setHours(0,0,0,0);
+ if(firstRunDue())return firstRunView();
  const recap=completedToday(+today);
  ui.todayUntil=shiftDays(+today,1);
  const a=S.active,m7=muscleSets(inRange(shiftDays(+today,-6),shiftDays(+today,1))),fa=fatigue(),lt=lastTrained(),isVol=ui.mapMode==='vol',vals={},sel=ui.sel;
@@ -5203,6 +5454,7 @@ document.addEventListener('click',e=>{
   lastPlan=null;updatePrefs();render();return
  }
  case'changes':changesPanel();return;
+ case'fr':case'known':case'note':knowAct(act,el);return;
  case'change':{
   const id=el.dataset.id,op=el.dataset.op;
   if(!changeOp(op,id))return;

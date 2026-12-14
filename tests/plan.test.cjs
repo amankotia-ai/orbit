@@ -1,0 +1,497 @@
+/* Run with node --test. Exercise the same inline planner that ships offline. */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {readFileSync} = require('node:fs');
+const {join} = require('node:path');
+const {runInNewContext} = require('node:vm');
+
+const html = readFileSync(join(__dirname, '..', 'index.html'), 'utf8');
+function section(start, end) {
+  const a = html.indexOf(start), b = html.indexOf(end, a);
+  assert(a >= 0 && b > a, 'Missing inline section ' + start);
+  return html.slice(a, b);
+}
+const source = [
+  section('const $=(s,r=document)', '/* ---------- storage'),
+  section('/* The session plan.', 'function showPose('),
+  section('function pendingSet(', '/* a ruler you drag'),
+  section('function timeFit(', 'function timePanel('),
+  section('const setResult=s=>', 'function recapToday('),
+  section('function highlights(', 'function bestSets('),
+  section('function monthSummary(', 'function vProgress('),
+  section('const topSet=e=>', 'function exDelta('),
+  section('function workoutMonths(', 'function workoutRow('),
+  '({S, EX, poseSheets, poseArt, ROUTINES, EQUIP, BUDGETS, hist, planFor, planOptions, buildSession, available, timeFit, pendingSet, curSet, setDef, logCurrent, lastLogged, undoLogged, readAmount, sessionComparison, completedToday, recapData, highlights, monthSummary, workoutMonths, loggedGroups, workoutDetails, prs, usual, adaptation, adopt, declineAdaptation, revert, chooseUsual, chooseRoutine, learned, adaptationText, learnState, changeLog, changeState, changeActions, changeOp, LEARN, usualRows, learnCard})'
+].join('\n');
+const app = () => runInNewContext(source);
+const plain = value => JSON.parse(JSON.stringify(value));
+
+const logged = (id, k, w, r, gear='gym') => ({
+  id, rid:'pull', plan:{gear}, start:0, end:600000,
+  ex:[{k, sets:[{d:true, t:'w', r:10, w:100}, {d:true, t:'n', r, w}]}]
+});
+
+test('Recaps compare like workouts and exclude warm-ups', () => {
+  const {sessionComparison, monthSummary} = app();
+  const first = logged('a','row',50,10), next = logged('b','row',55,10);
+  assert.equal(sessionComparison(next,[first]),'10% more volume than last time');
+  assert.equal(sessionComparison(next,[logged('a','row',50,10,'db')]),'');
+  assert.equal(sessionComparison(next,[logged('a','pullup',0,8)]),'');
+  assert.equal(sessionComparison(logged('b','pullup',0,10),[logged('a','pullup',0,8)]),'2 more reps than last time');
+  assert.equal(monthSummary([first,next]),'2 workouts · 20 min · 2 working sets');
+});
+
+test('Today uses the latest real finish on the local day and gives a running session priority', () => {
+  const {S, hist, completedToday, recapData} = app();
+  const midnight = +new Date(2026,11,14), tomorrow = +new Date(2026,11,15);
+  assert(hist().length > 0);
+  assert.equal(completedToday(midnight), null);
+  const late = {...logged('late','pullup',0,8),start:midnight-60000,end:midnight};
+  const second = {...logged('second','row',55,8),start:midnight+60000,end:tomorrow-1};
+  S.workouts = [second,late];
+  assert.equal(completedToday(midnight), second);
+  assert.equal(recapData(second,[late,second]).title,'2 workouts today');
+  assert.equal(completedToday(tomorrow), null);
+  S.active = {id:'training'};
+  assert.equal(completedToday(midnight), null);
+  S.active = null;
+  S.workouts.shift();
+  assert.equal(completedToday(midnight), late);
+  S.workouts = [];
+  assert.equal(completedToday(midnight), null);
+});
+
+test('The recap shows bodyweight reps, excludes warm-ups and counts only logged sets', () => {
+  const {S, recapData} = app();
+  const w = logged('first','pullup',0,10);
+  w.ex.push({k:'row',sets:[{d:false,t:'n',w:80,r:15}]});
+  S.workouts = [w];
+  const recap = recapData(w);
+  assert.equal(recap.title,'First workout saved');
+  assert.equal(recap.volume,0);
+  assert.equal(recap.reps,10);
+  assert.equal(recap.count,1);
+  assert.equal(recap.rows.length,1);
+  assert.equal(recap.rows[0].record,false);
+  assert.equal(recap.muscles.back,1);
+  w.ex[0].sets.pop();
+  const warm = recapData(w);
+  assert(warm.warm);
+  assert.equal(warm.reps,10);
+  assert.equal(warm.rows[0].best,null);
+  assert.equal(warm.muscles.back,0);
+  assert.equal(warm.volume,0);
+});
+
+test('Record takeaways compare against the previous best, even when the last session was lighter', () => {
+  const {S, recapData} = app();
+  const prior = logged('prior','row',50,8), last = logged('last','row',45,8);
+  const w = logged('today','row',55,8);
+  w.ex.unshift(logged('other','curl',12,10).ex[0]);
+  S.workouts = [prior,last,w];
+  const recap = recapData(w);
+  assert.equal(recap.title,'New personal record');
+  assert.match(recap.note,/50 to 55 kg/);
+  assert.equal(recap.rows[0].k,'row');
+  assert.equal(recap.volume,560);
+  S.prefs.units='lb';
+  assert.match(recapData(w).note,/lb/);
+  const bw = logged('new','pullup',0,10);
+  assert.match(recapData(bw,[logged('old','pullup',0,8),bw]).note,/by 2 reps/);
+});
+
+test('Repeating a lift in one workout produces one top set and at most one record', () => {
+  const {recapData} = app();
+  const w = logged('today','row',50,8);
+  w.ex.push(logged('extra','row',55,8).ex[0]);
+  const first = recapData(w,[w]);
+  assert.equal(first.title,'First workout saved');
+  assert.equal(first.rows.length,1);
+  assert.equal(first.rows[0].best.w,55);
+  assert.equal(first.count,2);
+  const next = recapData(w,[logged('past','row',45,8),w]);
+  assert.equal(next.title,'New personal record');
+  assert.match(next.note,/45 to 55 kg/);
+});
+
+test('History keeps separate months and years, newest first, without reversing the source', () => {
+  const {workoutMonths} = app();
+  const list = [new Date(2025,11,13), new Date(2026,0,1), new Date(2026,11,13,9), new Date(2026,11,13,18)]
+    .map((start,id)=>({id,start:+start}));
+  assert.deepEqual(plain(workoutMonths(list).map(month=>month.map(w=>w.id))), [[3,2],[1],[0]]);
+  assert.deepEqual(list.map(w=>w.id), [0,1,2,3]);
+});
+
+test('History groups consecutive sets, preserves load changes and separates warm-ups', () => {
+  const {loggedGroups,workoutDetails} = app();
+  const w = logged('real','pullup',0,9);
+  const lift = w.ex[0];
+  lift.sets[0].w = 0;
+  lift.sets.push({d:true,t:'n',w:0,r:7},{d:true,t:'n',w:7.5,r:5},
+    {d:false,t:'n',w:0,r:12},{d:true,t:'n',w:0,r:4});
+  assert.deepEqual(plain(loggedGroups(lift)), [
+    {warm:true, weight:0, reps:[10]}, {warm:false, weight:0, reps:[9,7]},
+    {warm:false, weight:7.5, reps:[5]}, {warm:false, weight:0, reps:[4]}
+  ]);
+  const details = workoutDetails(w,[]);
+  assert.match(details, /Warm-up/);
+  assert.match(details, /9, 7 reps/);
+  assert.match(details, /\+7\.5 kg × 5 reps/);
+  assert.doesNotMatch(details, /12 reps|sbars|data-ch=/);
+});
+
+test('A baseline is a top set and only a subsequent improvement earns a record', () => {
+  const {highlights, prs} = app();
+  const first = logged('a','row',50,10), next = logged('b','row',55,10);
+  const records = prs([first,next]).out;
+  assert.equal(highlights([first],records).records,false);
+  assert.equal(highlights([first],records).sets[0].w,50);
+  assert.equal(highlights([next],records).records,true);
+  assert.equal(highlights([first,next],records).sets[0].w,55);
+  assert.equal(highlights([],records).sets.length,0);
+});
+
+test('Every exercise has a distinct illustration available offline', () => {
+  const {EX, poseSheets, poseArt} = app();
+  const worker = readFileSync(join(__dirname, '..', 'sw.js'), 'utf8');
+  const keys = Object.values(poseSheets).flat();
+  assert.deepEqual(keys.sort(), Object.keys(EX).sort());
+  for (const [sheet, exercises] of Object.entries(poseSheets)) {
+    const path = 'exercises/' + sheet + '.webp';
+    assert(worker.includes("'" + path + "'"), 'Not cached offline ' + path);
+    const bytes = readFileSync(join(__dirname, '..', path));
+    assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
+    assert(exercises.length <= 9);
+    exercises.forEach((key, i) => {
+      const markup = poseArt(key, 'pull');
+      assert(markup.includes(path));
+      // Allow the small offsets used to fit wide equipment within the tile.
+      const [, x, y] = markup.match(/background-position:([\d.]+)% ([\d.]+)%/);
+      assert.equal(Math.round(+x / 50), i % 3);
+      assert.equal(Math.round(+y / 50), Math.floor(i / 3));
+    });
+  }
+});
+
+test('Every routine fits its equipment and time budget, and starts as shown', () => {
+  const a = app();
+  assert(a.hist().length > 0); // sample analytics are visible
+  for (const {id} of a.ROUTINES) {
+    for (const gear of Object.keys(a.EQUIP)) {
+      for (const minutes of a.BUDGETS) {
+        const p = a.planFor({id, gear, minutes, edits:{}});
+        const session = a.buildSession(p);
+        assert(p.count > 0 && p.est > 0 && (!minutes || p.est <= minutes));
+        assert(session.length >= 2);
+        assert.equal(session.flatMap(e => e.sets).length, p.count);
+        assert.equal(new Set(session.map(e => e.k)).size, session.length);
+        session.forEach((e,i) => {
+          assert(a.available(e.k, gear));
+          assert.equal(e.k, p.rows[i].k);
+          assert.equal(e.rest, p.raw[i].rest);
+          assert.equal(e.sets.length, p.rows[i].n);
+          assert(e.sets.every(s => !s.d && s.w === null && s.r === 8 && s.t === 'n'));
+        });
+      }
+    }
+  }
+});
+
+test('A partial workout keeps warm-ups separate from working reps', () => {
+  const a = app();
+  const sets = [{w:55,r:10,t:'n',d:true},{w:20,r:6,t:'w',d:true}];
+  a.S.workouts = [{start:1,end:2,ex:[{k:'bench',sets}]}];
+  const plan = a.planFor({id:'push',gear:'gym',minutes:45,edits:{}});
+  const [lift] = a.buildSession(plan);
+  assert.equal(lift.sets[0].t, 'w');
+  assert.equal(a.setDef(lift,0).w, 20);
+  assert.equal(a.setDef(lift,1).w, 55);
+  assert(lift.sets.slice(1).every(s => s.t === 'n' && s.r === 10));
+  assert.equal(plan.rows[0].warm, 1);
+  assert.equal(plan.rows[0].n, 5);
+});
+
+test('Logging uses the displayed values and carries edits through matching work sets', () => {
+  const a = app();
+  const sets = [6, 10, 10, 8].map((r,i) => ({d:true, t:i?'n':'w', r, w:i?55:20}));
+  a.S.workouts = [{start:1,end:2,ex:[{k:'bench',sets}]}];
+  const active = {ex:a.buildSession(a.planFor({id:'push',gear:'gym',minutes:45,edits:{}}))};
+  const lift = active.ex[0];
+  const first = a.logCurrent(active, a.curSet(active), 1000);
+  assert.deepEqual(plain(first), {i:0,j:1});
+  assert.equal(active.rest.end, 1000 + lift.rest * 1000);
+  assert.equal(a.setDef(lift,1).w, 55);
+  assert.equal(a.setDef(lift,1).r, 10);
+  Object.assign(lift.sets[1], {w:62.25,r:11,suggested:false});
+  a.logCurrent(active,first,2000);
+  assert.equal(a.setDef(lift,2).w, 62.25);
+  assert.equal(a.setDef(lift,2).r, 11);
+  a.logCurrent(active,a.curSet(active),3000);
+  assert.equal(lift.sets[2].w, 62.25);
+  assert.equal(lift.sets[2].r, 11);
+  assert.equal(a.setDef(lift,3).r, 8);
+  assert.equal(a.logCurrent(active,first,4000), undefined);
+  assert.equal(lift.sets[1].loggedAt, 2000);
+});
+
+test('Out-of-order sets resume on the same lift, wrap around and allow undo after completion', () => {
+  const a = app();
+  const active = {ex:a.buildSession(a.planFor()).slice(0,2)};
+  active.ex[0].sets.length = 1;
+  active.ex[1].sets.length = 2;
+  const next = a.logCurrent(active,{i:1,j:0},1000);
+  assert.deepEqual(plain(next), {i:1,j:1});
+  assert.deepEqual(plain(a.curSet(plain(active))), {i:1,j:1});
+  assert.deepEqual(plain(a.undoLogged(active,1,0)), {i:1,j:0});
+  assert.equal(active.rest,null);
+  a.logCurrent(active,{i:1,j:0},2000);
+  active.rest = null;
+  assert.deepEqual(plain(a.curSet(plain(active))), {i:1,j:1});
+  assert.deepEqual(plain(a.logCurrent(active,next,3000)), {i:0,j:0});
+  assert.equal(a.logCurrent(active,a.curSet(active),4000),null);
+  assert.equal(active.rest,null);
+  assert.deepEqual(plain(a.lastLogged(active)), {i:0,j:0});
+  assert.equal(active.ex[0].sets[0].w,0);
+  a.undoLogged(active,0,0);
+  assert.deepEqual(plain(a.pendingSet(active)), {i:0,j:0});
+  assert.equal(active.ex[1].sets.filter(s=>s.d).length,2);
+});
+
+test('Set inputs accept fractional weights and require positive whole reps', () => {
+  const {readAmount} = app();
+  assert.equal(readAmount('w','62,25'),62.25);
+  assert.equal(readAmount('w','.5'),0.5);
+  assert.equal(readAmount('w','0'),0);
+  assert.equal(readAmount('r','12'),12);
+  for (const bad of ['', '-', '1.2.3', '1e2','-5', '10000','6.231']) assert.equal(readAmount('w',bad),null);
+  for (const bad of ['', '0', '0.5', '-1', '1000']) assert.equal(readAmount('r',bad),null);
+});
+
+test('Expired changes do not overwrite saved routines or equipment defaults', () => {
+  const a = app();
+  a.S.prefs.defaults = {gear:'db',minutes:30};
+  a.S.prefs.draft = {id:'legs',day:'yesterday',gear:'gym',minutes:60};
+  a.S.prefs.routines = {'pull-db':[{k:'dbrow',n:3},{k:'hammer',n:2}]};
+  const p = a.planFor();
+  assert.equal(p.id,'pull');
+  assert.equal(p.gear,'db');
+  assert.equal(p.minutes,30);
+  assert.equal(p.count,5);
+  assert.equal(a.planFor({...a.planOptions(),gear:'floor'}).rows[0].k,'prone');
+  assert.equal(a.planFor({...a.planOptions(),minutes:15}).count,5);
+  assert.equal(a.planFor().count,5);
+});
+
+test('Shortening and restoring during rest preserves out-of-order logs across reload', () => {
+  const a = app();
+  const active = {ex:a.buildSession(a.planFor()),rest:{end:151000,i:1,j:2}};
+  Object.assign(active.ex[1].sets[2], {d:true,w:34,r:7});
+  active.ex[2].sets[0].r = 12;
+  const before = plain(active);
+  const short = a.timeFit(active,5,1000);
+  assert.equal(short.kept,1);
+  assert.equal(short.estimate,4);
+  assert.equal(short.parked,15);
+  assert.deepEqual(plain(active),before);
+  assert.deepEqual(plain(short.ex[1].sets),[before.ex[1].sets[2]]);
+  const reload = plain(short);
+  reload.ex[0].sets[0].d = true;
+  const restored = a.timeFit(reload,0);
+  before.ex[0].sets[0].d = true;
+  assert.equal(restored.parked,0);
+  assert.deepEqual(plain(restored.ex.map(e=>e.sets)),before.ex.map(e=>e.sets));
+});
+
+test('Three matching workouts suggest a new usual, which can be approved, undone or declined once', () => {
+  const a = app();
+  const went = (end, minutes, gear='gym') => ({id:'w'+end, end, start:end-1, plan:{gear, minutes}, ex:[]});
+  a.S.workouts = [went(1,30), went(2,30)];
+  assert.equal(a.adaptation(), null);
+  a.S.workouts.push({id:'free', start:2, end:3, plan:null, ex:[]});
+  assert.equal(a.adaptation(), null);
+  a.S.workouts = [went(1,45), went(2,30), went(3,30), went(4,30)];
+  const offer = a.adaptation();
+  assert.deepEqual(plain(offer), {key:'minutes:30', field:'minutes', value:30, before:45});
+  assert.match(a.adaptationText(offer), /shortened your last three workouts to 30 minutes/);
+  assert.equal(a.S.prefs.defaults, undefined);
+
+  a.adopt(offer, 10);
+  assert.equal(a.usual().minutes, 30);
+  assert.equal(a.planFor().minutes, 30);
+  assert.equal(a.adaptation(), null);
+  const [change] = a.learned();
+  assert.equal(a.revert(change.id, 20), true);
+  assert.equal(a.usual().minutes, 45);
+  assert.equal(a.learned().length, 0);
+  assert.equal(a.revert(change.id, 21), false);
+  a.S.workouts.push(went(30,30), went(31,30), went(32,30));
+  assert.equal(a.adaptation(), null); // an undo is a no
+
+  a.S.workouts.push(went(40,60,'db'), went(41,60,'db'), went(42,60,'db'));
+  const longer = a.adaptation();
+  assert.equal(longer.key, 'minutes:60');
+  assert.match(a.adaptationText(longer), /extended/);
+  a.declineAdaptation(longer, 50);
+  const gear = a.adaptation();
+  assert.equal(gear.key, 'gear:db');
+  a.adopt(gear, 60);
+  assert.equal(a.usual().gear, 'db');
+  assert.equal(a.adaptation(), null);
+
+  // A setting chosen by hand replaces what was learned and restarts the count.
+  a.chooseUsual('gear', 'gym', 70);
+  assert.equal(a.learned().length, 0);
+  assert.equal(a.adaptation(), null);
+  a.S.workouts.push(went(80,0,'floor'), went(81,0,'floor'), went(82,0,'floor'));
+  assert.match(a.adaptationText(a.adaptation()), /without a time limit/);
+});
+
+const DAY = 864e5, T0 = +new Date(2026,0,5);
+const USUAL_PULL = ['pullup','row','facepull','curl','hammer'];
+const pulled = (n, ks, gear='gym', minutes=45, rid='pull') =>
+  ({id:'p'+n, rid, start:T0+n*DAY-1, end:T0+n*DAY, plan:{gear,minutes}, ex:ks.map(k=>({k,sets:[]}))});
+const swapRow = ks => ks.map(k => k==='row' ? 'dbrow' : k);
+
+test('A repeated one-for-one swap is offered, and anything less clear is not', () => {
+  const a = app();
+  const swaps = () => plain(a.LEARN.swap.find({l:a.learnState()}));
+  a.S.workouts = [pulled(1,swapRow(USUAL_PULL)), pulled(2,swapRow(USUAL_PULL))];
+  assert.equal(a.adaptation(), null);
+  a.S.workouts.push(pulled(3,['bench','ohp'],'gym',45,'push'), pulled(4,swapRow(USUAL_PULL)));
+  const p = a.adaptation();
+  assert.equal(p.key, 'swap:pull-gym:row>dbrow');
+  assert.equal(p.before, null);
+  assert.deepEqual(plain(p.value.map(r=>r.k)), swapRow(USUAL_PULL));
+  assert.equal(a.adaptationText(p), 'You’ve swapped barbell row for dumbbell row in your last three pull workouts.');
+  assert.match(a.learnCard(), /Should I plan around that\?.*\n.*No thanks[\s\S]*Make it my usual/);
+
+  // A different pair in one of the three is ambiguous.
+  a.S.workouts[3] = pulled(4,USUAL_PULL.map(k=>k==='row'?'cablerow':k));
+  assert.deepEqual(swaps(), []);
+  // Two out and two in is ambiguous, even when the same each time.
+  const two = USUAL_PULL.map(k=>({row:'dbrow',curl:'dbcurl'})[k]||k);
+  a.S.workouts = [1,2,3].map(n=>pulled(n,two));
+  assert.deepEqual(swaps(), []);
+  // A time limit cuts trailing exercises: neither a cut nor a cut with a swap counts.
+  a.S.workouts = [1,2,3].map(n=>pulled(n,['pullup','row','facepull'],'gym',15));
+  assert.deepEqual(swaps(), []);
+  a.S.workouts = [1,2,3].map(n=>pulled(n,['pullup','dbrow','facepull'],'gym',15));
+  assert.deepEqual(swaps(), []);
+  // Reordering the usual exercises is not a swap.
+  a.S.workouts = [1,2,3].map(n=>pulled(n,[...USUAL_PULL].reverse()));
+  assert.deepEqual(swaps(), []);
+});
+
+test('Accepting a swap saves the routine, keeps set counts, and undo restores the exact previous value', () => {
+  const a = app();
+  a.S.prefs.routines = {'push-gym':[{k:'bench',n:5}]};
+  a.S.workouts = [1,2,3].map(n=>pulled(n,swapRow(USUAL_PULL)));
+  a.adopt(a.adaptation(), T0+4*DAY);
+  assert.deepEqual(plain(a.S.prefs.routines['pull-gym']), swapRow(USUAL_PULL).map(k=>({k,n:k==='pullup'||k==='dbrow'?4:3}))); // the row's 4 sets carry over
+  assert.equal(a.planFor({id:'pull',gear:'gym',minutes:0,edits:{}}).rows[1].k, 'dbrow');
+  const [c] = a.learned();
+  assert.equal(a.LEARN.swap.done(c), 'Dumbbell row is now part of your usual pull workout.');
+  assert.equal(a.adaptation(T0+30*DAY), null);
+  assert.equal(a.revert(c.id, T0+5*DAY), true);
+  assert.deepEqual(plain(a.S.prefs.routines), {'push-gym':[{k:'bench',n:5}]});
+  assert.equal(a.changeState(c), 'un');
+
+  // A saved routine keeps its own counts and order, and comes back exactly.
+  const b = app();
+  const saved = [{k:'curl',n:2},{k:'row',n:5},{k:'pullup',n:4}];
+  b.S.prefs.routines = {'pull-gym':plain(saved)};
+  b.S.workouts = [1,2,3].map(n=>pulled(n,['curl','dbrow','pullup']));
+  const p = b.adaptation();
+  assert.deepEqual(plain(p.before), saved);
+  b.adopt(p, T0+4*DAY);
+  assert.deepEqual(plain(b.S.prefs.routines['pull-gym']), [{k:'curl',n:2},{k:'dbrow',n:5},{k:'pullup',n:4}]);
+  b.revert(b.learned()[0].id, T0+5*DAY);
+  assert.deepEqual(plain(b.S.prefs.routines['pull-gym']), saved);
+});
+
+test('At most one question a week, counted from the last answer', () => {
+  const a = app();
+  a.S.workouts = [1,2,3].map(n=>pulled(n,USUAL_PULL,'gym',30));
+  a.adopt(a.adaptation(), T0+4*DAY);
+  a.S.workouts.push(...[5,6,7].map(n=>pulled(n,USUAL_PULL,'db',30)));
+  assert.equal(a.adaptation(T0+10*DAY), null);
+  const next = a.adaptation(T0+11*DAY);
+  assert.equal(next.key, 'gear:db');
+  a.declineAdaptation(next, T0+12*DAY);
+  a.S.workouts.push(...[13,14,15].map(n=>pulled(n,swapRow(USUAL_PULL),'gym',30)));
+  assert.equal(a.adaptation(T0+18*DAY), null);
+  assert.equal(a.adaptation(T0+19*DAY).field, 'swap');
+});
+
+test('A pinned change stays and blocks new offers for that setting until unpinned', () => {
+  const a = app();
+  a.S.workouts = [1,2,3].map(n=>pulled(n,swapRow(USUAL_PULL)));
+  a.adopt(a.adaptation(), T0+4*DAY);
+  const [c] = a.learned();
+  assert.deepEqual(plain(a.changeActions(c)), [['undo','Undo'],['pin','Pin']]);
+  assert.equal(a.changeOp('pin', c.id, T0+5*DAY), true);
+  assert.equal(a.changeState(c), 'pin');
+  assert.deepEqual(plain(a.changeActions(c)), [['unpin','Unpin']]);
+  assert.equal(a.revert(c.id), false);
+  a.S.workouts.push(...[10,11,12].map(n=>pulled(n,swapRow(USUAL_PULL).map(k=>k==='dbrow'?'cablerow':k),'db',60)));
+  a.S.workouts.push(...[13,14,15].map(n=>pulled(n,swapRow(USUAL_PULL).map(k=>k==='dbrow'?'cablerow':k),'gym',60)));
+  assert.equal(a.adaptation(T0+20*DAY).field, 'minutes');
+  a.declineAdaptation(a.adaptation(T0+20*DAY), T0+20*DAY);
+  assert.equal(a.adaptation(T0+30*DAY), null);
+  assert.equal(a.changeOp('unpin', c.id), true);
+  assert.equal(a.adaptation(T0+30*DAY).key, 'swap:pull-gym:dbrow>cablerow');
+});
+
+test('A no is logged with its reason and can be offered again', () => {
+  const a = app();
+  a.S.workouts = [1,2,3].map(n=>pulled(n,swapRow(USUAL_PULL)));
+  a.declineAdaptation(a.adaptation(), T0+4*DAY);
+  const [c] = a.changeLog();
+  assert.equal(a.changeState(c), 'no');
+  assert.equal(c.why, 'Your last three pull workouts had dumbbell row in place of barbell row.');
+  assert.deepEqual(plain(a.changeActions(c)), [['again','Offer it again']]);
+  assert.equal(a.S.prefs.routines, undefined);
+  assert.equal(a.adaptation(T0+20*DAY), null);
+  assert.equal(a.changeOp('again', c.id), true);
+  assert.equal(a.changeLog().length, 0);
+  assert.equal(a.adaptation(T0+20*DAY).key, 'swap:pull-gym:row>dbrow');
+});
+
+test('An undone change can be redone, and undone again', () => {
+  const a = app();
+  a.S.workouts = [1,2,3].map(n=>pulled(n,USUAL_PULL,'gym',30));
+  a.adopt(a.adaptation(), T0+4*DAY);
+  const [c] = a.learned();
+  assert.equal(c.why, 'Your last three workouts were 30 minutes.');
+  a.changeOp('undo', c.id, T0+5*DAY);
+  assert.equal(a.usual().minutes, 45);
+  assert.deepEqual(plain(a.changeActions(c)), [['redo','Redo']]);
+  assert.equal(a.changeOp('redo', c.id, T0+6*DAY), true);
+  assert.equal(a.usual().minutes, 30);
+  assert.equal(a.changeState(c), 'on');
+  assert.equal(a.learned().length, 1);
+  assert.equal(a.revert(c.id, T0+7*DAY), true);
+  assert.equal(a.usual().minutes, 45);
+  // A setting chosen by hand marks the change replaced, with no actions.
+  a.changeOp('redo', c.id, T0+8*DAY);
+  a.chooseUsual('minutes', 60, T0+9*DAY);
+  assert.equal(a.changeState(c), 'gone');
+  assert.deepEqual(plain(a.changeActions(c)), []);
+});
+
+test('Prefs saved before the change log still load, with old declines shown as Not now', () => {
+  const a = app();
+  a.S.prefs.defaults = {gear:'gym', minutes:60};
+  a.S.prefs.learn = {since:T0, declined:{'minutes:30':T0+DAY, 'gear:db':T0+2*DAY, 'odd:x':5},
+    changes:[{id:'minutes:60@'+T0, key:'minutes:60', field:'minutes', before:45, after:60, at:T0}]};
+  assert.equal(a.learned().length, 1);
+  const log = a.changeLog();
+  assert.equal(a.changeLog().length, 3);
+  assert.deepEqual(plain(log.map(c=>[c.key,a.changeState(c)])), [['gear:db','no'],['minutes:30','no'],['minutes:60','on']]);
+  assert.equal(a.LEARN.minutes.why(log[2]), 'Your last three workouts were 60 minutes.');
+  a.S.workouts = [5,6,7].map(n=>pulled(n,USUAL_PULL,'gym',30));
+  assert.equal(a.adaptation(T0+8*DAY), null); // the old no still counts
+  a.changeOp('again', log[1].id);
+  assert.equal(a.S.prefs.learn.declined['minutes:30'], undefined);
+  assert.equal(a.adaptation(T0+9*DAY).key, 'minutes:30');
+});

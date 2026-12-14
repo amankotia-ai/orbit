@@ -1,7 +1,7 @@
 /* Genome offline worker.
    The app is one page, so it is served from the cache first and refreshed in the background:
    it opens instantly at the gym with no signal, and picks up a new version on the next launch. */
-const SHELL = 'orbit-shell-v13', FONTS = 'orbit-fonts';
+const SHELL = 'orbit-shell-v14', FONTS = 'orbit-fonts';
 const INDEX = new URL('./', self.location).href;
 const ASSETS = ['./', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   'exercises/pull.webp', 'exercises/push.webp', 'exercises/legs.webp',

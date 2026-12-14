@@ -506,7 +506,6 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
 .exrow b{display:block;font-weight:600;font-size:16px}
 .exrow .sm{display:block}
 .plus{width:36px;height:36px;border-radius:50%;background:var(--well);display:grid;place-items:center;font-size:20px;color:var(--ink)}
-.prlist{display:grid;gap:10px;margin-bottom:18px}
 .shead{margin:8px 4px 6px}
 .sh{font-size:22px;font-weight:600;letter-spacing:-.015em;margin:40px 6px 14px}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 24px;align-items:start}
@@ -1119,8 +1118,8 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
 .iconbtn,.adjust button{height:44px;width:44px;border-radius:50%;justify-content:center;flex:none}
 .iconbtn .si,.planpick .si,.reading .si,.mast .si,.swapname .si,.optrow .si{width:20px;height:20px;stroke-width:1.75}
 .daystamp>.si{width:17px;height:17px}
-.planboard,.detailboard,.logboard,.analysisboard,.snapshots{display:grid;gap:20px;align-items:start}
-.planboard{grid-template-columns:minmax(0,1.34fr) minmax(360px,1fr);align-items:stretch}
+.planboard,.recapboard,.detailboard,.logboard,.analysisboard,.snapshots{display:grid;gap:20px;align-items:start}
+.planboard,.recapboard{grid-template-columns:minmax(0,1.34fr) minmax(360px,1fr);align-items:stretch}
 .stage,.reading{background:var(--card);border:1px solid var(--edge);border-radius:var(--r-card);box-shadow:0 12px 34px rgb(68 53 83 / .065),0 1px 2px rgb(68 53 83 / .04)}
 .stage{display:flex;flex-direction:column;position:relative;overflow:hidden;isolation:isolate;padding:25px 30px 30px;min-height:550px}
 .sthead,.routinebar,.planrow,.optrow{justify-content:space-between}
@@ -1253,7 +1252,7 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
  .wordmark{font-size:22px}
  .daystamp>.si{display:none}
  .reading{padding-inline:18px}
- .snapshots,.planboard{gap:15px}
+ .snapshots,.planboard,.recapboard{gap:15px}
 }
 @media(max-width:899px){
  .col.training{max-width:590px;padding:max(4px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(118px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
@@ -1263,7 +1262,7 @@ svg.fd{width:100%;height:auto;display:block;margin:0 auto}
  .daystamp{font-size:13px}
  .daystamp .iconbtn{margin-left:4px}
  .daystamp>.si{display:none}
- .planboard,.detailboard,.snapshots,.analysisboard,.logboard{grid-template-columns:1fr;gap:16px}
+ .planboard,.recapboard,.detailboard,.snapshots,.analysisboard,.logboard{grid-template-columns:1fr;gap:16px}
  .stage{min-height:0;padding:20px 20px 21px}
  .theater{margin-inline:-21px;flex:none;height:clamp(225px,34svh,340px);min-height:0}
  .theater .iconbtn{right:17px;bottom:7px}
@@ -1387,6 +1386,77 @@ dialog.sheet .panel{outline:0;overscroll-behavior:contain}
 .recentrow small{display:block;margin-top:2px}
 .recentrow time,.bestset time{flex:none;font-size:14px}
 .recentrow:hover b{text-decoration:underline;text-underline-offset:3px}
+/* One learned change at a time, in a single row over the session. */
+.adapt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;margin-bottom:20px;padding:15px 16px 15px 24px;background:var(--card);border:1px solid var(--edge);border-radius:var(--r-card)}
+.adapt p{flex:1 1 280px;font-size:16px;line-height:1.4}
+.adapt b{font-weight:550}
+.adapt .btns{display:flex;gap:10px;flex:none}
+.changesrow{margin-top:14px}
+.prefrow .changesrow .num{flex:none;margin:0}
+.changelog .prefrow .row-sb{flex-wrap:nowrap;align-items:flex-start}
+.changelog .tag{flex:none}
+@media(max-width:560px){
+ .adapt{padding:16px;margin-bottom:16px}
+ .adapt:not(.done) .btns{flex:1 1 100%}
+ .adapt:not(.done) .btn{flex:1;padding-inline:10px}
+ .adapt.done{flex-wrap:nowrap;padding-left:20px}
+ .adapt.done p{flex-basis:0}
+}
+/* The finished workout. Leave the weekly map and the session map independent. */
+.recap .h1{overflow-wrap:anywhere}
+.recap .h1:focus{outline:none}
+.recap .estimate{font-size:14px;gap:7px}
+.recap .estimate .si{width:21px;height:21px;padding:3px;border-radius:50%;background:var(--ink);color:var(--card);stroke-width:2.6}
+.recapbody{display:grid;grid-template-columns:39% 1fr;align-items:center;flex:1;margin:12px 0 17px}
+.recapstats{display:grid;gap:clamp(18px,3svh,32px);position:relative}
+.recapstats b{font-size:clamp(25px,3vw,34px);white-space:normal;overflow-wrap:anywhere}
+.recapstats span{display:block;margin-top:4px}
+.recapbody .theater{margin:0 -31px 0 -18px;min-height:300px;max-height:390px;align-self:center;height:100%}
+.recapbody canvas[data-map]:focus-visible{outline-offset:-6px}
+.recapnote{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:18px;padding-top:20px;border-top:1px solid var(--line)}
+.recapnote b{font-weight:600}
+.recapnote p{margin-top:2px;line-height:1.4}
+.recaplifts{min-height:0}
+.recaplifts .row-sb{margin-bottom:14px}
+.recaplifts .editbtn{margin-left:0}
+.recaplift{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:12px;flex:1;padding:12px 0;min-height:78px;border-top:1px solid var(--line);background:var(--card)}
+.recaplift .pose{width:56px;height:56px}
+.recaplift b{font-size:16px;font-weight:550;line-height:1.3;overflow-wrap:anywhere}
+.recaplift .num{font-size:15px;white-space:nowrap;font-weight:500}
+.recaplift .tag{height:21px;font-size:12px;padding:0 9px;margin-top:5px}
+.recaplift small{display:block;color:var(--ink-2);font-weight:400;margin-top:3px;font-size:14px}
+@media(min-width:900px){
+ .recapboard .recap{min-height:490px}
+ .recapboard:has(.recaplift:nth-of-type(6)) .recap{align-self:start;position:sticky;top:18px}
+ .recaplifts:not(:has(.recaplift:nth-of-type(3))) .recaplift{grid-template-columns:35% 1fr;align-content:center;gap:8px 20px}
+ .recaplifts:not(:has(.recaplift:nth-of-type(3))) .pose{width:100%;height:auto;aspect-ratio:1;grid-row:1/3;--pose-ink:var(--detail)}
+ .recaplifts:not(:has(.recaplift:nth-of-type(3))) .recaplift>div{align-self:end}
+ .recaplifts:not(:has(.recaplift:nth-of-type(3))) .num{align-self:start;font-size:23px;white-space:normal}
+ .recaplifts .listcard .recaplift:only-of-type{grid-template-columns:1fr;text-align:center}
+ .recaplifts .listcard .recaplift:only-of-type .pose{width:min(100%,250px);justify-self:center;margin-bottom:16px}
+}
+@media(max-width:1090px){
+ .recapbody .theater{margin-right:-22px}
+ .recaplift{grid-template-columns:46px 1fr auto;gap:10px}
+ .recaplift .pose{width:46px;height:46px}
+ .recaplift b,.recaplift .num{font-size:15px}
+}
+@media(max-width:899px){
+ .recapbody .theater{min-height:0;height:clamp(218px,33svh,330px);margin-right:-21px}
+ .recapstats b{font-size:clamp(22px,6.6vw,30px)}
+ .recapbody{margin:9px 0 14px}
+ .recapnote{gap:14px;padding-top:17px}
+ .recaplift{min-height:70px;padding:10px 0}
+ .recaplifts .row-sb{margin-bottom:12px}
+ .recaplift small{font-size:13px}
+}
+@media(max-width:360px){
+ .recaplift{grid-template-columns:36px 1fr auto;gap:8px}
+ .recaplift .pose{width:36px;height:36px}
+ .recaplift b,.recaplift .num{font-size:14px}
+ .recap .estimate{font-size:13px}
+ .recapnote{gap:12px}
+}
 /* History reads from newest to oldest, with one disclosure per workout. */
 .training:has(.journalboard)>.pagehead,.journalboard{max-width:840px;margin-inline:auto}
 .training:has(.journalboard)>.pagehead{margin-bottom:20px}
@@ -1803,7 +1873,26 @@ const e1=(w,r)=>!r?0:w?(r===1?w:w*(1+r/30)):r;
 function muscleSets(ws){const m={};for(const k in MUS)m[k]=0;for(const w of ws)for(const e of w.ex){const x=exi(e.k),n=e.sets.filter(work).length;if(!n)continue;x.pri.forEach(g=>m[g]+=n);x.sec.forEach(g=>m[g]+=n*.5)}return m}
 function lastTrained(){const m={};for(const w of hist())for(const e of w.ex){if(!e.sets.some(work))continue;for(const g of exi(e.k).pri)m[g]=w.end}return m}
 function fatigue(){const m={},now=Date.now();for(const k in MUS)m[k]=0;for(const w of since(6)){const f=Math.exp(-(now-w.end)/(36*HR)),ms=muscleSets([w]);for(const k in ms)m[k]+=ms[k]*f}return m}
-function prs(list){const best={},out={};for(const w of list)for(const e of w.ex){let top=null;for(const s of e.sets){if(!work(s)||!s.r)continue;const v=e1(s.w||0,s.r);if(!top||v>top.v)top={v,w:s.w||0,r:s.r}}if(!top)continue;const b=best[e.k];if(b!==undefined&&top.v>b+1e-6)(out[w.id]=out[w.id]||[]).push({k:e.k,...top});best[e.k]=Math.max(b??0,top.v)}return{best,out}}
+// A lift can appear twice in a custom workout. Compare its best set once,
+// against earlier sessions only, and keep the prior result for the recap.
+function sessionLifts(w){
+ const lifts=new Map();
+ for(const e of w.ex){
+  const prior=lifts.get(e.k);
+  lifts.set(e.k,prior?{k:e.k,sets:prior.sets.concat(e.sets)}:e)
+ }
+ return [...lifts.values()]
+}
+function prs(list){
+ const best={},out={},previous={};
+ for(const w of list)for(const e of sessionLifts(w)){
+  const top=topSet(e),k=e.k;
+  if(!top||top.v<=(best[k]??0))continue;
+  if(previous[k]&&top.v>best[k]+1e-6)(out[w.id]??=[]).push({k,...top,previous:previous[k]});
+  best[k]=top.v;previous[k]=top
+ }
+ return {best,out}
+}
 function prevFor(k){const r=real();for(let i=r.length-1;i>=0;i--){const e=r[i].ex.find(x=>x.k===k);if(e&&e.sets.some(s=>s.d))return e.sets.filter(s=>s.d)}return null}
 const routineMuscles=r=>{const c={};r.ex.forEach(k=>exi(k).pri.forEach(g=>c[g]=(c[g]||0)+1));return Object.keys(c).sort((a,b)=>c[b]-c[a])};
 function suggest(){const lt=lastTrained(),fa=fatigue(),now=Date.now();let best=null;for(const r of ROUTINES){const gs=routineMuscles(r);const sc=gs.reduce((a,g)=>a+Math.min(lt[g]?(now-lt[g])/DAY:7,7)-fa[g]*.15,0)/gs.length;if(!best||sc>best.sc)best={...r,sc}}return best}
@@ -1950,6 +2039,7 @@ function bodyCols(vals,sel,fo,fk,day){const base=pal(),accent=base.workout[day],
   const t=Math.min(1,vals[g]||0);
   if(!t)return put(i+1,sel===g?P.ink:P.dot,sel===g?.6:.9,1,0);
   // Keep a lift's hue fixed. Effort changes point opacity, size and bloom.
+  if(accent&&sel&&g!==sel)return put(i+1,P.dot,.7,1,0);
   if(accent)return put(i+1,accent,.55+.45*t,1+.32*t,.02+.16*t*t);
   const off=!!sel&&g!==sel,q=fo&&g!==fo?.72*fk:0,on=fo&&g===fo?fk:0,mx=(a,b)=>a.map((v,j)=>v+(b[j]-v)*q);
   put(i+1,mx(heat(t),P.dot),((.75+.25*t)*(1-q)+.9*q)*(off?.25:1),(1+.25*t*(1-q))*(1+.1*on),t>=.3&&!off ? .05*t*(1-q) : 0)
@@ -2013,6 +2103,8 @@ const camOf=(W,H,a)=>({a,p:.12,s:bscale(W,H),o:[100,228,0],fx:W/2,fy:H/2,D:1100,
 function paintBody(cv){const m=MAPS[cv.dataset.map],W=cv.clientWidth,H=cv.clientHeight;if(!m||!W||!H)return;if(!B3){body3Ready();return}const st=bst(cv.dataset.map),dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(W*dpr),h=Math.round(H*dpr),
  cam=m.tour?tCam(st,W,H):camOf(W,H,st.a),dc={...cam,s:cam.s*dpr,fx:cam.fx*dpr,fy:cam.fy*dpr},F=m.tour?st.T.f:null,fo=F&&F.g,fk=F?F.k:0;
  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}cv._a=st.a;cv._v=st.ver;cv._cam=cam;cv._dirty=false;const c=cv.getContext('2d'),G=glBody();c.clearRect(0,0,w,h);
+ // The compact recap needs larger points for the same contrast at phone size.
+ if(cv.dataset.map==='recap')dc.ps=1.34;
  const Q=bodyCols(m.vals,m.sel,fo,fk,m.day);
  if(G){G.draw(w,h,dc,Q);c.drawImage(G.c,0,G.c.height-h,w,h,0,0,w,h)}else flatBody(c,w,h,dc,Q);cv.classList.add('on');if(m.tour)tCap(cv,m,st)}
 function hitBody(cv,e){const cm=cv._cam,r=cv.getBoundingClientRect(),B=B3,near=[];let zf=-1e9,zn=-1e9;if(!B||!cm)return null;const D=B.data,s=cm.s,tx=(e.clientX-r.left-cm.fx)/s,ty=(e.clientY-r.top-cm.fy)/s,ca=Math.cos(cm.a),sa=Math.sin(cm.a),pc=Math.cos(cm.p),ps=Math.sin(cm.p);
@@ -2412,7 +2504,10 @@ function tCap(cv,m,st){const T=st.T,box=cv.parentElement,cap=box&&box.querySelec
  const sg=box.parentElement.querySelectorAll('.tseg i'),pr=mv?0:RM.matches?1:Math.min(1,T.t/(T.k===-1?TWIDE:THOLD));
  sg.forEach((el,j)=>{const v=T.sel?(T.stops[j]&&T.stops[j].g===T.sel?1:0):T.i<0?0:j<T.i?1:j===T.i?pr:0;if(el._p!==v){el._p=v;el.style.setProperty('--p',v.toFixed(3))}})}
 function tourMap(key,vals,sel,R){MAPS[key]={vals,sel,tour:R};return `<div class="bm tour bleed"><canvas data-map="${key}"${B3?' class="on"':''} tabindex="0" role="img" aria-label="Body, muscles lit by sets a week. A camera visits the muscles you trained this week. Drag to turn it, use the arrow keys to step through them, tap a muscle to hold on it."></canvas><div class="tcap" aria-hidden="true"></div></div>${R.stops.length?`<div class="tseg">${R.stops.map((x,j)=>`<button data-act="tour" data-i="${j}" aria-label="${MUS[x.g]}: ${fmtN(R.a[x.g])} sets this week, ${lc(tDelta(R.a[x.g],R.b[x.g]))}"><i></i></button>`).join('')}</div>`:''}`}
-function bodyMap(key,vals,sel,day){MAPS[key]={vals,sel,day};return `<div class="bm"><canvas data-map="${key}"${B3?' class="on"':''} tabindex="0" role="img" aria-label="Body, muscles lit by training. Drag or use the arrow keys to turn it."></canvas></div>`}
+function bodyMap(key,vals,sel,day,label='Body, muscles lit by training.'){
+ MAPS[key]={vals,sel,day};
+ return `<div class="bm"><canvas data-map="${key}"${B3?' class="on"':''} tabindex="0" role="img" aria-label="${esc(label)} Drag or use the arrow keys to turn it."></canvas></div>`
+}
 function mini(pri,sec=[],both=false,day=exerciseGroup(pri)){const d=`data-day="${day}" data-mini="${pri.join(',')}|${sec.join(',')}"`;if(both)return `<span class="minis"><canvas class="mini" ${d} data-view="front" aria-hidden="true"></canvas><canvas class="mini" ${d} data-view="back" aria-hidden="true"></canvas></span>`;const b=pri.filter(g=>BACKV.has(g)).length,f=pri.filter(g=>FRONTV.has(g)).length;return `<canvas class="mini" ${d} data-view="${b>f?'back':'front'}" aria-hidden="true"></canvas>`}
 
 /* ---------- shapes ---------- */
@@ -2747,11 +2842,11 @@ function fitRows(rows,seconds){
  }
  return list
 }
+const validRows=(rows,gear)=>Array.isArray(rows)&&rows.length>0&&rows.length<=Object.keys(EX).length&&rows.every(r=>r&&Object.hasOwn(EX,r.k)&&available(r.k,gear)&&Number.isInteger(r.n)&&r.n>0&&r.n<=12);
 function planFor(p=planOptions()){
  const key=planKey(p),saved=S.prefs.routines?.[key],custom=p.edits[key];
  const source=custom||saved;
- const valid=Array.isArray(source)&&source.length>0&&source.length<=Object.keys(EX).length&&source.every(r=>r&&Object.hasOwn(EX,r.k)&&available(r.k,p.gear)&&Number.isInteger(r.n)&&r.n>0&&r.n<=12);
- const spec=valid?source:routineRows(p);
+ const spec=validRows(source,p.gear)?source:routineRows(p);
  const raw=spec.map(({k,n})=>{
   const prev=prevFor(k)||[],warm=prev.filter(s=>s.t==='w').length;
   const work=prev.filter(s=>s.t!=='w'),reps=Array.from({length:n},(_,i)=>work[i]?.r??work.at(-1)?.r??8);
@@ -2810,6 +2905,175 @@ function beginPlan(){
  startWorkout(p.id,null,p.title,buildSession(p),{gear:p.gear,minutes:p.minutes,estimate:p.est})
 }
 
+/* What Genome learns. A pattern in your own saved workouts becomes one question
+   on Today, at most one a week. A yes changes the usual session and a no is kept;
+   both go in the change log, where a change can be undone, redone or pinned.
+   An undo counts as a no. A pin stops new offers for that setting. */
+const LEARN_RUN=3,LEARN_GAP=7*864e5;
+const plainCopy=v=>v==null?null:JSON.parse(JSON.stringify(v));
+const sameJSON=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
+const lc1=s=>/^.[A-Z]/.test(s)?s:s[0].toLowerCase()+s.slice(1);
+const liftName=k=>lc1(exi(k).name);
+const routineOf=rk=>getRoutine(rk.split('-')[0]);
+const dayWord=rk=>lc(routineOf(rk).title).replace(' day','');
+function usual(){
+ const d=S.prefs.defaults||{};
+ return {gear:Object.hasOwn(EQUIP,d.gear)?d.gear:'gym',minutes:BUDGETS.includes(d.minutes)?d.minutes:45}
+}
+function usualRows(id,gear){
+ const saved=S.prefs.routines?.[id+'-'+gear];
+ return validRows(saved,gear)?saved.map(({k,n})=>({k,n})):routineRows({id,gear})
+}
+function setUsual(field,value){
+ S.prefs.defaults={...usual(),[field]:value};
+ if(!S.active&&S.prefs.draft?.day===dateKey())S.prefs.draft[field]=value
+}
+// The last three workouts, all planned, all with the same setting.
+function sameSetting({u,recent},field){
+ if(recent.length<LEARN_RUN||recent.some(w=>!w.plan))return [];
+ const value=recent[0].plan[field];
+ if(!LEARN[field].known(value)||value===u[field]||recent.some(w=>w.plan[field]!==value))return [];
+ return [{key:field+':'+value,field,value,before:u[field]}]
+}
+// A swap is exactly one exercise of the usual routine left out and one new one
+// added, the same pair in each of the last three planned workouts of that routine
+// and equipment. A time limit only cuts exercises, so a cut is never a swap.
+function swapsFound({l}){
+ const planned=S.workouts.filter(w=>w.end>(l.since||0)&&w.plan&&getRoutine(w.rid)&&Object.hasOwn(EQUIP,w.plan.gear)).sort((a,b)=>b.end-a.end);
+ return [...new Set(planned.map(w=>w.rid+'-'+w.plan.gear))].map(rk=>{
+  const runs=planned.filter(w=>w.rid+'-'+w.plan.gear===rk).slice(0,LEARN_RUN);
+  if(runs.length<LEARN_RUN)return null;
+  const gear=runs[0].plan.gear,rows=usualRows(runs[0].rid,gear),have=rows.map(r=>r.k);
+  const pairs=runs.map(w=>{
+   const ks=new Set((w.ex||[]).map(e=>e.k)),out=have.filter(k=>!ks.has(k)),add=[...ks].filter(k=>!have.includes(k));
+   return out.length===1&&add.length===1?out[0]+'>'+add[0]:''
+  });
+  if(!pairs[0]||pairs.some(x=>x!==pairs[0]))return null;
+  const [from,to]=pairs[0].split('>'),saved=S.prefs.routines||{};
+  if(!Object.hasOwn(EX,to)||!available(to,gear))return null;
+  return {key:'swap:'+rk+':'+pairs[0],field:'swap',value:rows.map(r=>({k:r.k===from?to:r.k,n:r.n})),
+   before:Object.hasOwn(saved,rk)?plainCopy(saved[rk]):null,rk,from,to}
+ }).filter(Boolean)
+}
+// One entry per kind of change. Proposals carry value, stored changes carry after.
+const LEARN={
+ minutes:{
+  known:v=>BUDGETS.includes(v),find:c=>sameSetting(c,'minutes'),scope:()=>'minutes',
+  current:()=>usual().minutes,set:v=>setUsual('minutes',v),
+  ask:p=>p.value?`You’ve ${p.before&&p.value>p.before?'extended':'shortened'} your last three workouts to ${p.value} minutes.`:'You’ve trained without a time limit for your last three workouts.',
+  done:c=>c.after?`Your usual session is now ${c.after} minutes.`:'Your usual session now has no time limit.',
+  label:c=>'Usual time limit: '+durationText(c.after),
+  why:c=>c.after?`Your last three workouts were ${c.after} minutes.`:'Your last three workouts had no time limit.'
+ },
+ gear:{
+  known:v=>Object.hasOwn(EQUIP,v),find:c=>sameSetting(c,'gear'),scope:()=>'gear',
+  current:()=>usual().gear,set:v=>setUsual('gear',v),
+  ask:p=>({gym:'You’ve trained in a full gym for your last three workouts.',db:'You’ve used dumbbells for your last three workouts.',floor:'You’ve trained without equipment for your last three workouts.'})[p.value],
+  done:c=>`Your usual equipment is now ${lc(EQUIP[c.after])}.`,
+  label:c=>'Usual equipment: '+EQUIP[c.after],
+  why:c=>'Your last three workouts '+{gym:'were in a full gym.',db:'used dumbbells.',floor:'used no equipment.'}[c.after]
+ },
+ swap:{
+  find:swapsFound,scope:c=>'routine:'+c.rk,
+  current:c=>S.prefs.routines?.[c.rk]??null,
+  set:(v,c)=>{const r={...S.prefs.routines};if(v==null)delete r[c.rk];else r[c.rk]=plainCopy(v);S.prefs.routines=r},
+  ask:p=>`You’ve swapped ${liftName(p.from)} for ${liftName(p.to)} in your last three ${dayWord(p.rk)} workouts.`,
+  done:c=>`${exi(c.to).name} is now part of your usual ${dayWord(c.rk)} workout.`,
+  label:c=>{const r=routineOf(c.rk).short;return `${r[0].toUpperCase()+r.slice(1)}: ${liftName(c.to)} for ${liftName(c.from)}`},
+  why:c=>`Your last three ${dayWord(c.rk)} workouts had ${liftName(c.to)} in place of ${liftName(c.from)}.`
+ }
+};
+const kindOf=c=>Object.hasOwn(LEARN,c.field)?LEARN[c.field]:null;
+const scopeOf=c=>kindOf(c)?.scope(c);
+function learnState(){
+ const l=S.prefs.learn||={};
+ if(!l.declined||typeof l.declined!=='object')l.declined={};
+ if(!Array.isArray(l.changes))l.changes=[];
+ // Declines saved before the log existed become Not now entries.
+ for(const [key,t] of Object.entries(l.declined)){
+  const [field,raw]=key.split(':'),after=field==='minutes'?+raw:raw,at=+t||0;
+  if((field==='minutes'||field==='gear')&&LEARN[field].known(after)&&!l.changes.some(c=>c.key===key))
+   l.changes.push({id:key+'@'+at,key,field,before:null,after,at,no:at})
+ }
+ return l
+}
+const isOn=c=>!c.no&&!c.undone&&!c.replaced&&!!kindOf(c)&&sameJSON(kindOf(c).current(c),c.after);
+const isPinned=(l,scope)=>l.changes.some(c=>c.pin&&scopeOf(c)===scope);
+const lastAsked=l=>Math.max(l.asked||0,...l.changes.map(c=>+c.at||0));
+const learned=()=>learnState().changes.filter(isOn);
+// Read only workouts saved since the usual session last changed, so a setting
+// chosen by hand is never questioned by the sessions that came before it.
+function adaptation(now=Date.now()){
+ const l=learnState(),u=usual();
+ if(now-lastAsked(l)<LEARN_GAP)return null;
+ const recent=S.workouts.filter(w=>w.end>(l.since||0)).sort((a,b)=>a.end-b.end).slice(-LEARN_RUN);
+ for(const kind of Object.values(LEARN))
+  for(const p of kind.find({l,u,recent}))if(!l.declined[p.key]&&!isPinned(l,kind.scope(p)))return p;
+ return null
+}
+const adaptationText=p=>LEARN[p.field].ask(p);
+function record(p,now){
+ const {value,...rest}=p,c={...rest,id:p.key+'@'+now,after:plainCopy(value),at:now};
+ c.why=LEARN[p.field].why(c);return c
+}
+function replaceScope(l,scope,now,keep){
+ for(const c of l.changes)if(c!==keep&&!c.no&&!c.undone&&scopeOf(c)===scope)c.replaced||=now
+}
+function putChange(l,c,now){replaceScope(l,scopeOf(c),now,c);kindOf(c).set(c.after,c);l.since=now}
+function adopt(p,now=Date.now()){
+ const l=learnState(),c=record(p,now);
+ l.changes.push(c);putChange(l,c,now);l.asked=now
+}
+function declineAdaptation(p,now=Date.now()){
+ const l=learnState();
+ l.changes=l.changes.filter(c=>!(c.no&&c.key===p.key));
+ l.changes.push({...record(p,now),no:now});l.declined[p.key]=now;l.asked=now
+}
+function changeState(c){return c.no?'no':c.undone?'un':c.pin?'pin':isOn(c)?'on':'gone'}
+function changeActions(c){
+ const s=changeState(c);
+ return s==='on'?[['undo','Undo'],['pin','Pin']]:s==='pin'?[['unpin','Unpin']]:s==='no'?[['again','Offer it again']]:
+  s==='un'&&!isPinned(learnState(),scopeOf(c))?[['redo','Redo']]:[]
+}
+const changeLog=()=>[...learnState().changes].sort((a,b)=>b.at-a.at);
+function revert(id,now=Date.now()){
+ const l=learnState(),c=l.changes.find(c=>c.id===id);
+ if(!c||changeState(c)!=='on')return false;
+ kindOf(c).set(c.before,c);
+ c.undone=now;l.declined[c.key]=now;l.since=now;
+ return true
+}
+function changeOp(op,id,now=Date.now()){
+ const l=learnState(),c=l.changes.find(c=>c.id===id);
+ if(!c||!changeActions(c).some(([o])=>o===op))return false;
+ if(op==='undo')return revert(id,now);
+ if(op==='pin')c.pin=now;
+ if(op==='unpin')delete c.pin;
+ if(op==='again'){l.changes=l.changes.filter(o=>o!==c);delete l.declined[c.key]}
+ if(op==='redo'){
+  c.before=plainCopy(kindOf(c).current(c));delete c.undone;delete c.replaced;delete l.declined[c.key];
+  putChange(l,c,now)
+ }
+ return true
+}
+// A setting or routine changed by hand replaces what was learned for it.
+function chooseUsual(field,value,now=Date.now()){
+ const l=learnState();
+ replaceScope(l,field,now);setUsual(field,value);l.since=now
+}
+function chooseRoutine(rk,now=Date.now()){const l=learnState();replaceScope(l,'routine:'+rk,now);l.since=now}
+function learnCard(){
+ if(S.active)return '';
+ const done=learned().findLast(c=>!c.pin&&new Date(c.at).toDateString()===dateKey());
+ if(done)return `<section class="adapt done" aria-label="Change to your usual session"><p role="status">${esc(LEARN[done.field].done(done))}</p>
+  <div class="btns"><button class="btn sm" data-act="unlearn" data-id="${esc(done.id)}">Undo</button></div></section>`;
+ const p=adaptation();
+ if(!p)return '';
+ return `<section class="adapt" aria-label="Suggested change to your usual session"><p>${esc(adaptationText(p))} <b>Should I plan around that?</b></p>
+ <div class="btns"><button class="btn sm" data-act="adapt" data-val="no" data-key="${esc(p.key)}">No thanks</button>
+ <button class="btn sm pri" data-act="adapt" data-val="yes" data-key="${esc(p.key)}">Make it my usual</button></div></section>`
+}
+
 /* Small exercise drawings. One shared ImageGen sheet per family, in reading order.
    The last four cells of the core sheet are alternate poses. */
 const poseSheets={
@@ -2860,8 +3124,9 @@ function fieldContext(cv,W,H){
 }
 function drawField(cv){
  const W=cv.clientWidth,H=cv.clientHeight;if(!W||!H||cv._moving)return;
- const c=fieldContext(cv,W,H),col=pal().workout[cv.dataset.field];
- fieldPoints(W,H,(x,y,r,a)=>{
+ const c=fieldContext(cv,W,H),col=pal().workout[cv.dataset.field],recap=cv.closest('.recapbody');
+ fieldPoints(W,H,(x,y,r,a,f,u)=>{
+  if(recap)a*=lsm(.03,.3,u);
   c.fillStyle=rgba(col,a);c.beginPath();c.arc(x,y,r,0,6.29);c.fill()
  })
 }
@@ -3054,13 +3319,106 @@ function sessionComparison(w,earlier){
  }
  return ''
 }
+// Finish time owns the recap, including for workouts that cross midnight.
+// Only saved sessions count. The history charts can also show sample data.
+function completedToday(midnight=new Date().setHours(0,0,0,0)){
+ if(S.active)return null;
+ const tomorrow=shiftDays(midnight,1);
+ let latest=null;
+ for(const w of S.workouts){
+  if(w.end>=midnight&&w.end<tomorrow&&(!latest||w.end>=latest.end)&&w.ex.some(e=>e.sets.some(s=>s.d)))latest=w
+ }
+ return latest
+}
+function recapData(w,list=hist()){
+ const volume=vol(w),warm=!doneSets(w).length;
+ const earlier=list.slice(0,list.indexOf(w));
+ const records=prs(list).out[w.id]||[];
+ const rows=sessionLifts(w).map(e=>{
+  const logged=e.sets.filter(s=>warm?s.d:work(s));
+  return {k:e.k,n:logged.length,reps:logged.reduce((sum,s)=>sum+s.r,0),best:topSet(e),record:records.some(p=>p.k===e.k)}
+ }).filter(e=>e.n).sort((a,b)=>b.record-a.record);
+ const count=rows.reduce((sum,e)=>sum+e.n,0),reps=rows.reduce((sum,e)=>sum+e.reps,0);
+ const muscles=muscleSets([w]);
+ const [title,note]=recapNote(w,earlier,records,rows,warm);
+ return {rows,warm,count,volume,reps,muscles,title,note}
+}
+function recapNote(w,earlier,records,rows,warm){
+ if(warm)return ['Warm-up saved','Only warm-up sets were logged. They don’t count toward records or training volume.'];
+ if(records.length){
+  const best=records[0],name=exi(best.k).name;
+  const title=records.length===1?'New personal record':records.length+' personal records';
+  const before=best.previous;
+  if(before.w===best.w){
+   const n=best.r-before.r;
+   return [title,`You beat your best ${lc(name)} set by ${n} rep${n===1?'':'s'}${best.w?' at '+fmtW(best.w)+' '+S.prefs.units:''}.`]
+  }
+  if(before.r===best.r&&before.w&&best.w>before.w){
+   return [title,`Your ${best.r}-rep ${lc(name)} went from ${fmtW(before.w)} to ${fmtW(best.w)} ${S.prefs.units}.`]
+  }
+  return [title,`Your best ${lc(name)} set went from ${setResult(before)} to ${setResult(best)}.`]
+ }
+ if(!earlier.length)return ['First workout saved',`Genome will remember your ${vol(w)?'weights and reps':'reps'} for next time.`];
+ const midnight=new Date(w.end).setHours(0,0,0,0);
+ const today=earlier.filter(p=>p.end>=midnight&&p.end<=w.end);
+ if(today.length){
+  const count=[...today,w].reduce((sum,v)=>sum+doneSets(v).length,0);
+  return [(today.length+1)+' workouts today',`You logged ${count} working set${count===1?'':'s'} in total.`]
+ }
+ const change=sessionComparison(w,earlier.slice().reverse());
+ if(change)return [change,'Compared with the same exercises and equipment.'];
+ const most=rows.reduce((a,b)=>b.reps>a.reps?b:a);
+ return [exi(most.k).name,`You logged ${most.reps} rep${most.reps===1?'':'s'} ${most.n===1?'in 1 set':'across '+most.n+' sets'}.`]
+}
+function recapToday(w){
+ const {rows,warm,count,volume,reps,muscles,title,note}=recapData(w);
+ const keys=w.ex.filter(e=>e.sets.some(warm?s=>s.d:work)).map(e=>e.k);
+ const names=naturalList(planNames(keys));
+ const peak=Math.max(1,...Object.values(muscles)),vals={};
+ for(const g in muscles)vals[g]=muscles[g]?Math.sqrt(muscles[g]/peak):0;
+ const day=focus([w]),st=bst('recap');
+ if(st.workout!==w.id){
+  const main=exi(keys[0]).pri[0];
+  Object.assign(st,{workout:w.id,a:(BACKV.has(main)?Math.PI:0)-.36,v:0,spd:0,tgt:null,drag:null,last:performance.now()})
+ }
+ // Count each set involving a muscle once. Only the heat map discounts
+ // assisting muscles. Taps and the screen reader report actual set counts.
+ const involved={};
+ if(!warm)for(const {k,n} of rows){
+  const x=exi(k);
+  for(const g of new Set([...x.pri,...x.sec]))involved[g]=(involved[g]||0)+n
+ }
+ const description=Object.entries(involved).map(([g,n])=>MUS[g]+' in '+n+' set'+(n===1?'':'s')).join(', ');
+ const map=bodyMap('recap',vals,null,day,description?'This workout. '+description+'.':'No working sets.');
+ MAPS.recap.involved=involved;
+ return `<div class="recapboard">
+ <section class="stage recap" aria-label="Workout summary">
+ <div class="sthead"><h1 class="h1" tabindex="-1" aria-describedby="completed">${esc(w.name||'Workout')}</h1>
+ <span class="estimate" id="completed">${IC.chk}Completed</span></div>
+ <p class="p" aria-live="polite" data-muscles="${esc(names)}">${esc(names)}</p>
+ <div class="recapbody">
+ <div class="recapstats">
+ ${stat(fmtDur(w.end-w.start),'Duration')}${stat(count,warm?'Warm-ups':'Working sets')}${volume?stat(fmtVol(volume),'Volume'):stat(reps,'Reps')}
+ </div>
+ <div class="theater"><canvas data-field="${day}" aria-hidden="true"></canvas>${map}</div>
+ </div>
+ <div class="recapnote">${orb(48)}<div><b>${esc(title)}</b><p class="sm">${esc(note)}</p></div></div>
+ </section>
+ <section class="stack planstack recaplifts"><div class="card listcard">
+ <header class="row-sb"><h2 class="h2">${warm?'Warm-ups':'Top sets'}</h2>
+ <button class="planpick editbtn" data-act="recent" data-id="${esc(w.id)}">View log ${mark('go')}</button></header>
+ ${rows.map(e=>`<div class="recaplift">${poseArt(e.k,day)}
+ <div><b>${esc(exi(e.k).name)}</b>${e.record?'<div><span class="tag pr">Record</span></div>':`<small>${e.n} set${e.n===1?'':'s'}</small>`}</div>
+ <span class="num">${e.best?setResult(e.best):e.reps+' rep'+(e.reps===1?'':'s')}</span></div>`).join('')}
+ </div></section></div>`
+}
 function lastLifts(w){
  const rows=w.ex.map(e=>({x:exi(e.k),best:topSet(e)})).filter(r=>r.best).slice(0,3);
  if(!rows.length)return '';
  return `<div class="lastlifts"><p class="sm">Top sets from your last workout</p>
  ${rows.map(({x,best})=>`<div class="lastlift">${poseArt(x.k,exerciseGroup(x.pri))}<b>${esc(x.name)}</b><span class="num">${setResult(best)}</span></div>`).join('')}</div>`
 }
-function recentActivity(){
+function recentActivity(recap){
  const list=hist().slice().reverse(),latest=list.slice(0,3),run=streak();
  const rows=latest.map((w,i)=>{
   const n=doneSets(w).length,details=sessionComparison(w,list.slice(i+1));
@@ -3073,21 +3431,31 @@ function recentActivity(){
  return `<section class="stack recent"><div class="card">
  <div class="row-sb"><h2 class="h3">Recent workouts</h2>${run>1?`<span class="sm num">${run}-week streak</span>`:''}</div>
  ${rows||'<p class="p">Finish your first workout to see it here.</p>'}
- ${latest.length>0&&latest.length<3?lastLifts(latest[0]):''}</div></section>`
+ ${!recap&&latest.length>0&&latest.length<3?lastLifts(latest[0]):''}</div></section>`
 }
 
 /* ---------- Plan controls ---------- */
 function panelTitle(title,action='close'){return `<div class="grab"></div><div class="row-sb"><h2 class="h2">${esc(title)}</h2>${iconBtn(action,'close','Close')}</div>`}
 function settingsPanel(){
- const defaults=S.prefs.defaults||{gear:'gym',minutes:45};
+ const defaults=S.prefs.defaults||{gear:'gym',minutes:45},log=changeLog();
  const select=(field,label,items)=>`<label>${label}<select data-pref="${field}">${items.map(([v,t])=>`<option value="${v}"${defaults[field]===v?' selected':''}>${t}</option>`).join('')}</select></label>`;
  sheet(panelTitle('Training settings')+`<div class="row-sb prefrow"><b>Weight unit</b><div class="seg" role="group" aria-label="Weight unit">${['kg','lb'].map(u=>`<button data-act="setunit" data-val="${u}" aria-pressed="${S.prefs.units===u}">${u}</button>`).join('')}</div></div>
  <div class="row-sb prefrow"><b>Appearance</b><div class="seg" role="group" aria-label="Appearance">${['auto','light','dark'].map(u=>`<button data-act="settheme" data-val="${u}" aria-pressed="${(S.prefs.theme||'auto')===u}">${u[0].toUpperCase()+u.slice(1)}</button>`).join('')}</div></div>
  <div class="prefrow"><b>Usual session</b><p class="sm">These are the starting settings for each new plan. Changes on Today only apply to that session.</p>
- <div class="preferences">${select('minutes','Time limit',BUDGETS.map(m=>[m,durationText(m)]))}${select('gear','Equipment',Object.entries(EQUIP))}</div></div>
+ <div class="preferences">${select('minutes','Time limit',BUDGETS.map(m=>[m,durationText(m)]))}${select('gear','Equipment',Object.entries(EQUIP))}</div>
+ ${log.length?`<button class="optrow changesrow" data-act="changes"><span><b>Changes</b></span><span class="sm num">${log.length}</span>${mark('next')}</button>`:''}</div>
  <div class="prefrow"><b>Training data</b><p class="sm">${S.sample?'Charts show sample history until you finish a workout. Sample weights and reps never enter your log.':S.workouts.length+' saved workout'+(S.workouts.length===1?'':'s')+'.'} ${sync==='local'?'Back up your data before moving to another device.':''}</p>
  <div class="btns"><button class="btn sm" data-act="backup">Back up</button><button class="btn sm" data-act="restore">Restore</button></div></div>
  <div class="row-sb"><a class="link sm" href="#system">UI system ${mark('out')}</a><a class="link sm" href="#lab">Genome lab ${mark('out')}</a></div>`,'Training settings')
+}
+const CHANGE_TAG={on:['ok','On'],pin:['ok','Pinned'],un:['un','Undone'],no:['no','Not now'],gone:['un','Replaced']};
+function changesPanel(){
+ const log=changeLog();
+ sheet(panelTitle('Changes','settings')+`<div class="changelog">${log.map(c=>{
+  const [cl,state]=CHANGE_TAG[changeState(c)],kind=kindOf(c),acts=changeActions(c);
+  return `<div class="prefrow"><div class="row-sb"><b>${esc(kind?kind.label(c):c.key)}</b><span class="tag xs ${cl}">${state}</span></div>
+  <p class="sm">${fmtD(c.at)} · ${esc(c.why||kind?.why(c)||'')}</p>${acts.length?`<div class="btns">${acts.map(([op,t])=>`<button class="btn sm" data-act="change" data-op="${op}" data-id="${esc(c.id)}">${t}</button>`).join('')}</div>`:''}</div>`
+ }).join('')||'<p class="sm">No changes yet.</p>'}</div>`,'Changes')
 }
 function sessionTheme(){
  const v=S.prefs.theme,root=document.documentElement;
@@ -3165,11 +3533,14 @@ function applyEdit(){
  const saved={...S.prefs.routines},edits={...p.edits};
  delete edits[key];
  if(JSON.stringify(ui.edit)===JSON.stringify(routineRows(p)))delete saved[key];else saved[key]=ui.edit;
+ if(!sameJSON(saved[key],S.prefs.routines?.[key]))chooseRoutine(key);
  applyDraft({...p,edits},true,saved)
 }
 
 /* ---------- views ---------- */
 function vToday(){const today=new Date();today.setHours(0,0,0,0);
+ const recap=completedToday(+today);
+ ui.todayUntil=shiftDays(+today,1);
  const a=S.active,m7=muscleSets(inRange(shiftDays(+today,-6),shiftDays(+today,1))),fa=fatigue(),lt=lastTrained(),isVol=ui.mapMode==='vol',vals={},sel=ui.sel;
  for(const g in MUS)vals[g]=isVol?m7[g]/20:fa[g]/8;
  let info;
@@ -3181,8 +3552,8 @@ function vToday(){const today=new Date();today.setHours(0,0,0,0);
   const rec=Object.keys(MUS).filter(g=>fa[g]>3).sort((x,y)=>fa[y]-fa[x]);
   info=rec.length?`Most recent load was on <b>${naturalList(rec.slice(0,3).map(g=>lc(MUS[g])))}</b>. This estimate uses logged sets and time since training.`:'Recent training load is light. This estimate uses logged sets and time since training.'
  }
- return `${mast()}${a?liveToday(a):planBoard()}${snapshot()}${a2hs()}
-<div class="detailboard">${recentActivity()}
+ return `${mast()}${learnCard()}${a?liveToday(a):recap?recapToday(recap):planBoard()}${snapshot()}${a2hs()}
+<div class="detailboard">${recentActivity(recap)}
 <section class="stack">
 <div class="card"><div class="row-sb"><h2 class="h3">Body map</h2><div class="seg" role="group" aria-label="Body map mode"><button data-act="mode" data-m="vol" aria-pressed="${isVol}">Volume</button><button data-act="mode" data-m="rec" aria-pressed="${!isVol}">Recovery</button></div></div><div style="margin:20px 0 12px">${bodyMap('today',vals,sel)}</div><div class="legend"><span>${isVol?'0 sets':'Fresh'}</span><i></i><span>${isVol?'20+ a week':'Worked hard'}</span></div></div>
 <div class="card"><p class="p info">${info}</p></div>
@@ -3412,7 +3783,7 @@ function travel(to,update){
  const tabs=['today','progress','history','workout'];
  journey?.skipTransition();
  if(RM.matches||!tabs.includes(from)||!tabs.includes(to)||(from===to&&live===nextLive))return update();
- if(!S.active&&$('.planboard')&&(to==='workout'||to==='today')&&scrollY<10)return unfoldPlan(update);
+ if(!S.active&&$('.planboard')&&(to==='workout'||to==='today'&&!completedToday())&&scrollY<10)return unfoldPlan(update);
  const mode=live||nextLive?'session':tabs.indexOf(to)>tabs.indexOf(from)?'next':'previous';
  if(!document.startViewTransition){
   update();
@@ -4629,7 +5000,11 @@ function updFab(){const nv=$('#tabs'),f=$('#fab'),t=$('#fabt'),pg=$('#fabpg'),a=
  setA(f,'aria-label',a.rest?'Resting. Back to your workout':'Back to your workout');
  if(a.rest){const left=Math.max(0,a.rest.end-now);t.textContent=mmss(left);pg.style.strokeDashoffset=String(FC*(1-left/(a.rest.total*1000)))}
  else{const sec=Math.max(0,Math.floor((now-a.start)/1000)),tot=a.ex.reduce((n,e)=>n+e.sets.length,0),dn=a.ex.reduce((n,e)=>n+e.sets.filter(x=>x.d).length,0);t.textContent=sec<3600?`${sec/60|0}:${String(sec%60).padStart(2,'0')}`:`${sec/3600|0}h ${String((sec/60|0)%60).padStart(2,'0')}`;pg.style.strokeDashoffset=String(FC*(1-(tot?dn/tot:0)))}}
-function tick(){const a=S.active,now=Date.now();updFab();if(!a){updRestPill();return}
+function tick(){const a=S.active,now=Date.now();updFab();
+ if(!a){
+  if(ui.view==='today'&&now>=ui.todayUntil&&!$('dialog[open]')){lastPlan=null;render()}
+  return
+ }
  const until=$('[data-tick=until]');
  if(until&&a.until){
   const mins=Math.ceil((a.until-now)/60000),label=mins>0?mins+' min left':'Add time';
@@ -4725,13 +5100,6 @@ function ask(title,text,ok,fn){ui.onOk=fn;sheet(`<div class="grab"></div><h2 cla
 function openPicker(){ui.q='';ui.qf=null;sheet(`<div class="grab"></div><div class="row-sb"><h2 class="h2">Add exercise</h2><button class="link mute" data-act="close">Close</button></div><input id="exq" class="search" type="search" placeholder="Search ${Object.keys(EX).length} exercises" autocomplete="off" aria-label="Search exercises"><div class="chips" style="margin:12px 0 8px">${[null,...Object.keys(MUS)].map(g=>`<button class="chip" data-act="qf" data-g="${g||''}" aria-pressed="${ui.qf===g}">${g?MUS[g]:'All'}</button>`).join('')}</div><div id="exlist"></div>`,'Add exercise');renderExList()}
 function renderExList(){const q=lc(ui.q||''),el=$('#exlist');if(!el)return;const ks=Object.keys(EX).filter(k=>{const x=exi(k);return(!q||lc(x.name).includes(q))&&(!ui.qf||x.pri.includes(ui.qf)||x.sec.includes(ui.qf))});
  el.innerHTML=ks.length?ks.map(k=>{const x=exi(k);return `<button class="exrow" data-act="add" data-k="${k}">${poseArt(k,exerciseGroup(x.pri))}<span><b>${esc(x.name)}</b><span class="sm">${x.pri.map(g=>MUS[g]).join(', ')}</span></span><span class="plus" aria-hidden="true">+</span></button>`}).join(''):`<p class="sm" style="padding:20px 4px">No exercise matches “${esc(ui.q)}”.</p>`;mount(el)}
-function openSummary(w){const list=hist(),{out}=prs(list),P=out[w.id]||[],ms=muscleSets([w]),vals={};for(const g in ms)vals[g]=ms[g]/8;
- const prevSame=list.filter(x=>x.rid&&x.rid===w.rid&&x.start<w.start).pop(),v=vol(w),pv=prevSame?vol(prevSame):0,sets=doneSets(w).length;
- sheet(`<div class="grab"></div><div class="center" style="padding-top:18px">${orb(112,'full',1)}<h2 class="h1" style="margin-top:26px">${esc(w.name)} done</h2><p class="p" style="margin-top:8px">${pv?`Volume ${v>=pv?'up':'down'} ${Math.abs(Math.round((v/pv-1)*100))}% on your last ${esc(lc(w.name))}.`:'The next one of these will compare against it.'}</p></div>
-<div class="stats four" style="margin:26px 0 20px">${stat(fmtDur(w.end-w.start),'Time')}${stat(fmtVol(v),'Volume')}${stat(sets,'Sets')}${stat(P.length,'Records')}</div>
-${P.length?`<div class="prlist">${P.map(p=>`<div class="row-sb"><span>${esc(exi(p.k).name)}</span><span class="tag pr">${esc(fmtSet(p))}</span></div>`).join('')}</div>`:''}
-${bodyMap('sum',vals,null)}<button class="btn pri wide" style="margin-top:22px" data-act="close">Done</button>`,'Workout summary')}
-
 /* ---------- actions ---------- */
 function startWorkout(rid,keys,name,planned,plan=null){const R=ROUTINES.find(x=>x.id===rid),ks=keys||(R?R.ex:[]);
  S.active={id:uid(),name:name||(R?R.title:'Workout'),rid:rid||null,start:Date.now(),upd:Date.now(),rest:null,plan,ex:planned||ks.map(k=>{const p=prevFor(k),x=exi(k),n=p?p.length:(x.rest>=150?4:3);return{k,rest:x.rest,sets:Array.from({length:n},(_,j)=>({w:null,r:null,d:false,t:p&&p[j]?p[j].t:'n'}))}})};
@@ -4741,7 +5109,12 @@ function finish(){const a=S.active,done=a.ex.reduce((n,e)=>n+e.sets.filter(s=>s.
  if(!done){ask('Nothing logged yet','Finishing without any logged sets discards this workout.','Discard',()=>{S.active=null;saveActive();render()});return}
  const w={id:a.id,name:a.name.trim()||'Workout',rid:a.rid,plan:a.plan,start:a.start,end:Date.now(),ex:a.ex.map(e=>({k:e.k,rest:e.rest,sets:e.sets.filter(s=>s.d).map(s=>({w:s.w||0,r:s.r,d:true,t:s.t}))})).filter(e=>e.sets.length),pend:true};
  S.workouts.push(w);S.active=null;lastPlan=null;delete S.prefs.draft;updatePrefs();HC=null;saveLocal();put('w'+w.id,w);put('active',null);
- if(location.hash!=='#today')history.replaceState(null,'','#today');ui.view='today';render();window.scrollTo(0,0);openSummary(w)}
+ history.replaceState(null,'','#today');
+ travel('today',()=>{
+  ui.view='today';render();window.scrollTo(0,0);
+  $('.recap .h1')?.focus({preventScroll:true})
+ })
+}
 document.addEventListener('focusin',e=>{
  if(e.target.matches('[data-amount]'))e.target.select()
 });
@@ -4776,7 +5149,19 @@ document.addEventListener('click',e=>{
   if(details.open){enter($('#editlist'),-10,40);enter($('.editfoot label'),6,45)}
   return
  }
- const cv=e.target.closest('canvas[data-map]');if(cv){if(cv.dataset.map==='preview'||performance.now()-BMD<350)return;const g=hitBody(cv,e);ui.sel=g&&g!==ui.sel?g:null;const keep=window.scrollY;render();window.scrollTo(0,keep);return}
+ const cv=e.target.closest('canvas[data-map]');
+ if(cv){
+  if(cv.dataset.map==='preview'||performance.now()-BMD<350)return;
+  const g=hitBody(cv,e);
+  if(cv.dataset.map==='recap'){
+   const caption=$('.recap [data-muscles]'),m=MAPS.recap;
+   m.sel=g&&g!==m.sel?g:null;
+   const n=m.involved[g];
+   caption.textContent=m.sel?MUS[g]+' · '+(n?'Used in '+n+' set'+(n===1?'':'s'):'No working sets'):caption.dataset.muscles;
+   cv._dirty=true;bKick();return
+  }
+  ui.sel=g&&g!==ui.sel?g:null;const keep=window.scrollY;render();window.scrollTo(0,keep);return
+ }
  const el=e.target.closest('[data-act]');if(!el||el.closest('[inert]'))return;const act=el.dataset.act,a=S.active,row=el.closest('.srow'),i=row?+row.dataset.i:+el.dataset.i,j=row?+row.dataset.j:+(el.dataset.j||0);
  switch(act){
  case'tour':{const c=el.closest('.card'),cv=c&&c.querySelector('canvas[data-map]');if(!cv)return;const st=bst(cv.dataset.map),T=tInit(st);T.user=0;st.hit=0;T.p.a+=wrapA(st.a);st.a=st.v=0;if(ui.sel){ui.sel=null;T.sel=null;tGo(st,i);const keep=window.scrollY;render();window.scrollTo(0,keep)}else tGo(st,i);bKick();return}
@@ -4806,6 +5191,25 @@ document.addEventListener('click',e=>{
  case'restore':$('#restin').value='';$('#restin').click();return;
  case'units':S.prefs.units=S.prefs.units==='kg'?'lb':'kg';updatePrefs();closeSheet();render();return;
  case'settings':settingsPanel();return;
+ case'adapt':{
+  const p=adaptation();
+  if(!p||p.key!==el.dataset.key)return;
+  if(el.dataset.val==='yes')adopt(p);else declineAdaptation(p);
+  lastPlan=null;updatePrefs();render();
+  $('.adapt [data-act=unlearn]')?.focus({preventScroll:true});return
+ }
+ case'unlearn':{
+  if(!revert(el.dataset.id))return;
+  lastPlan=null;updatePrefs();render();return
+ }
+ case'changes':changesPanel();return;
+ case'change':{
+  const id=el.dataset.id,op=el.dataset.op;
+  if(!changeOp(op,id))return;
+  lastPlan=null;updatePrefs();render();changesPanel();
+  const back=$(`#sheet [data-act=change][data-id="${CSS.escape(id)}"]`)||$('#sheet .iconbtn');
+  back?.focus({preventScroll:true});return
+ }
  case'retime':if(a)timePanel(a);return;
  case'fitlive':if(a)refitWorkout(a,Number(el.dataset.val));return;
  case'sampleinfo':sheet(panelTitle('Sample data')+'<p class="p" style="margin:15px 0 24px">These example sessions show how your charts will look. Finish your first workout or restore a backup to replace them. Only your own history fills the set logger.</p><div class="btns"><button class="btn" data-act="restore">Restore</button><button class="btn pri" data-act="close">Got it</button></div>','Sample data');return;
@@ -4957,9 +5361,9 @@ document.addEventListener('change',async e=>{
  if(t.matches('select[data-plan]')){changeOption(t.dataset.plan,t.value);return}
  if(t.matches('select[data-pref]')){
   const field=t.dataset.pref,value=field==='minutes'?+t.value:t.value;
-  S.prefs.defaults={gear:'gym',minutes:45,...S.prefs.defaults,[field]:value};
-  if(!S.active&&S.prefs.draft?.day===dateKey())S.prefs.draft[field]=value;
-  lastPlan=null;updatePrefs();render();return
+  chooseUsual(field,value);
+  lastPlan=null;updatePrefs();render();
+  return
  }
  if(e.target.id!=='restin'||!e.target.files[0])return;let o=null;try{o=JSON.parse(await e.target.files[0].text())}catch(err){}
  if(!o||o.app!=='orbit'||!Array.isArray(o.workouts)){ask('That file is not a Genome backup','Choose a file saved with Back up, named like genome-backup-2026-12-10.json.','OK',null);return}

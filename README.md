@@ -53,8 +53,20 @@ The app follows your device’s reduced motion preference. The timer and set pro
 
 On the installed app and GitHub Pages, workouts and preferences stay in browser storage on this device. Charts show labeled sample history until your first workout. Only your own sets supply previous weights and reps. Use **Training settings → Back up** to save a copy as a file, and **Restore** to load it on another phone.
 
+Signing in is optional. **Training settings → Sign in to sync** emails you a six-digit code, which you type into the app, so the home screen app keeps its own sign-in. Once signed in, your workouts, settings and what Genome knows are saved to your account and come back on any phone where you sign in. The phone still works with no signal and catches up the next time the app opens online. **Sign out** stops syncing and keeps everything on this device. If someone else signs in on a phone that holds data, Genome asks first, then replaces that phone’s data with theirs. Nothing from the previous person is uploaded to the new account.
+
+## Weekly review
+
+The weekly review is optional and off until you turn it on. Once signed in, **Training settings → Weekly review** shows the switch. When it is on, once a week after the app opens online, a summary of your last four weeks is sent to a language model through OpenRouter: dates, routines, equipment, time limits, sets, readings and check-ins, plus your goal, aches and days, your usual session, saved routines, checks and the change log. Your name, email and account id are not sent.
+
+It may suggest one change at a time from a short list: a time limit, equipment, one exercise swapped in a routine, or a check after sets or before training. Each suggestion is checked against your data and the safety rules before it is shown, and never adds load after a reading of 4 or more. It waits behind anything Genome finds on the phone, under the same one question a week. It shows on **Today** with its reason and the same question and buttons as any other change. In **Changes** it is marked as from the weekly review and can be undone or pinned. Turning it off, or signing out, stops the calls and clears any suggestion not yet shown.
+
 ## How it is built
 
-One HTML file with no build step and no dependencies, plus a web app manifest, icons, [exercise illustrations](exercises/prompts.md) and a small service worker (`sw.js`) that caches the app so it opens without signal. GitHub Pages serves the `main` branch as is.
+One HTML file with no build step, plus a web app manifest, icons, [exercise illustrations](exercises/prompts.md) and a small service worker (`sw.js`) that caches the app so it opens without signal. GitHub Pages serves the `main` branch as is.
 
-Run the planner and workout tests with `node --test tests/plan.test.cjs`. For local testing, run `python3 -m http.server 8765 --bind 127.0.0.1` and open [the local app](http://127.0.0.1:8765).
+There is one dependency: the Supabase client, copied unchanged into `vendor/supabase.js` (supabase-js 2.109.0, the UMD build from the npm package). The app loads it only when someone opens sign-in or already has a session, and the service worker caches it, so the app starts and logs workouts without it. Each signed-in person’s data is one row per workout, plus one for the running workout and one for settings, in a `docs` table that only they can read or write.
+
+The weekly review runs in a Supabase Edge Function, `supabase/functions/weekly-review`, which keeps a record of each review in a `reviews` table that only its owner can read. Its setup is in [its README](supabase/functions/weekly-review/README.md).
+
+Run the planner, workout and weekly review tests with `node --test tests/`. For local testing, run `python3 -m http.server 8765 --bind 127.0.0.1` and open [the local app](http://127.0.0.1:8765).

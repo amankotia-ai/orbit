@@ -1,12 +1,13 @@
 /* Genome offline worker.
    The app is one page, so it is served from the cache first and refreshed in the background:
    it opens instantly at the gym with no signal, and picks up a new version on the next launch. */
-const SHELL = 'orbit-shell-v14', FONTS = 'orbit-fonts';
+const SHELL = 'orbit-shell-v15', FONTS = 'orbit-fonts';
 const INDEX = new URL('./', self.location).href;
 const ASSETS = ['./', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   'exercises/pull.webp', 'exercises/push.webp', 'exercises/legs.webp',
   'exercises/dumbbells.webp', 'exercises/bodyweight.webp', 'exercises/core.webp',
-  'icons/maskable-192.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/favicon.svg'];
+  'icons/maskable-192.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/favicon.svg',
+  'vendor/supabase.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(ASSETS.map(a => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting()));

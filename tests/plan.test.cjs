@@ -23,7 +23,9 @@ const source = [
   section('function workoutMonths(', 'function workoutRow('),
   section('/* What Genome knows.', 'function firstRunView('),
   section('/* Rules on the device.', 'function vToday('),
-  '({S, EX, poseSheets, poseArt, ROUTINES, EQUIP, BUDGETS, hist, planFor, planOptions, buildSession, available, timeFit, pendingSet, curSet, setDef, logCurrent, lastLogged, undoLogged, readAmount, sessionComparison, completedToday, recapData, highlights, monthSummary, workoutMonths, loggedGroups, workoutDetails, prs, usual, adaptation, adopt, declineAdaptation, revert, chooseUsual, chooseRoutine, learned, adaptationText, learnState, changeLog, changeState, changeActions, changeOp, LEARN, usualRows, learnCard, firstRunDue, cleanMemory, frDraft, saveFirstRun, skipFirstRun, dayList, acheText, whenText, trainedPattern, knownItems, setKnown, clearKnown, canNote, noteWorkout, PARTS, loads, fireRules, holdFor, HARD_RULES, aimFor, keptEx, checkDue, readPain, answerReady, readyDue, readyAnswers, readyHolds, readyLine, checks, readies, real})'
+  section('/* Sync with an account.', '/* ---------- account'),
+  section('/* The weekly review.', '/* ---------- views'),
+  '({S, EX, poseSheets, poseArt, ROUTINES, EQUIP, BUDGETS, hist, planFor, planOptions, buildSession, available, timeFit, pendingSet, curSet, setDef, logCurrent, lastLogged, undoLogged, readAmount, sessionComparison, completedToday, recapData, highlights, monthSummary, workoutMonths, loggedGroups, workoutDetails, prs, usual, adaptation, adopt, declineAdaptation, revert, chooseUsual, chooseRoutine, learned, adaptationText, learnState, changeLog, changeState, changeActions, changeOp, LEARN, usualRows, learnCard, firstRunDue, cleanMemory, frDraft, saveFirstRun, skipFirstRun, dayList, acheText, whenText, trainedPattern, knownItems, setKnown, clearKnown, canNote, noteWorkout, PARTS, loads, fireRules, holdFor, HARD_RULES, aimFor, keptEx, checkDue, readPain, answerReady, readyDue, readyAnswers, readyHolds, readyLine, checks, readies, real, docRow, rowDoc, docsTable, mergeDocs, holdsData, accountMove, otpError, reviewOffer, reviewOffers, reviewPrune, reviewSave, reviewDue, reviewWhy, reviewToggle, reviewRow})'
 ].join('\n');
 const app = () => runInNewContext(source);
 const plain = value => JSON.parse(JSON.stringify(value));
@@ -858,4 +860,285 @@ test('Prefs with no memory, checks or rules plan and log as before', () => {
   assert.equal(a.checkDue(active), null);
   assert.equal(a.readPain(active, 0, 0, 5), false);
   assert.deepEqual(plain(a.keptEx(active.ex[0]).sets[0]), {w:102.5, r:5, d:true, t:'n', goal:5});
+});
+
+/* Sync with an account */
+const docOf = (id, kind, v) => ({id, data:() => ({v:1, kind, upd:1, j:JSON.stringify(v)})});
+
+test('Rows and sync documents map both ways', () => {
+  const {docRow, rowDoc} = app();
+  const w = {id:'a1', name:'Pull day', ex:[{k:'row', sets:[done(50,10)]}]};
+  const row = docRow('wa1', {v:1, kind:'w', upd:42, j:JSON.stringify(w)});
+  assert.deepEqual(plain(row), {id:'wa1', kind:'w', upd:42, j:w});
+  assert.equal(typeof row.j, 'object');  // real JSON for the jsonb column
+  const back = rowDoc({id:'wa1', kind:'w', upd:'42', j:w});
+  assert.equal(back.id, 'wa1');
+  const d = back.data();
+  assert.equal(d.kind, 'w');
+  assert.equal(d.upd, 42);
+  assert.deepEqual(JSON.parse(d.j), w);  // a string again, as the merge expects
+  assert.deepEqual(plain(docRow('active', back.data()).j), w);
+  assert.equal(JSON.parse(rowDoc({id:'active', kind:'active', upd:1, j:null}).data().j), null);
+});
+
+test('The merge keeps synced workouts from the cloud and queues the ones not yet uploaded', () => {
+  const {mergeDocs} = app();
+  const remote = {id:'a', name:'Cloud copy'}, stale = {id:'a', name:'Device copy'};
+  const fresh = {id:'b', name:'Logged offline', pend:true}, gone = {id:'c', name:'Deleted elsewhere'};
+  const m = mergeDocs([docOf('wa','w',remote)], {workouts:[stale, fresh, gone], active:null, prefs:{units:'kg', upd:0}});
+  assert.deepEqual(plain(m.workouts.map(w => w.name)), ['Cloud copy', 'Logged offline']);
+  assert.deepEqual(plain(m.puts.map(p => p[0])), ['wb']);
+  assert.equal(m.puts[0][1], fresh);
+  const bad = {id:'wx', data:() => ({kind:'w', j:'{not json'})};
+  const legacy = {id:'wd', data:() => ({j:JSON.stringify({id:'d'})})};  // no kind: told by its id
+  assert.equal(mergeDocs([bad, legacy], {workouts:[], active:null, prefs:{upd:0}}).workouts.map(w => w.id).join(), 'd');
+});
+
+test('The merge keeps the newer running workout and preferences by their time', () => {
+  const {mergeDocs} = app();
+  const prefs = {units:'kg', upd:5};
+  const mine = {id:'x', upd:10}, theirs = {id:'y', upd:20};
+  let m = mergeDocs([docOf('active','active',theirs)], {workouts:[], active:mine, prefs});
+  assert.equal(m.active.id, 'y');
+  assert(!m.puts.some(p => p[0] === 'active'));
+  m = mergeDocs([docOf('active','active',{id:'y', upd:5})], {workouts:[], active:mine, prefs});
+  assert.equal(m.active, mine);
+  assert.equal(m.puts.find(p => p[0] === 'active')[1], mine);
+  m = mergeDocs([docOf('active','active',theirs), docOf('wy','w',{id:'y'})], {workouts:[], active:null, prefs});
+  assert.equal(m.active, null);  // already finished on another device
+  assert.equal(m.puts.find(p => p[0] === 'active')[1], null);
+  m = mergeDocs([docOf('prefs','prefs',{units:'lb', upd:9})], {workouts:[], active:null, prefs});
+  assert.equal(m.prefs.units, 'lb');
+  assert(!m.puts.some(p => p[0] === 'prefs'));
+  m = mergeDocs([docOf('prefs','prefs',{units:'lb', upd:2})], {workouts:[], active:null, prefs});
+  assert.equal(m.prefs, prefs);
+  assert.equal(m.puts.find(p => p[0] === 'prefs')[1], prefs);
+  m = mergeDocs([], {workouts:[], active:null, prefs:{units:'kg', upd:0}});
+  assert.equal(m.puts.length, 0);  // untouched defaults are not uploaded
+});
+
+test('A different person signing in replaces this device data, asking first when there is any', () => {
+  const {accountMove, holdsData} = app();
+  assert.equal(accountMove(null, 'u1', true), 'merge');
+  assert.equal(accountMove('u1', 'u1', true), 'merge');
+  assert.equal(accountMove('u1', 'u2', true), 'ask');
+  assert.equal(accountMove('u1', 'u2', false), 'replace');
+  assert.equal(holdsData({workouts:[], active:null, prefs:{upd:0}}), false);
+  assert.equal(holdsData({workouts:[{id:'a'}], active:null, prefs:{upd:0}}), true);
+  assert.equal(holdsData({workouts:[], active:{id:'x'}, prefs:{upd:0}}), true);
+  assert.equal(holdsData({workouts:[], active:null, prefs:{upd:3}}), true);
+});
+
+/* a stand-in for the Supabase client that records each query */
+function fakeClient(rows, fail) {
+  const calls = [];
+  const from = table => {
+    const q = {table, ops:[]};
+    calls.push(q);
+    const chain = {};
+    for (const op of ['select', 'eq', 'order', 'range', 'upsert', 'delete'])
+      chain[op] = (...args) => { q.ops.push([op, ...args]); return chain; };
+    chain.then = (ok, no) => {
+      if (fail) return Promise.resolve({data:null, error:fail}).then(ok, no);
+      const r = q.ops.find(o => o[0] === 'range');
+      return Promise.resolve({data:r ? rows.slice(r[1], r[2] + 1) : null, error:null}).then(ok, no);
+    };
+    return chain;
+  };
+  return {from, calls};
+}
+
+test('The docs table reads, writes and deletes only the signed-in person’s rows', async () => {
+  const {docsTable, mergeDocs} = app();
+  const rows = Array.from({length:1001}, (_, i) => ({id:'w' + i, kind:'w', upd:i, j:{id:String(i)}}));
+  const sb = fakeClient(rows);
+  const t = docsTable(sb, 'u1', () => 'NOW');
+  const snap = await t.get();
+  assert.equal(snap.docs.length, 1001);  // paged past the 1000 row limit
+  assert.deepEqual(sb.calls.map(c => c.table), ['docs', 'docs']);
+  assert.deepEqual(plain(sb.calls[0].ops), [['select','id,kind,upd,j'], ['eq','user_id','u1'], ['order','id'], ['range',0,999]]);
+  assert.deepEqual(plain(sb.calls[1].ops.at(-1)), ['range',1000,1999]);
+  assert.equal(mergeDocs(snap.docs, {workouts:[], active:null, prefs:{upd:0}}).workouts.length, 1001);
+
+  const w = {id:'a', name:'Pull day', pend:true};
+  await t.doc('wa').set({v:1, kind:'w', upd:7, j:JSON.stringify(w, (k, v) => k === 'pend' ? undefined : v)});
+  assert.deepEqual(plain(sb.calls[2].ops), [['upsert', {user_id:'u1', id:'wa', kind:'w', upd:7, j:{id:'a', name:'Pull day'}, updated_at:'NOW'}, {onConflict:'user_id,id'}]]);
+  await t.doc('active').delete();
+  assert.deepEqual(plain(sb.calls[3].ops), [['delete'], ['eq','user_id','u1'], ['eq','id','active']]);
+
+  const broken = docsTable(fakeClient([], {message:'denied'}), 'u1');
+  await assert.rejects(broken.get(), {message:'denied'});
+  await assert.rejects(broken.doc('prefs').set({kind:'prefs', upd:1, j:'{}'}), {message:'denied'});
+});
+
+test('Sign-in errors read in plain words', () => {
+  const {otpError} = app();
+  assert.match(otpError({name:'AuthRetryableFetchError', message:'Load failed', status:0}), /No connection/);
+  assert.match(otpError(new TypeError('Failed to fetch')), /No connection/);
+  assert.match(otpError({code:'over_email_send_rate_limit', status:429, message:'Email rate limit exceeded'}), /Too many emails/);
+  assert.match(otpError({code:'over_request_rate_limit', status:429, message:'Request rate limit reached'}), /Too many tries/);
+  assert.match(otpError({code:'otp_expired', status:403, message:'Token has expired or is invalid'}), /wrong or has expired/);
+  assert.match(otpError({code:'email_address_invalid', status:400, message:'Email address is invalid'}), /full email/);
+  assert.equal(otpError({status:500, message:'boom'}), 'Something went wrong. Try again.');
+});
+
+/* The weekly review: proposals kept in prefs, checked again on the device. */
+const RNOW = Date.now(), RDAY = 864e5;
+const RWHY = 'Your last four workouts each ended by 30 minutes.';
+const rworkout = (n, ex=[{k:'pullup', sets:[{d:true, t:'n', w:0, r:8}]}], gear='gym', minutes=45) =>
+  ({id:'r'+n, rid:'pull', start:RNOW-n*RDAY-3e6, end:RNOW-n*RDAY, plan:{gear, minutes}, ex});
+function reviewed(list, extra={}) {
+  const a = app();
+  a.S.workouts = [rworkout(9), rworkout(6), rworkout(3)].map(w => ({...w, plan:{gear:['gym','db','floor'][Math.floor(w.end) % 3], minutes:45}}));
+  a.S.workouts.forEach((w, i) => { w.plan.gear = ['gym','db','floor'][i]; });  // no repeated setting for the detectors
+  a.S.prefs.review = {on:true, at:RNOW-RDAY, list:list.map(p => ({at:RNOW-RDAY, why:RWHY, ...p})), ...extra};
+  return a;
+}
+
+test('A weekly review proposal is offered in the slot with its reason and the kind’s question', () => {
+  const a = reviewed([{op:'set_minutes', value:30}]);
+  const p = a.adaptation();
+  assert.deepEqual(plain(p), {key:'minutes:30', field:'minutes', value:30, before:45, via:'review', why:RWHY});
+  assert.equal(a.adaptationText(p), RWHY);
+  const card = a.learnCard();
+  assert.match(card, /Your last four workouts each ended by 30 minutes\. <b>Should I plan around that\?<\/b>/);
+  assert.match(card, /data-key="minutes:30"/);
+  // Off, or nothing kept: the slot is as before.
+  a.S.prefs.review.on = false;
+  assert.equal(a.adaptation(), null);
+  assert.equal(a.learnCard(), '');
+});
+
+test('On-device detectors come before the weekly review', () => {
+  const a = reviewed([{op:'set_minutes', value:30}]);
+  a.S.workouts = [9,6,3].map(n => rworkout(n, undefined, 'db'));
+  assert.equal(a.adaptation().key, 'gear:db');
+  assert.equal(a.adaptation().via, undefined);
+  a.declineAdaptation(a.adaptation(), RNOW-8*RDAY);
+  assert.equal(a.adaptation().key, 'minutes:30');
+});
+
+test('Every review op is checked against the current state', () => {
+  const a = reviewed([]);
+  const offer = r => a.reviewOffer({at:RNOW-RDAY, why:RWHY, ...r}, RNOW);
+  assert.equal(offer({op:'set_minutes', value:25}), null);         // not a budget
+  assert.equal(offer({op:'set_minutes', value:45}), null);         // already the usual
+  assert.equal(offer({op:'set_minutes', value:'30'}), null);       // wrong type
+  assert.equal(offer({op:'set_gear', value:'db'}).key, 'gear:db');
+  assert.equal(offer({op:'set_gear', value:'gym'}), null);
+  assert.equal(offer({op:'set_gear', value:'kettlebell'}), null);
+  assert.equal(offer({op:'swap', routine:'pull', gear:'gym', from:'row', to:'dbrow'}).key, 'swap:pull-gym:row>dbrow');
+  assert.equal(offer({op:'swap', routine:'pull', gear:'gym', from:'bench', to:'dbrow'}), null);   // from not in the routine
+  assert.equal(offer({op:'swap', routine:'pull', gear:'gym', from:'row', to:'curl'}), null);      // to already in it
+  assert.equal(offer({op:'swap', routine:'pull', gear:'floor', from:'prone', to:'row'}), null);   // needs a gym
+  assert.equal(offer({op:'swap', routine:'pull', gear:'gym', from:'row', to:'nope'}), null);
+  assert.equal(offer({op:'swap', routine:'chest', gear:'gym', from:'row', to:'dbrow'}), null);
+  assert.deepEqual(plain(offer({op:'add_check', part:'knee', side:'left'}).value), {part:'knee', side:'left'});
+  assert.equal(offer({op:'add_check', part:'lowerback', side:'left'}).key, 'check:lowerback:');
+  assert.equal(offer({op:'add_ready', part:'neck'}), null);
+  assert.equal(offer({op:'add_ready', part:'knee', side:'up'}), null);
+  a.S.prefs.checks = [{part:'knee', side:null}];
+  assert.equal(offer({op:'add_check', part:'knee'}), null);       // already on
+  assert.equal(offer({op:'add_ready', part:'knee'}).field, 'ready');
+  assert.equal(offer({op:'delete_everything'}), null);
+  assert.equal(offer({op:'set_gear', value:'db', why:'See https://example.com now.'}), null);
+  assert.equal(offer({op:'set_gear', value:'db', why:'<b>Great work!</b>'}), null);
+  assert.equal(offer({op:'set_gear', value:'db', why:'x'.repeat(141)}), null);
+});
+
+test('The review never adds load after a reading of 4 or more', () => {
+  const a = reviewed([]);
+  const offer = r => a.reviewOffer({at:RNOW-RDAY, why:RWHY, ...r}, RNOW);
+  a.S.prefs.defaults = {gear:'db', minutes:30};
+  assert.equal(offer({op:'set_minutes', value:45}).key, 'minutes:45');
+  a.S.workouts.push(rworkout(2, [{k:'squat', sets:[{d:true, t:'n', w:60, r:5, pain:5, part:'knee'}]}]));
+  assert.equal(offer({op:'set_minutes', value:45}), null);
+  assert.equal(offer({op:'set_minutes', value:0}), null);
+  assert.equal(offer({op:'set_minutes', value:20}).key, 'minutes:20');  // shorter is fine
+  assert.equal(offer({op:'set_gear', value:'gym'}), null);
+  assert.equal(offer({op:'set_gear', value:'floor'}).key, 'gear:floor');
+  assert.equal(offer({op:'swap', routine:'legs', gear:'db', from:'dbrdl', to:'air'}), null);  // loads the knee
+  assert.equal(offer({op:'swap', routine:'legs', gear:'db', from:'dbsquat', to:'heel'}).key, 'swap:legs-db:dbsquat>heel');
+  assert.equal(offer({op:'add_ready', part:'knee'}).key, 'ready:knee:');
+  // A reading older than four weeks no longer counts.
+  a.S.workouts.at(-1).end = RNOW - 30*RDAY;
+  assert.equal(offer({op:'set_minutes', value:45}).key, 'minutes:45');
+});
+
+test('Declined, undone and pinned settings are not offered again by the review', () => {
+  const a = reviewed([{op:'set_minutes', value:30}, {op:'add_check', part:'knee', side:'left'}]);
+  a.declineAdaptation(a.adaptation(), RNOW-9*RDAY);
+  assert.equal(a.adaptation().key, 'check:knee:left');
+  a.declineAdaptation(a.adaptation(), RNOW-8*RDAY);
+  assert.equal(a.adaptation(), null);
+  // A check declined for one side stays declined for the other.
+  a.S.prefs.review.list = [{op:'add_check', part:'knee', side:'right', why:RWHY, at:RNOW-RDAY}];
+  assert.equal(a.adaptation(), null);
+  // A pin on the setting stops the review too.
+  const b = reviewed([{op:'set_gear', value:'db'}]);
+  b.adopt(b.reviewOffer({op:'set_gear', value:'floor', why:RWHY, at:RNOW-RDAY}), RNOW-20*RDAY);
+  b.changeOp('pin', b.learned()[0].id, RNOW-19*RDAY);
+  assert.equal(b.adaptation(), null);
+});
+
+test('A review change is approved under the weekly budget, logged as the review’s, and undone exactly', () => {
+  const a = reviewed([{op:'swap', routine:'pull', gear:'gym', from:'row', to:'dbrow'}, {op:'set_minutes', value:30}]);
+  a.S.prefs.routines = {'pull-gym':[{k:'pullup',n:5},{k:'row',n:4},{k:'curl',n:2}]};
+  const before = plain(a.S.prefs.routines);
+  const p = a.adaptation(RNOW);
+  assert.equal(p.key, 'swap:pull-gym:row>dbrow');
+  a.adopt(p, RNOW);
+  assert.deepEqual(plain(a.S.prefs.routines['pull-gym']), [{k:'pullup',n:5},{k:'dbrow',n:4},{k:'curl',n:2}]);
+  const [c] = a.learned();
+  assert.equal(c.via, 'review');
+  assert.equal(c.why, RWHY);
+  assert.equal(a.changeLog()[0].id, c.id);
+  // One question a week, whoever asks it.
+  assert.equal(a.adaptation(RNOW+RDAY), null);
+  assert.equal(a.adaptation(RNOW+7*RDAY).key, 'minutes:30');
+  assert.equal(a.changeOp('undo', c.id, RNOW+2*RDAY), true);
+  assert.deepEqual(plain(a.S.prefs.routines), before);
+  assert.equal(a.changeState(c), 'un');
+  // An undo is a no: the same swap is not offered again.
+  a.S.prefs.review.list = [{op:'swap', routine:'pull', gear:'gym', from:'row', to:'dbrow', why:RWHY, at:RNOW+3*RDAY}];
+  assert.equal(a.adaptation(RNOW+10*RDAY), null);
+});
+
+test('Stale or no longer valid review proposals are dropped silently', () => {
+  const a = reviewed([{op:'set_minutes', value:30, at:RNOW-15*RDAY}, {op:'set_gear', value:'gym'}, {op:'set_gear', value:'db'}]);
+  assert.equal(a.adaptation().key, 'gear:db');
+  assert.equal(a.reviewPrune(RNOW), true);
+  assert.deepEqual(plain(a.S.prefs.review.list.map(p => p.value)), ['db']);
+  assert.equal(a.reviewPrune(RNOW), false);
+  assert.equal(a.reviewOffers(RNOW+14*RDAY).length, 0);
+});
+
+test('The review reply is kept field by field, and the call is due once a week when on', () => {
+  const a = app();
+  assert.equal(a.reviewDue(RNOW), false);
+  a.reviewToggle();
+  assert.equal(a.S.prefs.review.on, true);
+  assert.equal(a.reviewDue(RNOW), true);
+  a.S.active = {id:'x'};
+  assert.equal(a.reviewDue(RNOW), false);
+  a.S.active = null;
+  const kept = a.reviewSave({at:RNOW-1000, proposals:[
+    {op:'set_gear', value:'db', why:RWHY, extra:{html:'<b>'}},
+    {op:'shell', cmd:'rm'},
+    {op:'add_check', part:'knee', side:null, why:RWHY},
+    {op:'set_minutes', value:30, why:RWHY}, {op:'set_minutes', value:20, why:RWHY}]}, RNOW);
+  assert.deepEqual(plain(kept), [
+    {at:RNOW-1000, op:'set_gear', value:'db', why:RWHY},
+    {at:RNOW-1000, op:'add_check', part:'knee', why:RWHY},
+    {at:RNOW-1000, op:'set_minutes', value:30, why:RWHY}]);
+  assert.equal(a.S.prefs.review.at, RNOW);
+  assert.equal(a.reviewDue(RNOW+6*RDAY), false);
+  assert.equal(a.reviewDue(RNOW+7*RDAY), true);
+  a.reviewToggle();
+  assert.deepEqual(plain(a.S.prefs.review.list), []);
+  assert.equal(a.reviewDue(RNOW+7*RDAY), false);
+  assert.match(a.reviewRow(), /role="switch" aria-checked="false"/);
+  assert.match(a.reviewRow(), /without your name or email\. It may suggest one change\./);
+  assert.equal(a.reviewWhy('Two sentences. Here.'), null);
+  assert.equal(a.reviewWhy('You logged 62.5 kg on three Mondays.'), 'You logged 62.5 kg on three Mondays.');
 });

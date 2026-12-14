@@ -1717,6 +1717,8 @@ dialog.sheet::before{content:"";position:absolute;inset:0;z-index:-1;background:
 dialog.sheet .panel{animation:none;overflow-anchor:none}
 /* Keep the search field anchored as results load or filter down to zero. */
 dialog.sheet .panel:has(.search){height:88svh}
+/* Sign-in has no list below its field: the sheet fits its content, so its button sits at the thumb. */
+dialog.sheet .panel:has(#acmail,#accode){height:auto}
 dialog.sheet.leaving{display:flex;pointer-events:none}
 @media(max-width:599px){
  dialog.sheet .grab{touch-action:none;cursor:grab;position:relative}
@@ -1960,17 +1962,127 @@ function put(id,obj,delay=0){if(!col)return;clearTimeout(tm[id]);tm[id]=setTimeo
 async function pump(id){const q=wq[id];q.busy=true;while(q.has){const o=q.obj;q.has=false;try{if(o===null)await col.doc(id).delete();else{await col.doc(id).set({v:1,kind:id==='active'?'active':id==='prefs'?'prefs':'w',upd:Date.now(),j:JSON.stringify(o,(k,v)=>k==='pend'?undefined:v)});const w=S.workouts.find(x=>'w'+x.id===id);if(w&&w.pend){delete w.pend;saveLocal()}}}catch(e){console.warn('Orbit save failed',e)}}q.busy=false}
 function touch(){if(!S.active)return;S.active.upd=Date.now();saveLocal();put('active',S.active,1000)}
 function saveActive(){if(S.active)S.active.upd=Date.now();saveLocal();put('active',S.active)}
+const SB_URL='https://jibrxbhnntoeteyhjpcs.supabase.co',SB_KEY='sb_publishable_6RZZXP3lRGWD_k96q3Bjrw_fqJ7_2qa';
+/* Both hosts hold the same documents: a workout ('w'+id), the running workout ('active') and preferences ('prefs').
+   Each reads them once, merges with this device, then keeps writing through put. */
 async function connect(){try{if(!window.claude||!window.claude.use)return;const [d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!d||!u)return;const id=await u.id();if(!id)return;
  const c=d.collection('data/users/'+id);
- const snap=await Promise.race([c.get(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),10000))]);
- const rw={};let ra=null,rp=null;
- for(const doc of snap.docs){const o=doc.data()||{};let v;try{v=JSON.parse(o.j)}catch(err){continue}const kind=o.kind||(doc.id==='active'?'active':doc.id==='prefs'?'prefs':'w');if(kind==='active')ra=v;else if(kind==='prefs')rp=v;else if(v&&v.id)rw[v.id]=v}
- col=c;sync='cloud';
- const merged=Object.values(rw);for(const w of S.workouts)if(!rw[w.id]&&w.pend){merged.push(w);put('w'+w.id,w)}
- S.workouts=merged;
- let act=S.active;if(ra&&(!act||(ra.upd||0)>(act.upd||0)))act=ra;if(act&&rw[act.id])act=null;if(act!==ra)put('active',act);S.active=act;
- if(rp&&(rp.upd||0)>(S.prefs.upd||0)){S.prefs=rp;lastPlan=null;sessionTheme()}else if(S.prefs.upd)put('prefs',S.prefs);
- HC=null;saveLocal();render()}catch(err){console.warn('Genome sync unavailable',err)}}
+ joinCloud(c,'cloud',await within(c.get()))}catch(err){console.warn('Genome sync unavailable',err)}}
+function joinCloud(c,mode,snap){
+ const m=mergeDocs(snap.docs,S);
+ col=c;sync=mode;
+ for(const [id,o] of m.puts)put(id,o);
+ S.workouts=m.workouts;S.active=m.active;
+ if(m.prefs!==S.prefs){S.prefs=m.prefs;lastPlan=null;sessionTheme()}
+ HC=null;saveLocal();render()}
+
+/* Sync with an account. Rows of public.docs carry the same documents as the Claude host,
+   so put and pump write to either one, and both share one merge. */
+const within=(p,ms=10000)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
+function docRow(id,o){return{id,kind:o.kind,upd:Number(o.upd)||0,j:JSON.parse(o.j)}}
+function rowDoc(r){return{id:r.id,data:()=>({v:1,kind:r.kind,upd:Number(r.upd)||0,j:JSON.stringify(r.j)})}}
+/* the collection the sync code expects, over one person’s rows */
+function docsTable(sb,uid,now=()=>new Date().toISOString()){
+ const N=1000,T=()=>sb.from('docs'),ok=r=>{if(r&&r.error)throw r.error;return r&&r.data};
+ return{
+  async get(){const docs=[];for(let i=0;;i+=N){const rows=ok(await T().select('id,kind,upd,j').eq('user_id',uid).order('id').range(i,i+N-1))||[];docs.push(...rows.map(rowDoc));if(rows.length<N)return{docs}}},
+  doc:id=>({
+   set:async o=>{ok(await T().upsert({user_id:uid,...docRow(id,o),updated_at:now()},{onConflict:'user_id,id'}))},
+   delete:async()=>{ok(await T().delete().eq('user_id',uid).eq('id',id))}})}}
+/* Synced workouts come from the cloud; workouts not yet uploaded (pend) stay and are queued.
+   The newer running workout wins, unless it was already finished; preferences go by upd. */
+function mergeDocs(docs,local){
+ const rw={},puts=[];let ra=null,rp=null;
+ for(const doc of docs){const o=doc.data()||{};let v;try{v=JSON.parse(o.j)}catch(err){continue}const kind=o.kind||(doc.id==='active'?'active':doc.id==='prefs'?'prefs':'w');if(kind==='active')ra=v;else if(kind==='prefs')rp=v;else if(v&&v.id)rw[v.id]=v}
+ const workouts=Object.values(rw);for(const w of local.workouts)if(!rw[w.id]&&w.pend){workouts.push(w);puts.push(['w'+w.id,w])}
+ let act=local.active;if(ra&&(!act||(ra.upd||0)>(act.upd||0)))act=ra;if(act&&rw[act.id])act=null;if(act!==ra)puts.push(['active',act]);
+ let prefs=local.prefs;if(rp&&(rp.upd||0)>(local.prefs.upd||0))prefs=rp;else if(local.prefs.upd)puts.push(['prefs',local.prefs]);
+ return{workouts,active:act,prefs,puts}}
+const holdsData=s=>!!(s.workouts.length||s.active||s.prefs.upd);
+/* merge with the account, or, when someone else signed in here before, replace (asking first if this device holds data) */
+const accountMove=(last,uid,has)=>!last||last===uid?'merge':has?'ask':'replace';
+const NO_LINE='No connection. Try again when you’re online.';
+function otpError(e){
+ const c=String(e&&e.code||''),st=e&&e.status,m=String(e&&e.message||'');
+ if(!e||e.name==='AuthRetryableFetchError'||st===0||/fetch|network|load failed|offline|timeout/i.test(m))return NO_LINE;
+ if(c==='over_email_send_rate_limit'||st===429&&/email/i.test(m))return 'Too many emails sent. Wait a few minutes, then try again.';
+ if(st===429||/rate_limit/.test(c))return 'Too many tries. Wait a few minutes, then try again.';
+ if(c==='otp_expired'||/expired|invalid.*(otp|token|code)|token.*invalid/i.test(m))return 'That code is wrong or has expired. Check it, or send a new code.';
+ if(/email/i.test(c+' '+m)&&/invalid/i.test(c+' '+m))return 'Enter a full email address.';
+ return 'Something went wrong. Try again.'}
+
+/* ---------- account: an emailed code typed into the app, so the home screen app keeps its own sign-in ---------- */
+const SB_STORE='sb-jibrxbhnntoeteyhjpcs-auth-token',LAST_USER='orbit.user',SIGNIN='Sign in to sync';
+let SB=null,sbWait=null,acct=null;
+function sbLoad(){
+ if(window.supabase&&window.supabase.createClient)return Promise.resolve();
+ return sbWait||(sbWait=new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/supabase.js';s.async=true;
+  const fail=()=>{s.remove();sbWait=null;no(new Error('Load failed'))};
+  s.onload=()=>window.supabase&&window.supabase.createClient?ok():fail();s.onerror=fail;document.head.append(s)}))}
+async function sbClient(){
+ if(SB)return SB;await sbLoad();if(SB)return SB;
+ SB=window.supabase.createClient(SB_URL,SB_KEY,{auth:{storage:localStorage,storageKey:SB_STORE,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+ SB.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&acct)setTimeout(()=>accountOff(false))});
+ return SB}
+/* at launch, only when this device kept a session */
+async function accountStart(){
+ if(window.claude)return;try{if(!localStorage.getItem(SB_STORE))return}catch(e){return}
+ try{const sb=await sbClient(),{data}=await sb.auth.getSession(),u=data&&data.session&&data.session.user;if(u)await accountUser(u)}catch(e){console.warn('Genome sync unavailable',e)}}
+async function accountUser(u){
+ let last=null;try{last=localStorage.getItem(LAST_USER)}catch(e){}
+ const move=accountMove(last,u.id,holdsData(S));
+ if(move==='ask'){ask('Replace this device’s data?',`This device holds another account’s workouts. Signing in as ${u.email||'this account'} replaces them with that account’s workouts, settings and what Genome knows. Back up first to keep a copy.`,'Replace',()=>accountJoin(u,true),()=>accountOff(true));return}
+ await accountJoin(u,move==='replace')}
+async function accountJoin(u,fresh){
+ try{localStorage.setItem(LAST_USER,u.id)}catch(e){}
+ acct={id:u.id,email:u.email||''};
+ if(fresh){for(const k in tm)clearTimeout(tm[k]);S.workouts=[];S.active=null;S.prefs={units:'kg',upd:0};lastPlan=null;ui.fx=null;sessionTheme();saveLocal();render()}
+ try{const c=docsTable(SB,u.id),snap=await within(c.get());if(!acct||acct.id!==u.id)return;joinCloud(c,'account',snap)}catch(e){console.warn('Genome sync unavailable',e)}
+ reSettings();reviewStart()}
+/* stop syncing; the data stays on this device */
+async function accountOff(end){
+ acct=null;if(sync==='account'){col=null;sync='local';for(const k in tm)clearTimeout(tm[k])}
+ reviewClear();render();reSettings();
+ if(end&&SB)try{await SB.auth.signOut({scope:'local'})}catch(e){console.warn('Genome sign out',e)}}
+addEventListener('online',()=>{if(acct&&SB&&sync==='local')accountJoin(acct,false)});
+const sheetIs=label=>$('#sheet dialog[open]')?.getAttribute('aria-label')===label;
+const reSettings=()=>{if(sheetIs('Training settings'))settingsPanel()};
+function signInPanel(){
+ const f=ui.acct||(ui.acct={step:'email',email:'',code:'',err:'',sent:false}),code=f.step==='code';
+ const gap='style="margin:12px 4px 0"',note=f.err?`<p class="sm" role="alert" ${gap}>${esc(f.err)}</p>`:f.sent?`<p class="sm" role="status" ${gap}>New code sent.</p>`:'';
+ sbLoad().catch(()=>{});
+ sheet(panelTitle(SIGNIN,'settings')+(code?
+  `<p class="sm" ${gap}>Enter the code sent to <b>${esc(f.email)}</b>.</p><input id="accode" class="search" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" placeholder="6-digit code" aria-label="6-digit code" value="${esc(f.code)}">${note}<button class="link sm" data-act="acsend" style="margin:4px 4px 0">Send a new code</button><div class="btns" style="margin-top:14px"><button class="btn pri" data-act="acverify" style="grid-column:1/-1">Sign in</button></div>`:
+  `<input id="acmail" class="search" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="Email" aria-label="Email" value="${esc(f.email)}"><p class="sm" ${gap}>Your workouts, settings and what Genome knows are saved to your account. Sign out to keep them on this device only.</p>${note}<div class="btns" style="margin-top:22px"><button class="btn pri" data-act="acsend" style="grid-column:1/-1">Send code</button></div>`),SIGNIN);
+ $(code?'#accode':'#acmail')?.focus({preventScroll:true})}
+function acBusy(btn,on){if(btn){btn.disabled=on;btn.setAttribute('aria-busy',String(on))}}
+async function acSend(btn){
+ const f=ui.acct;if(!f||f.busy)return;const email=String(f.email||'').trim(),again=f.step==='code';
+ f.err='';f.sent=false;
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){f.err='Enter a full email address.';signInPanel();return}
+ f.busy=true;acBusy(btn,true);
+ try{const sb=await sbClient(),{error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});if(error)throw error;f.email=email;f.step='code';f.code='';f.sent=again}
+ catch(e){f.err=navigator.onLine===false?NO_LINE:otpError(e)}
+ f.busy=false;if(sheetIs(SIGNIN))signInPanel()}
+async function acVerify(btn){
+ const f=ui.acct;if(!f||f.busy)return;const token=String(f.code||'').replace(/\D/g,'');
+ f.err='';f.sent=false;
+ if(token.length!==6){f.err='Enter the 6-digit code from the email.';signInPanel();return}
+ f.busy=true;acBusy(btn,true);
+ try{const sb=await sbClient(),{data,error}=await sb.auth.verifyOtp({email:f.email,token,type:'email'});if(error)throw error;
+  const u=data&&(data.user||data.session&&data.session.user);if(!u)throw new Error('No user');
+  ui.acct=null;await accountUser(u);if(sheetIs(SIGNIN))settingsPanel();return}
+ catch(e){f.err=navigator.onLine===false?NO_LINE:otpError(e);f.code=''}
+ f.busy=false;if(sheetIs(SIGNIN))signInPanel()}
+document.addEventListener('input',e=>{
+ const t=e.target,f=ui.acct;if(!f)return;
+ if(t.id==='acmail')f.email=t.value;
+ else if(t.id==='accode'){const v=t.value.replace(/\D/g,'').slice(0,6);if(v!==t.value)t.value=v;f.code=v}
+});
+document.addEventListener('keydown',e=>{
+ const t=e.target;if(e.key!=='Enter'||!t.matches?.('#acmail,#accode'))return;
+ e.preventDefault();$(t.id==='acmail'?'[data-act=acsend]':'[data-act=acverify]')?.click()
+});
 
 /* ---------- body point cloud ---------- */
 const BODY=(()=>{const M=x=>200-x,E=(cx,cy,rx,ry)=>({t:'e',cx,cy,rx,ry}),C=(x1,y1,x2,y2,r1,r2)=>({t:'c',x1,y1,x2,y2,r1,r2}),P=pts=>({t:'p',pts});
@@ -2627,7 +2739,8 @@ function oLoop(now){oRaf=0;const vis=[],modal=$('#sheet dialog[open]');for(const
 function bindOrb(cv){if(!glOrb()&&!cv.parentNode.classList.contains('breathe'))return;cv.parentNode.classList.add('lit');OMS.add(cv);cv._vis=false;oio.observe(cv);if(paintOnMount(cv))oPaint([cv],performance.now())}
 const stat=(v,l)=>`<div class="stat"><b class="num">${esc(v)}</b><span>${l}</span></div>`;
 const top=right=>`<header class="top"><a class="logo" href="#system" aria-label="Genome UI system">${ICON.logo}</a><div class="meta">${right}</div></header>`;
-const foot=()=>`<p class="foot">${S.sample?'Finish your first workout to replace sample data with your own.':sync==='cloud'?'Saved to your Claude account.':'Saved on this device.'}</p>`;
+const foot=()=>`<p class="foot">${S.sample?'Finish your first workout to replace sample data with your own.':savedLine()}</p>`;
+const savedLine=()=>sync==='cloud'?'Saved to your Claude account.':sync==='account'?'Saved to your account.':'Saved on this device.';
 /* ---------- charts: one instrument language. Mono labels, grey history, the orb's light on whatever is now ---------- */
 const CH={},f1=v=>Math.round(v*10)/10,tw=(s,fs)=>String(s).length*fs*.6,up=s=>String(s).toUpperCase(),DRAW={};
 function ch(id,kind,data,h,label){CH[id]={id,kind,data,hover:null};return `<div class="ch" data-ch="${id}" style="height:${h}px" tabindex="0" role="img" aria-label="${esc(label)}"></div>`}
@@ -3043,12 +3156,13 @@ function adaptation(now=Date.now()){
  const recent=S.workouts.filter(w=>w.end>(l.since||0)).sort((a,b)=>a.end-b.end).slice(-LEARN_RUN);
  for(const kind of Object.values(LEARN))
   for(const p of kind.find({l,u,recent}))if(!l.declined[p.key]&&!isPinned(l,kind.scope(p)))return p;
- return null
+ // The weekly review's proposals come after everything found on the device.
+ return reviewOffers(now)[0]||null
 }
-const adaptationText=p=>LEARN[p.field].ask(p);
+const adaptationText=p=>p.via==='review'?p.why:LEARN[p.field].ask(p);
 function record(p,now){
  const {value,...rest}=p,c={...rest,id:p.key+'@'+now,after:plainCopy(value),at:now};
- c.why=LEARN[p.field].why(c);return c
+ c.why=p.via==='review'&&p.why?p.why:LEARN[p.field].why(c);return c
 }
 function replaceScope(l,scope,now,keep){
  for(const c of l.changes)if(c!==keep&&!c.no&&!c.undone&&scopeOf(c)===scope)c.replaced||=now
@@ -3599,7 +3713,7 @@ function firstRunView(){
   return `<div class="card"><button class="pb prom${t?'':' todo'}" data-act="fr" data-op="edit" data-i="${i}" aria-label="${esc((t||'Skipped')+', '+FR_L[i]+'. Edit')}"><span class="glw">${SVGI(GL[FR_G[i]])}</span><span><b class="h3">${esc(t||FR_L[i])}</b><span class="p">${t?FR_L[i]:'Skipped'}</span></span></button></div>`
  }).join('');
  return `<div class="onb fr">
- <header class="top"><span class="logo">${ICON.logo}</span><div class="meta">${end?'':'<button class="link mute" data-act="fr" data-op="skipall">Skip setup</button>'}</div></header>
+ <header class="top"><span class="logo">${ICON.logo}</span><div class="meta" style="display:flex;gap:20px">${acct||window.claude?'':'<button class="link mute" data-act="acct">Sign in</button>'}${end?'':'<button class="link mute" data-act="fr" data-op="skipall">Skip setup</button>'}</div></header>
  ${end?'<h1 class="h1 vh" id="frdone" tabindex="-1">All set</h1>':'<h1 class="frsr">Set up Genome</h1>'}
  <section class="stack">${cards}</section>
  <div class="acts"><div class="btns">${end?'<button class="btn" data-act="fr" data-op="edit" data-i="0">Edit answers</button><button class="btn pri" data-act="fr" data-op="done">Go to Today</button>':'<button class="btn" data-act="fr" data-op="skip">Skip</button><button class="btn pri" data-act="fr" data-op="next">Next</button>'}</div></div>
@@ -3705,8 +3819,10 @@ function settingsPanel(){
  <div class="preferences">${select('minutes','Time limit',BUDGETS.map(m=>[m,durationText(m)]))}${select('gear','Equipment',Object.entries(EQUIP))}</div>
  ${log.length?`<button class="optrow changesrow" data-act="changes"><span><b>Changes</b></span><span class="sm num">${log.length}</span>${mark('next')}</button>`:''}</div>
  ${knownRow()}
- <div class="prefrow"><b>Training data</b><p class="sm">${S.sample?'Charts show sample history until you finish a workout. Sample weights and reps never enter your log.':S.workouts.length+' saved workout'+(S.workouts.length===1?'':'s')+'.'} ${sync==='local'?'Back up your data before moving to another device.':''}</p>
- <div class="btns"><button class="btn sm" data-act="backup">Back up</button><button class="btn sm" data-act="restore">Restore</button></div></div>
+ ${acct?reviewRow():''}
+ <div class="prefrow"><b>Training data</b><p class="sm">${S.sample?'Charts show sample history until you finish a workout. Sample weights and reps never enter your log.':S.workouts.length+' saved workout'+(S.workouts.length===1?'':'s')+'.'} ${savedLine()}${sync==='local'&&!acct?' Back up your data before moving to another device.':''}</p>
+ ${acct?`<div class="row-sb"><span class="sm" style="margin:0;min-width:0;overflow-wrap:anywhere">${esc(acct.email)}</span><button class="btn sm" data-act="acout">Sign out</button></div>`:''}
+ <div class="btns"><button class="btn sm" data-act="backup">Back up</button><button class="btn sm" data-act="restore">Restore</button>${acct||window.claude?'':`<button class="btn sm" data-act="acct" style="grid-column:1/-1">${SIGNIN}</button>`}</div></div>
  <div class="row-sb"><a class="link sm" href="#system">UI system ${mark('out')}</a><a class="link sm" href="#lab">Genome lab ${mark('out')}</a></div>`,'Training settings')
 }
 const CHANGE_TAG={on:['ok','On'],pin:['ok','Pinned'],un:['un','Undone'],no:['no','Not now'],gone:['un','Replaced']};
@@ -3715,7 +3831,7 @@ function changesPanel(){
  sheet(panelTitle('Changes','settings')+`<div class="changelog">${log.map(c=>{
   const [cl,state]=CHANGE_TAG[changeState(c)],kind=kindOf(c),acts=changeActions(c);
   return `<div class="prefrow"><div class="row-sb"><b>${esc(kind?kind.label(c):c.key)}</b><span class="tag xs ${cl}">${state}</span></div>
-  <p class="sm">${fmtD(c.at)} · ${esc(c.why||kind?.why(c)||'')}</p>${acts.length?`<div class="btns">${acts.map(([op,t])=>`<button class="btn sm" data-act="change" data-op="${op}" data-id="${esc(c.id)}">${t}</button>`).join('')}</div>`:''}</div>`
+  <p class="sm">${fmtD(c.at)} · ${c.via==='review'?'Weekly review · ':''}${esc(c.why||kind?.why(c)||'')}</p>${acts.length?`<div class="btns">${acts.map(([op,t])=>`<button class="btn sm" data-act="change" data-op="${op}" data-id="${esc(c.id)}">${t}</button>`).join('')}</div>`:''}</div>`
  }).join('')||'<p class="sm">No changes yet.</p>'}</div>`,'Changes')
 }
 function sessionTheme(){
@@ -3797,6 +3913,100 @@ function applyEdit(){
  if(!sameJSON(saved[key],S.prefs.routines?.[key]))chooseRoutine(key);
  applyDraft({...p,edits},true,saved)
 }
+
+/* The weekly review. Optional and off by default, for a signed-in person only.
+   Once a week after launch the weekly-review function reads the last four weeks
+   and returns at most three proposals from a closed set of operations, already
+   checked there. Each is checked again here against the current state with the
+   same rules, then offered in the learning slot after the on-device detectors,
+   under the same weekly budget, declines and pins. A yes is recorded like any
+   learned change, with the proposal's reason and via 'review'. A proposal older
+   than 14 days, or no longer valid, is dropped without a word. Failures are
+   silent and never block the app. Sign out or switching it off clears what is kept. */
+const REVIEW_GAP=7*864e5,REVIEW_STALE=14*864e5,REVIEW_WINDOW=28*864e5,REVIEW_WHY=140;
+const REVIEW_OPS=['set_minutes','set_gear','swap','add_check','add_ready'],GEAR_RANK={floor:0,db:1,gym:2};
+let reviewTried=false;
+const reviewState=()=>S.prefs.review&&typeof S.prefs.review==='object'?S.prefs.review:{};
+const reviewOn=()=>reviewState().on===true;
+const reviewList=()=>Array.isArray(reviewState().list)?reviewState().list:[];
+// The reason as the function cleans it: one plain sentence, or null.
+function reviewWhy(s){
+ if(typeof s!=='string')return null;
+ const t=s.replace(/[\p{Cc}\p{Cf}\u2028\u2029]/gu,' ').replace(/\s+/g,' ').trim();
+ if(t.length<12||t.length>REVIEW_WHY||/[<>`*_#\[\]{}|\\~^=!?\u2012-\u2015]/.test(t)||/https?:|www\.|@|\b[a-z0-9-]+\.(com|net|org|io|ai|app|dev|co|me|ly|gg|xyz|info)\b/i.test(t))return null;
+ if(/\b(AI|agents?|language model|LLM)\b/.test(t)||/\.\s+\S/.test(t.replace(/\d\.\d/g,'0')))return null;
+ return t
+}
+// Parts read at 4 or more in the last four weeks or today: the hard rule's trigger.
+function reviewPain(now=Date.now()){
+ const ws=real().filter(w=>w.end<=now&&now-w.end<REVIEW_WINDOW);
+ return new Set([...ws.flatMap(w=>workoutReadings(w)),...readyReadings()].filter(r=>r.level>=4).map(r=>r.part))
+}
+// A kept proposal as an offer for the slot, in the shape the detectors return, or null.
+function reviewOffer(r,now=Date.now()){
+ if(!r||typeof r!=='object'||!REVIEW_OPS.includes(r.op)||!(now-(+r.at||0)<REVIEW_STALE)||+r.at>now+864e5)return null;
+ const why=reviewWhy(r.why);if(!why)return null;
+ const u=usual(),pain=reviewPain(now),via='review';
+ if(r.op==='set_minutes'){
+  if(!BUDGETS.includes(r.value)||r.value===u.minutes)return null;
+  if((r.value===0||u.minutes&&r.value>u.minutes)&&pain.size)return null;
+  return {key:'minutes:'+r.value,field:'minutes',value:r.value,before:u.minutes,via,why}
+ }
+ if(r.op==='set_gear'){
+  if(!Object.hasOwn(EQUIP,r.value)||r.value===u.gear)return null;
+  if(GEAR_RANK[r.value]>GEAR_RANK[u.gear]&&pain.size)return null;
+  return {key:'gear:'+r.value,field:'gear',value:r.value,before:u.gear,via,why}
+ }
+ if(r.op==='swap'){
+  const {routine:id,gear,from,to}=r;
+  if(!getRoutine(id)||!Object.hasOwn(EQUIP,gear)||!Object.hasOwn(EX,from)||!Object.hasOwn(EX,to)||from===to||!available(to,gear))return null;
+  const rows=usualRows(id,gear),have=rows.map(x=>x.k),rk=id+'-'+gear,saved=S.prefs.routines||{};
+  if(!have.includes(from)||have.includes(to)||[...pain].some(p=>loads(p,to)))return null;
+  return {key:`swap:${rk}:${from}>${to}`,field:'swap',value:rows.map(x=>({k:x.k===from?to:x.k,n:x.n})),
+   before:Object.hasOwn(saved,rk)?plainCopy(saved[rk]):null,rk,from,to,via,why}
+ }
+ if(!isPart(r.part)||r.side!=null&&!Object.hasOwn(SIDES,r.side))return null;
+ const a=ache(r.part,r.side),field=r.op==='add_check'?'check':'ready';
+ if((field==='check'?checks():readies()).some(c=>c.part===a.part))return null;
+ return {key:field+':'+a.part+':'+(a.side||''),field,value:{part:a.part,side:a.side},before:null,via,why}
+}
+// A check or readiness once declined or undone, for any side, stays declined.
+const reviewBlocked=(l,p)=>(p.field==='check'||p.field==='ready')&&l.changes.some(c=>(c.no||c.undone)&&scopeOf(c)===scopeOf(p));
+function reviewOffers(now=Date.now()){
+ if(!reviewOn())return [];
+ const l=learnState();
+ return reviewList().map(r=>reviewOffer(r,now)).filter(p=>p&&!l.declined[p.key]&&!isPinned(l,scopeOf(p))&&!reviewBlocked(l,p))
+}
+// Keep only what can still be offered. Returns true when something was dropped.
+function reviewPrune(now=Date.now()){
+ const r=reviewState(),list=reviewList(),keep=list.filter(x=>reviewOffer(x,now));
+ if(keep.length===list.length)return false;
+ S.prefs.review={...r,list:keep};return true
+}
+const reviewDue=(now=Date.now())=>reviewOn()&&!S.active&&globalThis.navigator?.onLine!==false&&!(now-(+reviewState().at||0)<REVIEW_GAP);
+// The function's reply, kept field by field: at most three, nothing else.
+function reviewSave(data,now=Date.now()){
+ const at=Number.isFinite(+data?.at)&&+data.at>0?+data.at:now,pick=['op','value','routine','gear','from','to','part','side','why'];
+ const list=(Array.isArray(data?.proposals)?data.proposals:[]).filter(p=>p&&typeof p==='object'&&REVIEW_OPS.includes(p.op)).slice(0,3)
+  .map(p=>{const o={at};for(const k of pick)if(p[k]!=null&&typeof p[k]!=='object')o[k]=p[k];return o});
+ S.prefs.review={...reviewState(),at:now,list};
+ reviewPrune(now);return reviewList()
+}
+async function reviewStart(now=Date.now()){
+ if(reviewPrune(now)){updatePrefs();render()}
+ if(reviewTried||!acct||!SB||!reviewDue(now))return;
+ reviewTried=true;
+ try{
+  const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+  const {data,error}=await within(SB.functions.invoke('weekly-review',{body:{tz}}),75000);
+  if(error||!data||!Array.isArray(data.proposals)||!acct||!reviewOn())return;
+  reviewSave(data,Date.now());updatePrefs();if(!S.active)render()
+ }catch(e){console.warn('Genome weekly review unavailable')}
+}
+// The switch. Either way nothing kept from an earlier review is offered.
+function reviewToggle(){S.prefs.review={...reviewState(),on:!reviewOn(),list:[]}}
+function reviewClear(){if(reviewList().length){S.prefs.review={...reviewState(),list:[]};updatePrefs()}}
+const reviewRow=()=>`<div class="prefrow"><div class="cbl"><button role="switch" aria-checked="${reviewOn()}" data-act="review"><span><b>Weekly review</b><small>Once a week, a summary of your last four weeks and what Genome knows is sent to a language model through OpenRouter, without your name or email. It may suggest one change.</small></span><i class="cbx"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button></div></div>`;
 
 /* ---------- views ---------- */
 /* Rules on the device. Progression, checks after a set, rules and readiness,
@@ -5579,6 +5789,7 @@ function bindSheetDrag(box){
 function closeSheet(){
  const box=$('#sheet dialog[open]');
  if(!box)return;
+ const no=ui.onNo;ui.onNo=null;if(no)setTimeout(no);
  const panel=box.firstElementChild,cs=getComputedStyle(panel);
  const at={transform:cs.transform,opacity:cs.opacity};
  panel._slide?.cancel();
@@ -5589,7 +5800,7 @@ function closeSheet(){
  const away=mobileSheet.matches?{transform:'translateY(100%)'}:{transform:'translateY(12px) scale(.97)',opacity:0};
  glide(panel,[at,away],'lead','outgoing',0,()=>box.remove())
 }
-function ask(title,text,ok,fn){ui.onOk=fn;sheet(`<div class="grab"></div><h2 class="h2">${esc(title)}</h2><p class="p" style="margin:8px 0 22px">${esc(text)}</p><div class="btns"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="ok">${esc(ok)}</button></div>`,title)}
+function ask(title,text,ok,fn,no){ui.onOk=fn;ui.onNo=no||null;sheet(`<div class="grab"></div><h2 class="h2">${esc(title)}</h2><p class="p" style="margin:8px 0 22px">${esc(text)}</p><div class="btns"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="ok">${esc(ok)}</button></div>`,title)}
 function openPicker(){ui.q='';ui.qf=null;sheet(`<div class="grab"></div><div class="row-sb"><h2 class="h2">Add exercise</h2><button class="link mute" data-act="close">Close</button></div><input id="exq" class="search" type="search" placeholder="Search ${Object.keys(EX).length} exercises" autocomplete="off" aria-label="Search exercises"><div class="chips" style="margin:12px 0 8px">${[null,...Object.keys(MUS)].map(g=>`<button class="chip" data-act="qf" data-g="${g||''}" aria-pressed="${ui.qf===g}">${g?MUS[g]:'All'}</button>`).join('')}</div><div id="exlist"></div>`,'Add exercise');renderExList()}
 function renderExList(){const q=lc(ui.q||''),el=$('#exlist');if(!el)return;const ks=Object.keys(EX).filter(k=>{const x=exi(k);return(!q||lc(x.name).includes(q))&&(!ui.qf||x.pri.includes(ui.qf)||x.sec.includes(ui.qf))});
  el.innerHTML=ks.length?ks.map(k=>{const x=exi(k);return `<button class="exrow" data-act="add" data-k="${k}">${poseArt(k,exerciseGroup(x.pri))}<span><b>${esc(x.name)}</b><span class="sm">${x.pri.map(g=>MUS[g]).join(', ')}</span></span><span class="plus" aria-hidden="true">+</span></button>`}).join(''):`<p class="sm" style="padding:20px 4px">No exercise matches “${esc(ui.q)}”.</p>`;mount(el)}
@@ -5660,7 +5871,7 @@ document.addEventListener('click',e=>{
  case'tour':{const c=el.closest('.card'),cv=c&&c.querySelector('canvas[data-map]');if(!cv)return;const st=bst(cv.dataset.map),T=tInit(st);T.user=0;st.hit=0;T.p.a+=wrapA(st.a);st.a=st.v=0;if(ui.sel){ui.sel=null;T.sel=null;tGo(st,i);const keep=window.scrollY;render();window.scrollTo(0,keep)}else tGo(st,i);bKick();return}
  case'bg':if(e.target===el)closeSheet();return;
  case'close':closeSheet();return;
- case'ok':{const f=ui.onOk;ui.onOk=null;closeSheet();if(f)f();return}
+ case'ok':{const f=ui.onOk;ui.onOk=null;ui.onNo=null;closeSheet();if(f)f();return}
  case'theme':{const r=document.documentElement,t=el.dataset.t;if(ui.theme0===undefined)ui.theme0=r.getAttribute('data-theme');if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);return}
  case'demoask':ask('Discard this workout?','Logged sets in this session will be lost.','Discard',null);return;
  case'demoping':audio();ping();return;
@@ -5684,6 +5895,10 @@ document.addEventListener('click',e=>{
  case'restore':$('#restin').value='';$('#restin').click();return;
  case'units':S.prefs.units=S.prefs.units==='kg'?'lb':'kg';updatePrefs();closeSheet();render();return;
  case'settings':settingsPanel();return;
+ case'acct':ui.acct=null;signInPanel();return;
+ case'acsend':acSend(el);return;
+ case'acverify':acVerify(el);return;
+ case'acout':accountOff(true);return;
  case'adapt':{
   const p=adaptation();
   if(!p||p.key!==el.dataset.key)return;
@@ -5696,6 +5911,7 @@ document.addEventListener('click',e=>{
   lastPlan=null;updatePrefs();render();return
  }
  case'changes':changesPanel();return;
+ case'review':reviewToggle();updatePrefs();render();settingsPanel();$('#sheet [data-act=review]')?.focus({preventScroll:true});return;
  case'fr':case'known':case'note':knowAct(act,el);return;
  case'ready':tapReady(el);return;
  case'change':{
@@ -5864,10 +6080,12 @@ document.addEventListener('change',async e=>{
  if(e.target.id!=='restin'||!e.target.files[0])return;let o=null;try{o=JSON.parse(await e.target.files[0].text())}catch(err){}
  if(!o||o.app!=='orbit'||!Array.isArray(o.workouts)){ask('That file is not a Genome backup','Choose a file saved with Back up, named like genome-backup-2026-12-10.json.','OK',null);return}
  const n=o.workouts.length,cur=S.workouts.length;
- ask(`Restore ${n} workout${n===1?'':'s'}?`,cur?`This replaces the ${cur} workout${cur===1?'':'s'} saved on this device.`:`They will be saved on this device.`,'Restore',()=>{S.workouts=o.workouts;S.active=o.active||null;if(o.prefs)S.prefs=o.prefs;lastPlan=null;ui.fx=null;sessionTheme();saveLocal();route()})});
+ ask(`Restore ${n} workout${n===1?'':'s'}?`,cur?`This replaces the ${cur} workout${cur===1?'':'s'} saved on this device.`:`They will be saved on this device.`,'Restore',()=>{S.workouts=o.workouts;S.active=o.active||null;if(o.prefs)S.prefs=o.prefs;lastPlan=null;ui.fx=null;sessionTheme();
+  if(sync==='account'){for(const w of S.workouts){w.pend=true;put('w'+w.id,w)}S.prefs.upd=Date.now();put('prefs',S.prefs);put('active',S.active)}
+  saveLocal();route()})});
 function start(data){try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);S.workouts=o.workouts||[];S.active=o.active||null;S.prefs=o.prefs||S.prefs}}catch(e){}
  if(data&&Array.isArray(data.workouts)){S.workouts=data.workouts;S.active=data.active||null;S.prefs=data.prefs||S.prefs}
- sessionTheme();route();setInterval(tick,250);connect()}
+ sessionTheme();route();setInterval(tick,250);connect();setTimeout(accountStart)}
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>({workouts:S.workouts,active:S.active,prefs:S.prefs}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
